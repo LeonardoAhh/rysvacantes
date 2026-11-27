@@ -99,13 +99,15 @@ export type SiteVisitSummary = {
 }
 
 export async function getSiteVisitSummary(
-  period: SiteVisitPeriod = "all"
+  period: SiteVisitPeriod = "all",
+  signal?: AbortSignal
 ): Promise<SiteVisitSummary> {
   if (!supabase) throw new Error("La conexión de visitas no está configurada.")
 
-  const { data, error } = await supabase.rpc("site_engagement_summary", {
+  const rpc = supabase.rpc("site_engagement_summary", {
     p_days: period === "all" ? null : period,
   })
+  const { data, error } = await (signal ? rpc.abortSignal(signal) : rpc)
   if (error) {
     if (
       ["PGRST202", "42883", "42P01"].includes(error.code) ||

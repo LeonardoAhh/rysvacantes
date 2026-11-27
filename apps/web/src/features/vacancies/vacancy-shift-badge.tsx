@@ -12,7 +12,7 @@ export function VacancyShiftBadge({
   return (
     <Badge
       className={`max-w-full text-left break-words whitespace-normal ${className}`}
-      variant="outline"
+      variant="brand"
     >
       {shift}
     </Badge>

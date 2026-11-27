@@ -1,38 +1,94 @@
-.auth-page {
+.auth-shell {
   position: relative;
   display: grid;
-  min-height: 100svh;
-  place-items: center;
-  background: var(--neutral-background);
-  padding: calc(var(--space-6) + env(safe-area-inset-top)) var(--page-gutter)
+  min-height: 100dvh;
+  grid-template-rows: auto 1fr;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+.auth-header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-height: var(--space-7);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: calc(var(--space-3) + env(safe-area-inset-top)) var(--space-3);
+}
+
+.auth-brand {
+  display: inline-flex;
+  min-height: var(--space-7);
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-ink);
+  font-family: var(--font-heading-family);
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+}
+
+.auth-brand-mark {
+  width: var(--space-6);
+  height: var(--space-6);
+  flex: 0 0 auto;
+  color: var(--color-brand);
+}
+
+.auth-back-link {
+  display: inline-flex;
+  min-height: var(--space-7);
+  align-items: center;
+  color: var(--color-brand);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+.auth-back-link:hover {
+  color: var(--color-brand-hover);
+}
+
+.auth-page {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: var(--space-5) var(--page-gutter)
     calc(var(--space-6) + env(safe-area-inset-bottom));
 }
 
 .auth-card {
-  position: relative;
-  z-index: 1;
   width: min(100%, 26rem);
-  border: var(--border-width) solid var(--border-subtle);
-  border-radius: var(--radius-xl-token);
-  background: var(--surface-default);
-  padding: clamp(var(--space-6), 5vw, var(--space-10));
-  box-shadow: var(--shadow-soft);
+  border: var(--border-width) solid var(--color-hairline);
+  border-radius: var(--radius-card);
+  background: var(--color-canvas);
+  padding: var(--space-5);
 }
 
 .auth-card h1 {
   margin: 0;
-  color: var(--text-primary);
-  font-family: var(--font-heading-family);
-  font-size: var(--type-h1);
+  color: var(--color-ink);
+  font-size: var(--text-xl);
   font-weight: var(--weight-bold);
-  letter-spacing: var(--letter-spacing-tight);
-  line-height: var(--line-height-h1);
+  line-height: var(--line-height-heading);
+}
+
+.auth-subtitle {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--line-height-body);
 }
 
 .auth-form {
   display: grid;
-  gap: var(--space-5);
-  margin-top: var(--page-content-gap);
+  gap: var(--space-4);
+  margin-top: var(--space-5);
 }
 
 .auth-field {
@@ -41,28 +97,52 @@
 }
 
 .auth-field input {
-  min-height: var(--space-12);
-  border-radius: var(--radius-input);
-  background: var(--surface-field);
+  min-height: var(--space-7);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-field);
   padding-inline: var(--space-3);
-  font-size: var(--font-size-base);
+  color: var(--color-ink);
+  font-size: var(--text-base);
 }
 
 .auth-submit {
   width: 100%;
-  min-height: var(--space-12);
-  margin-top: var(--space-1);
+  min-height: var(--space-7);
+  margin-top: var(--space-2);
   border-radius: var(--radius-control);
 }
 
 .auth-notice {
-  margin: var(--space-4) 0 0;
-  color: var(--status-error);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-normal);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  border: var(--border-width) solid var(--color-error);
+  border-radius: var(--radius-control);
+  background: var(--color-error-tint);
+  padding: var(--space-3);
+  color: var(--color-error);
+  font-size: var(--text-sm);
+  line-height: var(--line-height-body);
 }
 
-@media (width < 48rem) {
+.auth-notice svg {
+  width: var(--space-4);
+  height: var(--space-4);
+  flex: 0 0 auto;
+  margin-top: var(--space-1);
+}
+
+.auth-notice p {
+  margin: 0;
+}
+
+@media (min-width: 37.5rem) {
+  .auth-brand {
+    font-size: var(--text-lg);
+  }
+
   .auth-card {
     padding: var(--space-6);
   }

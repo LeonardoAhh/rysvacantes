@@ -70,10 +70,10 @@ function InitialRouteSkeleton() {
         <Skeleton className="route-skeleton-brand" />
         <Skeleton className="route-skeleton-action" />
       </div>
-      <div className="route-skeleton-content page-container">
-        <Skeleton className="route-skeleton-eyebrow" />
+      <div aria-hidden="true" className="route-skeleton-content page-container">
         <Skeleton className="route-skeleton-title" />
         <Skeleton className="route-skeleton-copy" />
+        <Skeleton className="route-skeleton-panel" />
       </div>
     </div>
   )

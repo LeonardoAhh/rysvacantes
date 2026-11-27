@@ -34,15 +34,15 @@
   --color-success: var(--status-success);
   --color-warning: var(--status-warning);
   --color-error: var(--status-error);
+  --radius-xs: var(--radius-badge);
   --radius-sm: var(--radius-control);
   --radius-md: var(--radius-control);
-  --radius-lg: var(--radius-lg-token);
-  --radius-xl: var(--radius-xl-token);
-  --radius-2xl: var(--radius-2xl-token);
-  --radius-3xl: var(--radius-2xl-token);
-  --radius-4xl: var(--radius-2xl-token);
-  --radius-pill: var(--radius-pill-token);
-  --radius-modal: var(--radius-modal-token);
+  --radius-lg: var(--radius-card);
+  --radius-xl: var(--radius-card);
+  --radius-2xl: var(--radius-card);
+  --radius-3xl: var(--radius-card);
+  --radius-4xl: var(--radius-card);
+  --radius-modal: var(--radius-modal);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -53,24 +53,24 @@
   --color-sidebar-ring: var(--sidebar-ring);
   --font-sans: var(--font-body-family);
   --font-heading: var(--font-heading-family);
-  --text-xs: var(--font-size-xs);
-  --text-sm: var(--font-size-sm);
-  --text-base: var(--font-size-base);
-  --text-lg: var(--font-size-lg);
-  --text-xl: var(--font-size-xl);
-  --text-2xl: var(--font-size-2xl);
-  --text-3xl: var(--font-size-3xl);
-  --text-4xl: var(--font-size-4xl);
-  --text-2xs: var(--font-size-2xs);
+  --text-2xs: var(--text-sm);
+  --text-xs: var(--text-sm);
+  --text-sm: var(--text-sm);
+  --text-base: var(--text-base);
+  --text-lg: var(--text-lg);
+  --text-xl: var(--text-xl);
+  --text-2xl: var(--text-xl);
+  --text-3xl: var(--text-xl);
+  --text-4xl: var(--text-display);
+  --font-weight-light: var(--weight-regular);
   --font-weight-normal: var(--weight-regular);
-  --font-weight-light: var(--weight-light);
-  --font-weight-medium: var(--weight-medium);
+  --font-weight-medium: var(--weight-semibold);
   --font-weight-semibold: var(--weight-semibold);
   --font-weight-bold: var(--weight-bold);
   --spacing: var(--space-1);
-  --leading-tight: var(--line-height-tight);
-  --leading-normal: var(--line-height-normal);
-  --leading-relaxed: var(--line-height-relaxed);
+  --leading-tight: var(--line-height-heading);
+  --leading-normal: var(--line-height-body);
+  --leading-relaxed: var(--line-height-body);
 }
 
 @theme {
@@ -86,12 +86,25 @@
     @apply border-border outline-ring/50;
   }
 
+  html {
+    @apply font-sans;
+    background: var(--background);
+    caret-color: var(--color-brand);
+    scrollbar-gutter: stable;
+    transition: background-color var(--duration-fast) var(--easing-standard);
+  }
+
   body {
     @apply bg-background text-foreground;
     font-family: var(--font-body-family);
-    font-size: var(--type-body);
+    font-size: var(--text-base);
     font-weight: var(--weight-regular);
     line-height: var(--line-height-body);
+  }
+
+  ::selection {
+    background: var(--color-brand-tint);
+    color: var(--color-ink);
   }
 
   h1,
@@ -101,54 +114,93 @@
   h5,
   h6 {
     font-family: var(--font-heading-family);
+    text-wrap: balance;
   }
 
   h1 {
-    font-size: var(--type-h1);
+    font-size: var(--text-xl);
     font-weight: var(--weight-bold);
-    line-height: var(--line-height-h1);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--letter-spacing-heading);
   }
 
   h2 {
-    font-size: var(--type-h2);
+    font-size: var(--text-xl);
     font-weight: var(--weight-bold);
-    line-height: var(--line-height-h2);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--letter-spacing-heading);
   }
 
-  h3 {
-    font-size: var(--type-h3);
-    font-weight: var(--weight-bold);
-    line-height: var(--line-height-h3);
-  }
-
+  h3,
   h4,
   h5,
   h6 {
-    font-size: var(--type-h4);
-    font-weight: var(--weight-semibold);
-    line-height: var(--line-height-h4);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-bold);
+    line-height: var(--line-height-subheading);
   }
 
+  a[href],
   button:not(:disabled),
-  [role="button"]:not(:disabled) {
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="switch"]:not([aria-disabled="true"]) {
     cursor: pointer;
+    touch-action: manipulation;
   }
 
-  html {
-    @apply font-sans;
-    background: var(--background);
+  input[type="search"]::-webkit-search-decoration,
+  input[type="search"]::-webkit-search-cancel-button,
+  input[type="search"]::-webkit-search-results-button,
+  input[type="search"]::-webkit-search-results-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  :disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
   }
 }
 
-/* Keep the scrollbar gutter transparent while a dialog locks the page. */
-html:has(:is([data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"])) {
-  background-color: transparent;
+/* Iguala el canal reservado del scrollbar al fondo atenuado de diálogos y sheets. */
+html:has(
+  :is(
+    [data-slot="dialog-overlay"],
+    [data-slot="alert-dialog-overlay"],
+    [data-slot="sheet-overlay"]
+  )[data-open]
+) {
+  background: var(--color-backdrop-surface);
   scrollbar-color: transparent transparent;
 }
 
-html:has(:is([data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"]))::-webkit-scrollbar,
-html:has(:is([data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"]))::-webkit-scrollbar-track,
-html:has(:is([data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"]))::-webkit-scrollbar-thumb {
+html:has(
+  :is(
+    [data-slot="dialog-overlay"],
+    [data-slot="alert-dialog-overlay"],
+    [data-slot="sheet-overlay"]
+  )[data-open]
+)::-webkit-scrollbar,
+html:has(
+  :is(
+    [data-slot="dialog-overlay"],
+    [data-slot="alert-dialog-overlay"],
+    [data-slot="sheet-overlay"]
+  )[data-open]
+)::-webkit-scrollbar-track,
+html:has(
+  :is(
+    [data-slot="dialog-overlay"],
+    [data-slot="alert-dialog-overlay"],
+    [data-slot="sheet-overlay"]
+  )[data-open]
+)::-webkit-scrollbar-thumb {
   background-color: transparent;
 }
 
@@ -156,6 +208,10 @@ html:has(:is([data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"])):
   .page-container {
     width: min(calc(100% - 2 * var(--page-gutter)), var(--container-max));
     margin-inline: auto;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
 
   .skip-link {
@@ -167,10 +223,12 @@ html:has(:is([data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"])):
     min-height: var(--space-7);
     align-items: center;
     transform: translateY(calc(-100% - var(--space-4)));
-    border-radius: var(--radius-pill-token);
-    background: var(--brand-primary);
-    color: var(--brand-primary-foreground);
+    border-radius: var(--radius-control);
+    background: var(--color-brand);
+    color: var(--color-on-brand);
+    font-weight: var(--weight-semibold);
     padding: var(--space-3) var(--space-4);
+    text-decoration: none;
   }
 
   .skip-link:focus {
@@ -178,7 +236,7 @@ html:has(:is([data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"])):
   }
 }
 
-/* One quiet focus indicator for native controls and shadcn primitives. */
+/* Indicador de foco único y de alto contraste para controles nativos y primitivas. */
 :focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
@@ -188,7 +246,6 @@ html:has(:is([data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"])):
 :is(
   [data-slot="input"],
   [data-slot="textarea"],
-  [data-slot="native-select"],
   [data-slot="select-trigger"]
 ):focus-visible {
   border-color: var(--focus-ring);
@@ -199,59 +256,39 @@ html:has(:is([data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"])):
 :is(
   [data-slot="input"],
   [data-slot="textarea"],
-  [data-slot="native-select"],
   [data-slot="select-trigger"]
 )[aria-invalid="true"]:focus-visible {
-  border-color: var(--status-error);
+  border-color: var(--color-error);
+  box-shadow: inset 0 0 0 var(--focus-ring-width) var(--color-error);
 }
 
-/* Grouped controls expose their boundary as the focus target. */
-[data-slot="input-group"]:has([data-slot="input-group-control"]:focus-visible) {
+[data-slot="field-label"]:has(:focus-visible) {
   outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
   box-shadow: none;
 }
 
-[data-slot="input-group-control"]:focus-visible {
-  outline: none;
-}
-
-:is(
-  [data-slot="attachment"],
-  [data-slot="code-block"],
-  [data-slot="field-label"],
-  [data-slot="questionnaire-choice"],
-  [data-slot="combobox-chips"]
-):has(:focus-visible) {
-  outline: var(--focus-ring-width) solid var(--focus-ring);
-  outline-offset: var(--focus-ring-offset);
-  box-shadow: none;
-}
-
-:is(
-    [data-slot="attachment"],
-    [data-slot="code-block"],
-    [data-slot="field-label"],
-    [data-slot="questionnaire-choice"],
-    [data-slot="combobox-chips"]
-  ):has(:focus-visible)
-  :focus-visible {
+[data-slot="field-label"]:has(:focus-visible) :focus-visible {
   outline: none;
 }
 
 @media (pointer: coarse) {
   :root :is(input, textarea, select, [contenteditable="true"]) {
-    font-size: max(var(--font-size-base), 1em);
+    font-size: max(var(--text-base), 1em);
   }
 }
 
 @supports (-webkit-touch-callout: none) {
   html body :is(input, textarea, select, [contenteditable="true"]) {
-    font-size: max(var(--font-size-base), 1em);
+    font-size: max(var(--text-base), 1em);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    transition: none;
+  }
+
   [data-slot="spinner"] {
     animation: none;
   }

@@ -1,0 +1,17 @@
+.wizard-step-viewport {
+  min-height: 0;
+  flex: 0 1 auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.wizard-step-viewport[data-resizing="true"] {
+  overflow-y: hidden;
+}
+
+.wizard-step-measure,
+.wizard-step-panel,
+.wizard-step-content {
+  min-width: 0;
+}

@@ -1,41 +1,28 @@
-.landing-page .landing-main {
-  --landing-support-gap: var(--page-section-space);
-  display: block;
-}
-
 .home-vacancies {
-  position: relative;
   min-width: 0;
-  padding-block: var(--page-section-space) var(--landing-support-gap);
+  border-top: var(--border-width) solid var(--color-hairline);
+  padding-top: var(--page-section-space);
 }
 
 .home-vacancies-heading {
   display: flex;
-  align-items: end;
+  flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
-  gap: var(--space-4);
-  margin-bottom: var(--space-6);
-}
-
-.home-vacancies-heading .eyebrow {
-  margin-bottom: var(--space-2);
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-5);
 }
 
 .home-vacancies-heading h2 {
   margin: 0;
-  font-size: var(--type-h2);
+  font-size: var(--text-xl);
   font-weight: var(--weight-bold);
-  line-height: var(--line-height-h2);
-}
-
-.home-vacancies-heading > a {
-  min-height: var(--space-11);
-  flex-shrink: 0;
+  line-height: var(--line-height-heading);
 }
 
 .home-vacancy-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   margin: 0;
   padding: 0;
@@ -46,34 +33,92 @@
   min-width: 0;
 }
 
-.home-vacancy-preview {
+.home-vacancy-card {
   display: flex;
   height: 100%;
   flex-direction: column;
   gap: var(--space-3);
-  border: var(--border-width) solid var(--border-subtle);
-  border-radius: var(--radius-lg-token);
+  border: var(--border-width) solid var(--color-hairline);
+  border-radius: var(--radius-card);
   padding: var(--space-5);
-  background: var(--surface-default);
-  color: var(--text-primary);
+  background: var(--color-canvas);
+  color: var(--color-ink);
   text-decoration: none;
-  transition: border-color var(--duration-fast) var(--easing-standard);
+  transition:
+    border-color var(--duration-fast) var(--easing-standard),
+    background-color var(--duration-fast) var(--easing-standard);
 }
 
-.home-vacancy-preview:hover {
-  border-color: var(--text-primary);
+.home-vacancy-card:hover {
+  border-color: var(--color-brand);
+  background: var(--color-surface);
 }
 
-.home-vacancy-preview:focus-visible {
-  outline: var(--outline-width) solid var(--brand-primary);
-  outline-offset: var(--space-1);
+.home-vacancy-skeleton-card {
+  pointer-events: none;
+}
+
+.home-vacancy-skeleton-card:hover {
+  border-color: var(--color-hairline);
+  background: var(--color-canvas);
+}
+
+.home-vacancy-sk-meta {
+  width: 48%;
+  height: var(--space-4);
+}
+
+.home-vacancy-sk-title {
+  width: 78%;
+  height: var(--space-5);
+}
+
+.home-vacancy-sk-location {
+  width: 62%;
+  height: var(--space-4);
+}
+
+.home-vacancy-sk-pay {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: auto;
+  padding-top: var(--space-2);
+}
+
+.home-vacancy-sk-label {
+  width: 36%;
+  height: var(--space-4);
+}
+
+.home-vacancy-sk-amount {
+  width: 66%;
+  height: var(--space-4);
+}
+
+.home-vacancy-sk-link {
+  width: 5.5rem;
+  height: var(--space-5);
+  margin-block: var(--space-2);
 }
 
 .home-vacancy-meta,
 .home-vacancy-location,
 .home-vacancy-pay {
-  color: var(--text-secondary);
-  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--line-height-label);
+  overflow-wrap: anywhere;
+}
+
+.home-vacancy-meta {
+  font-weight: var(--weight-semibold);
+}
+
+.home-vacancy-card h3 {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  line-height: var(--line-height-subheading);
   overflow-wrap: anywhere;
 }
 
@@ -84,89 +129,93 @@
   gap: var(--space-2);
 }
 
-.home-vacancy-preview h3 {
-  margin: 0;
-  font-size: var(--type-h3);
-  font-weight: var(--weight-bold);
-  line-height: var(--line-height-h3);
-  overflow-wrap: anywhere;
+.home-vacancy-location svg {
+  width: var(--space-4);
+  height: var(--space-4);
+  flex-shrink: 0;
+  margin-top: var(--space-1);
 }
 
 .home-vacancy-pay {
   display: grid;
   gap: var(--space-1);
   margin-top: auto;
+  padding-top: var(--space-2);
 }
 
 .home-vacancy-pay strong {
-  color: var(--text-primary);
-  font-weight: var(--weight-semibold);
-}
-
-.home-vacancy-open,
-.home-vacancies-contact a {
-  display: inline-flex;
-  min-height: var(--space-11);
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--font-size-sm);
+  color: var(--color-ink);
+  font-size: var(--text-base);
   font-weight: var(--weight-semibold);
 }
 
 .home-vacancy-open {
-  white-space: nowrap;
-}
-
-.home-vacancies svg {
-  width: var(--space-4);
-  height: var(--space-4);
-  flex-shrink: 0;
-}
-
-.home-vacancy-skeleton {
-  min-height: calc(5 * var(--space-12));
-  border-radius: var(--radius-lg-token);
+  display: inline-flex;
+  min-height: var(--space-7);
+  width: fit-content;
+  align-items: center;
+  color: var(--color-brand);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
 }
 
 .home-vacancy-status {
-  margin: 0;
-  border-radius: var(--radius-lg-token);
+  display: grid;
+  gap: var(--space-4);
+  border: var(--border-width) solid var(--color-hairline);
+  border-radius: var(--radius-card);
   padding: var(--space-5);
-  background: var(--surface-soft);
-  color: var(--text-secondary);
+  background: var(--color-surface);
+  color: var(--color-ink);
 }
 
 .home-vacancy-status p {
-  margin: 0 0 var(--space-4);
+  margin: 0;
+  max-width: 60ch;
+  font-size: var(--text-base);
 }
 
-.home-vacancies-contact {
-  margin: var(--space-5) 0 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-sm);
+.home-vacancy-status-error {
+  border-color: var(--color-error);
+  background: var(--color-error-tint);
+  color: var(--color-error);
 }
 
-.home-vacancies-contact a {
-  color: var(--text-primary);
-  text-decoration: none;
+.home-vacancy-status-header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
 }
 
-@media (width < 48rem) {
-  .landing-page .landing-main {
-    --landing-support-gap: var(--page-section-space);
-  }
+.home-vacancy-status-header svg {
+  width: var(--space-5);
+  height: var(--space-5);
+  flex-shrink: 0;
+}
 
-  .home-vacancies {
-    padding-top: var(--page-section-space);
-  }
+.home-vacancy-status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
 
+@media (min-width: 37.5rem) {
   .home-vacancy-grid {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .home-vacancy-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-vacancy-preview {
+  .home-vacancy-card {
     transition: none;
   }
 }

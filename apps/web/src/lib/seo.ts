@@ -14,15 +14,15 @@ export type SeoPage = {
 
 export const seoPages: Record<string, SeoPage> = {
   [routes.home]: {
-    title: "Vacantes y reclutamiento en Querétaro | ViñoPlastic",
+    title: "ViñoPlastic",
     description:
       "Conoce las vacantes de ViñoPlastic en Querétaro. Consulta sueldos, turnos, prestaciones y rutas de transporte, y contacta a Reclutamiento.",
-    heading: "El talento indicado. El futuro en marcha.",
+    heading: "Trabaja en ViñoPlastic",
     label: "Inicio",
     indexable: true,
   },
   [routes.vacancies]: {
-    title: "Vacantes disponibles en Querétaro | ViñoPlastic",
+    title: "Vacantes",
     description:
       "Consulta las vacantes publicadas de ViñoPlastic: puestos, sueldo bruto, turnos, horarios y prestaciones. Pide información a nuestro equipo de Reclutamiento.",
     heading: "Vacantes disponibles",
@@ -30,7 +30,7 @@ export const seoPages: Record<string, SeoPage> = {
     indexable: true,
   },
   [routes.about]: {
-    title: "Conoce ViñoPlastic: empresa y procesos | Querétaro",
+    title: "Empresa",
     description:
       "Conoce ViñoPlastic, sus procesos de inyección de plástico, servicios, productos y valores. Encuentra nuestra ubicación en el Parque Industrial Querétaro.",
     heading: "Conócenos",
@@ -38,7 +38,7 @@ export const seoPages: Record<string, SeoPage> = {
     indexable: true,
   },
   [routes.contact]: {
-    title: "Contacto de Reclutamiento en Querétaro | ViñoPlastic",
+    title: "Contacto",
     description:
       "Contacta al Departamento de Reclutamiento de ViñoPlastic por WhatsApp o correo. Consulta nuestra dirección en el Parque Industrial Querétaro.",
     heading: "Contacto",
@@ -46,7 +46,7 @@ export const seoPages: Record<string, SeoPage> = {
     indexable: true,
   },
   [routes.transport]: {
-    title: "Rutas de transporte: paradas y horarios | ViñoPlastic",
+    title: "Transporte",
     description:
       "Consulta las rutas de transporte de ViñoPlastic, sus paradas y horarios por turno en Querétaro y San José Iturbide. Confirma disponibilidad con Reclutamiento.",
     heading: "Rutas de transporte",
@@ -54,7 +54,7 @@ export const seoPages: Record<string, SeoPage> = {
     indexable: true,
   },
   [routes.auth]: {
-    title: "Iniciar sesión | ViñoPlastic Administración",
+    title: "Iniciar sesión",
     description:
       "Acceso al panel de administración de ViñoPlastic para cuentas autorizadas.",
     heading: "Iniciar sesión",
@@ -62,14 +62,14 @@ export const seoPages: Record<string, SeoPage> = {
     indexable: false,
   },
   [routes.dashboard]: {
-    title: "Panel de vacantes | ViñoPlastic Administración",
+    title: "Gestión",
     description: "Gestión de vacantes de ViñoPlastic para cuentas autorizadas.",
     heading: "Gestión de vacantes",
     label: "Administración",
     indexable: false,
   },
   [routes.analytics]: {
-    title: "Visitas al sitio | ViñoPlastic Administración",
+    title: "Visitas",
     description:
       "Estadísticas del sitio de ViñoPlastic para cuentas autorizadas.",
     heading: "Visitas al sitio",
@@ -81,7 +81,7 @@ export const seoPages: Record<string, SeoPage> = {
 export function getSeoPage(path: string, hasError = false): SeoPage {
   if (hasError)
     return {
-      title: "No pudimos abrir esta página | ViñoPlastic",
+      title: "Error",
       description:
         "Vuelve a intentarlo para consultar la información de ViñoPlastic.",
       heading: "No pudimos abrir esta página",
@@ -90,7 +90,7 @@ export function getSeoPage(path: string, hasError = false): SeoPage {
     }
   return (
     seoPages[path] ?? {
-      title: "Página no encontrada | ViñoPlastic",
+      title: "No encontrada",
       description:
         "La dirección que buscas no existe. Visita el inicio para consultar las vacantes de ViñoPlastic.",
       heading: "Página no encontrada",

@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Menu } from "lucide-react"
-import { Button, buttonVariants } from "@workspace/ui/components/button"
+import { Button } from "@workspace/ui/components/button"
 import {
   Popover,
   PopoverContent,
@@ -14,20 +14,16 @@ type LandingHeaderProps = {
   currentPage: "home" | "about" | "contact" | "transport" | "vacancies"
 }
 
+const links = [
+  { page: "home", href: routes.home, label: "Inicio" },
+  { page: "vacancies", href: routes.vacancies, label: "Vacantes" },
+  { page: "about", href: routes.about, label: "Empresa" },
+  { page: "transport", href: routes.transport, label: "Transporte" },
+  { page: "contact", href: routes.contact, label: "Contacto" },
+] as const
+
 export function LandingHeader({ currentPage }: LandingHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false)
-  const action =
-    currentPage === "vacancies"
-      ? { href: routes.contact, label: "Contacto" }
-      : { href: routes.vacancies, label: "Vacantes" }
-
-  const links = [
-    { page: "home", href: routes.home, label: "Inicio" },
-    { page: "vacancies", href: routes.vacancies, label: "Vacantes" },
-    { page: "about", href: routes.about, label: "Empresa" },
-    { page: "transport", href: routes.transport, label: "Transporte" },
-    { page: "contact", href: routes.contact, label: "Contacto" },
-  ].filter((link) => link.href !== action.href)
 
   return (
     <SiteHeader
@@ -52,13 +48,15 @@ export function LandingHeader({ currentPage }: LandingHeaderProps) {
               <PopoverTrigger
                 render={
                   <Button
-                    aria-label="Abrir menú de navegación"
-                    size="icon"
+                    aria-expanded={menuOpen}
+                    aria-label="Menú de navegación"
+                    className="public-mobile-menu-trigger"
                     variant="ghost"
                   />
                 }
               >
                 <Menu aria-hidden="true" />
+                <span>Menú</span>
               </PopoverTrigger>
               <PopoverContent align="end" className="public-navigation-menu">
                 <PopoverTitle className="sr-only">
@@ -81,12 +79,6 @@ export function LandingHeader({ currentPage }: LandingHeaderProps) {
               </PopoverContent>
             </Popover>
           </div>
-          <a
-            className={`${buttonVariants({ size: "lg" })} site-header-action-button`}
-            href={action.href}
-          >
-            {action.label}
-          </a>
         </div>
       }
     />

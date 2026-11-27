@@ -1,31 +1,21 @@
-/* Lock the page before Base UI can reserve a stable scrollbar gutter. */
-html:has([data-slot="sheet-content"].public-vacancy-sheet) {
-  overflow: hidden;
-}
-
-html:has([data-slot="sheet-content"].public-vacancy-sheet) body {
-  padding-inline-end: var(--vacancy-sheet-scrollbar-width, 0px);
-}
-
 [data-slot="sheet-content"].public-vacancy-sheet {
   width: min(100%, var(--container-form));
   max-height: calc(100dvh - var(--space-4));
   margin-inline: auto;
   overflow: hidden;
-  border: var(--border-width) solid var(--border-subtle);
+  border: var(--border-width) solid var(--color-border-strong);
   border-bottom: 0;
-  border-radius: var(--radius-modal-token) var(--radius-modal-token) 0 0;
-  background: var(--background);
-  color: var(--text-primary);
-  box-shadow: var(--shadow-card);
+  border-radius: var(--radius-modal) var(--radius-modal) 0 0;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  box-shadow: none;
   transition-property: opacity, transform;
-  --public-vacancy-muted: var(--text-secondary);
 }
 
 .public-vacancy-sheet-header {
   flex: 0 0 auto;
   gap: var(--space-3);
-  border-bottom: var(--border-width) solid var(--border-subtle);
+  border-bottom: var(--border-width) solid var(--color-hairline);
   padding: var(--space-4) var(--page-gutter);
 }
 
@@ -38,23 +28,26 @@ html:has([data-slot="sheet-content"].public-vacancy-sheet) body {
 }
 
 .public-vacancy-sheet-heading-copy {
+  display: grid;
+  gap: var(--space-1);
   min-width: 0;
 }
 
-.public-vacancy-sheet-heading-copy p,
-.public-vacancy-sheet-heading-copy span,
-.public-vacancy-step-heading span {
+.public-vacancy-sheet-heading-copy [data-slot="sheet-title"] {
   margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-sm);
+  color: var(--color-ink);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  line-height: var(--line-height-heading);
+  overflow-wrap: anywhere;
 }
 
-.public-vacancy-sheet-heading-copy [data-slot="sheet-title"] {
-  margin-block: var(--space-1);
-  font-size: var(--type-h2);
-  font-weight: var(--weight-bold);
-  line-height: var(--line-height-h2);
-  overflow-wrap: anywhere;
+.public-vacancy-sheet-meta,
+.public-vacancy-step-heading span {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--line-height-label);
 }
 
 .public-vacancy-sheet-heading [data-slot="button"] {
@@ -66,7 +59,8 @@ html:has([data-slot="sheet-content"].public-vacancy-sheet) body {
 }
 
 .public-vacancy-step-heading strong {
-  font-size: var(--font-size-sm);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
 }
 
@@ -90,33 +84,32 @@ html:has([data-slot="sheet-content"].public-vacancy-sheet) body {
 .public-vacancy-steps li:not(:last-child)::after {
   width: 100%;
   height: var(--border-width);
-  background: var(--border-subtle);
+  background: var(--color-hairline);
   content: "";
 }
 
 .public-vacancy-steps button {
   display: grid;
-  width: var(--space-11);
-  height: var(--space-11);
+  width: var(--space-7);
+  height: var(--space-7);
   flex: 0 0 auto;
   place-items: center;
-  border: var(--border-width) solid var(--border-subtle);
-  border-radius: var(--radius-pill-token);
-  background: var(--surface-default);
-  color: var(--text-primary);
-  font-size: var(--font-size-sm);
-  cursor: pointer;
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.public-vacancy-steps button:hover {
+  background: var(--color-surface);
 }
 
 .public-vacancy-steps button.is-current {
-  border-color: var(--brand-primary);
-  background: var(--brand-primary);
-  color: var(--brand-primary-foreground);
-}
-
-.public-vacancy-steps button:focus-visible {
-  outline: var(--outline-width) solid var(--brand-primary);
-  outline-offset: var(--space-1);
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
 }
 
 .public-vacancy-steps svg {
@@ -125,87 +118,109 @@ html:has([data-slot="sheet-content"].public-vacancy-sheet) body {
 }
 
 .public-vacancy-sheet-body {
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
   padding: var(--space-5) var(--page-gutter);
 }
 
 .public-vacancy-sheet-body h3 {
   margin: 0 0 var(--space-4);
-  color: var(--text-primary);
-  font-size: var(--type-h3);
+  color: var(--color-ink);
+  font-size: var(--text-lg);
   font-weight: var(--weight-bold);
-  line-height: var(--line-height-h3);
-  letter-spacing: normal;
+  line-height: var(--line-height-subheading);
 }
 
-.public-vacancy-sheet-body .public-vacancy-description p {
-  font-size: var(--font-size-base);
+.public-vacancy-description p,
+.public-vacancy-benefits p {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-base);
+  line-height: var(--line-height-body);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
 }
 
-.public-vacancy-sheet-body .public-vacancy-benefits li svg {
-  color: var(--brand-primary);
+.public-vacancy-requirements,
+.public-vacancy-schedule {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.public-vacancy-requirements .public-vacancy-details > div {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+}
+
+.public-vacancy-requirements .public-vacancy-details dd {
+  text-align: left;
+}
+
+.public-vacancy-skills h4,
+.public-vacancy-benefits h4 {
+  margin: 0 0 var(--space-2);
+  color: var(--color-ink);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+
+.public-vacancy-skills ul,
+.public-vacancy-benefits ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-ink);
+  font-size: var(--text-base);
+  line-height: var(--line-height-body);
+  overflow-wrap: anywhere;
+}
+
+.public-vacancy-benefits ul {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.public-vacancy-benefits li {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.public-vacancy-benefits li svg {
+  width: var(--space-4);
+  height: var(--space-4);
+  flex: 0 0 auto;
+  margin-top: var(--space-1);
+  color: var(--color-brand);
 }
 
 .public-vacancy-sheet-footer {
   display: flex;
+  flex-wrap: wrap;
   flex: 0 0 auto;
   justify-content: flex-end;
   gap: var(--space-2);
-  border-top: var(--border-width) solid var(--border-subtle);
+  border-top: var(--border-width) solid var(--color-hairline);
   padding: var(--space-3) var(--page-gutter)
     calc(var(--space-3) + env(safe-area-inset-bottom));
 }
 
-.public-vacancy-sheet-footer [data-slot="button"],
-.public-vacancy-sheet-contact {
-  min-height: var(--space-12);
-  white-space: nowrap;
+.public-vacancy-sheet-footer > * {
+  min-height: var(--space-7);
 }
 
-.public-vacancy-sheet-contact {
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  border: 0;
-  border-radius: var(--radius-pill-token);
-  background: var(--brand-primary);
-  padding: var(--space-2) var(--space-4);
-  color: var(--brand-primary-foreground);
-  font-family: var(--font-body-family);
-  font-size: var(--font-size-sm);
-  font-weight: var(--weight-semibold);
-  line-height: var(--line-height-body);
-  cursor: pointer;
+.public-vacancy-sheet-footer > :last-child {
+  flex: 1 1 auto;
 }
 
-.public-vacancy-sheet-contact:hover {
-  color: var(--brand-primary-foreground);
-}
+@media (min-width: 37.5rem) {
+  .public-vacancy-benefits ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2) var(--space-4);
+  }
 
-.public-vacancy-sheet-contact svg {
-  width: var(--space-4);
-  height: var(--space-4);
-  flex: 0 0 auto;
-}
-
-@media (width < 48rem) {
   .public-vacancy-sheet-footer > :last-child {
-    flex: 1 1 auto;
-  }
-}
-
-@media (width < 26.25rem) {
-  .public-vacancy-sheet-footer [data-slot="button"] span {
-    display: none;
-  }
-
-  .public-vacancy-sheet-contact {
-    padding-inline: var(--space-2);
-    font-size: var(--font-size-xs);
+    flex: 0 0 auto;
   }
 }
 

@@ -28,19 +28,19 @@ export function VacancyPagination({
       <Button
         disabled={page === 0}
         onClick={() => onPageChange(page - 1)}
-        size="sm"
+        size="lg"
         type="button"
         variant="outline"
       >
         Anterior
       </Button>
-      <span aria-live="polite">
+      <span aria-live="polite" className="tabular-nums">
         Página {page + 1} de {pages}
       </span>
       <Button
         disabled={page >= pages - 1}
         onClick={() => onPageChange(page + 1)}
-        size="sm"
+        size="lg"
         type="button"
         variant="outline"
       >

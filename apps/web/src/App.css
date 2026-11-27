@@ -1,18 +1,18 @@
 .route-skeleton {
   position: relative;
-  min-height: 100svh;
-  background: var(--background);
+  min-height: 100dvh;
+  background: var(--color-canvas);
 }
 
 .route-skeleton-header {
   position: relative;
   z-index: 1;
   display: flex;
-  min-height: var(--space-16);
+  min-height: var(--space-8);
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  border-bottom: 1px solid var(--border-default);
+  border-bottom: var(--border-width) solid var(--color-hairline);
 }
 
 .route-skeleton-brand {
@@ -21,9 +21,9 @@
 }
 
 .route-skeleton-action {
-  width: var(--space-16);
-  height: var(--space-10);
-  border-radius: var(--radius-pill-token);
+  width: var(--space-8);
+  height: var(--space-7);
+  border-radius: var(--radius-control);
 }
 
 .route-skeleton-content {
@@ -35,33 +35,28 @@
   padding-block: var(--page-section-space);
 }
 
-.route-skeleton-eyebrow {
-  width: min(35vw, 10rem);
-  height: var(--space-4);
-}
-
 .route-skeleton-title {
-  width: min(75vw, 35rem);
-  height: var(--space-16);
+  width: min(75vw, 28rem);
+  height: var(--space-7);
 }
 
 .route-skeleton-copy {
-  width: min(65vw, 26rem);
+  width: min(65vw, 24rem);
   height: var(--space-4);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .route-skeleton [data-slot="skeleton"] {
-    animation: none;
-  }
+.route-skeleton-panel {
+  width: 100%;
+  height: 14rem;
+  border-radius: var(--radius-card);
 }
 
 .route-status-page {
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 100svh;
-  background: var(--background);
+  min-height: 100dvh;
+  background: var(--color-canvas);
 }
 
 .not-found-page {
@@ -82,17 +77,17 @@
 
 .not-found-page h1 {
   font-family: var(--font-heading-family);
-  font-size: var(--type-h1);
+  font-size: var(--text-xl);
   font-weight: var(--weight-bold);
-  line-height: var(--line-height-h1);
+  line-height: var(--line-height-heading);
 }
 
 .not-found-page p {
-  color: var(--text-secondary);
+  color: var(--color-text-muted);
 }
 
 .not-found-page .not-found-code {
-  color: var(--brand-primary);
+  color: var(--color-brand);
   font-weight: var(--weight-bold);
 }
 
@@ -101,13 +96,13 @@
 }
 
 .seo-initial-content h1 {
-  font-size: var(--type-h1);
+  font-size: var(--text-xl);
 }
 
 .seo-initial-content p {
   max-width: var(--container-wide);
   margin-block: var(--space-5);
-  color: var(--text-secondary);
+  color: var(--color-text-muted);
 }
 
 .seo-initial-content nav {
@@ -118,8 +113,7 @@
 
 .seo-initial-content a {
   display: inline-flex;
-  min-height: var(--space-11);
+  min-height: var(--space-7);
   align-items: center;
-  color: var(--brand-primary);
+  color: var(--color-brand);
 }
-

@@ -1,9 +1,11 @@
 import { PageBackground } from "@workspace/ui/components/page-background"
+import { PublicFooter } from "@/components/public-footer"
+import "@/components/public-page-shell.css"
 import { LandingHeader } from "./landing-header"
 import { HeroSection } from "./hero-section"
 import { VacancyPreview } from "./vacancy-preview"
 import { ResponsibleHiringNotice } from "./responsible-hiring-notice"
-import "./landing.css"
+import "./landing-page.css"
 
 export function LandingPage() {
   return (
@@ -18,6 +20,7 @@ export function LandingPage() {
         <VacancyPreview />
         <ResponsibleHiringNotice />
       </main>
+      <PublicFooter />
     </div>
   )
 }

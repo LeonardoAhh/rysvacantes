@@ -3,63 +3,74 @@
   z-index: 1;
   display: grid;
   min-height: 0;
-  place-items: center;
-  padding-block: var(--page-section-space);
+  align-content: start;
+  padding-block: var(--page-section-space) var(--space-7);
 }
 
 .contact-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(18rem, var(--container-narrow));
-  align-items: center;
-  gap: var(--page-section-space);
-  margin-inline: auto;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--page-content-gap);
 }
 
 .contact-intro {
-  max-width: 36rem;
-}
-
-.contact-eyebrow {
-  margin: 0 0 var(--space-4);
-  color: var(--text-secondary);
-  font-size: var(--font-size-xs);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--letter-spacing-label);
+  display: grid;
+  gap: var(--space-4);
+  max-width: 52ch;
 }
 
 .contact-intro h1 {
   margin: 0;
-  color: var(--text-primary);
-  font-family: var(--font-heading-family);
-  font-size: var(--type-h1);
+  color: var(--color-ink);
+  font-size: var(--text-xl);
   font-weight: var(--weight-bold);
-  letter-spacing: var(--letter-spacing-tight);
-  line-height: var(--line-height-h1);
+  line-height: var(--line-height-heading);
 }
 
 .contact-description {
-  max-width: 30rem;
-  margin: var(--space-5) 0 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-lg);
-  font-weight: var(--weight-light);
-  line-height: var(--line-height-lead);
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-base);
+  line-height: var(--line-height-body);
 }
 
-@media (width < 48rem) {
+.contact-shortcuts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.contact-shortcuts > a {
+  width: 100%;
+}
+
+@media (min-width: 37.5rem) {
+  .contact-shortcuts {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .contact-shortcuts > a {
+    width: auto;
+  }
+}
+
+@media (min-width: 52.5rem) {
   .contact-main {
-    place-items: start center;
-    padding-block: var(--page-section-space);
+    align-content: center;
+    padding-bottom: var(--space-8);
   }
 
   .contact-layout {
-    max-width: 34rem;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--page-content-gap);
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, var(--container-narrow));
+    align-items: center;
+    gap: var(--space-7);
   }
 
   .contact-description {
-    margin-top: var(--space-3);
-    font-size: var(--font-size-base);
+    font-size: var(--text-lg);
   }
 }

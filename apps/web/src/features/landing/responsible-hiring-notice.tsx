@@ -25,27 +25,28 @@ export function ResponsibleHiringNotice() {
       aria-labelledby="responsible-hiring-title"
       className="responsible-hiring-notice page-container"
     >
-      <p className="responsible-hiring-eyebrow">Nuestro compromiso</p>
-      <h2 id="responsible-hiring-title">Reclutamiento libre y seguro</h2>
-      <p className="responsible-hiring-description">
-        Prevenimos el trabajo forzado, el trabajo infantil y la trata de
-        personas con una selección responsable.
-      </p>
-      <details className="responsible-hiring-details">
-        <summary>
-          <span className="responsible-hiring-show">Ver compromisos</span>
-          <span className="responsible-hiring-hide">Ocultar compromisos</span>
-          <ChevronDown aria-hidden="true" />
-        </summary>
-        <ul className="responsible-hiring-commitments">
-          {commitments.map(({ title, description }) => (
-            <li key={title}>
-              <h3>{title}</h3>
-              <p>{description}</p>
-            </li>
-          ))}
-        </ul>
-      </details>
+      <div className="responsible-hiring-surface">
+        <h2 id="responsible-hiring-title">Reclutamiento libre y seguro</h2>
+        <p className="responsible-hiring-description">
+          Prevenimos el trabajo forzado, el trabajo infantil y la trata de
+          personas con una selección responsable.
+        </p>
+        <details className="responsible-hiring-details">
+          <summary>
+            <span className="responsible-hiring-show">Ver compromisos</span>
+            <span className="responsible-hiring-hide">Ocultar compromisos</span>
+            <ChevronDown aria-hidden="true" />
+          </summary>
+          <ul className="responsible-hiring-commitments">
+            {commitments.map(({ title, description }) => (
+              <li key={title}>
+                <h3>{title}</h3>
+                <p>{description}</p>
+              </li>
+            ))}
+          </ul>
+        </details>
+      </div>
     </section>
   )
 }

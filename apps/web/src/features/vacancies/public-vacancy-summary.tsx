@@ -17,7 +17,7 @@ export function PublicVacancySummary({ vacancy }: { vacancy: Vacancy }) {
       </div>
       <div className="public-vacancy-salary">
         <dt>Sueldo bruto</dt>
-        <dd>
+        <dd className="tabular-nums">
           {vacancy.salary.trim() || "Por definir"} ·{" "}
           {vacancy.salaryPeriod
             ? vacancySalaryPeriodLabels[vacancy.salaryPeriod]

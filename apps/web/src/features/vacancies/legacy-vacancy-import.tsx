@@ -67,7 +67,7 @@ export function LegacyVacancyImport({
           </p>
           <Button
             onClick={() => setOpen(true)}
-            size="sm"
+            size="lg"
             type="button"
             variant="outline"
           >

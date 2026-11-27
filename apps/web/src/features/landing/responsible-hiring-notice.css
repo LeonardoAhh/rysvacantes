@@ -1,31 +1,27 @@
 .responsible-hiring-notice {
-  margin-bottom: var(--landing-support-gap);
-  border: var(--border-width) solid var(--border-subtle);
-  border-radius: var(--radius-lg-token);
-  background: var(--surface-soft);
-  padding: var(--space-6);
+  min-width: 0;
 }
 
-.responsible-hiring-eyebrow {
-  margin: 0 0 var(--space-2);
-  color: var(--brand-primary);
-  font-size: var(--font-size-xs);
-  font-weight: var(--weight-semibold);
+.responsible-hiring-surface {
+  border: var(--border-width) solid var(--color-hairline);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  padding: var(--space-5);
 }
 
-.responsible-hiring-notice h2 {
+.responsible-hiring-surface h2 {
   margin: 0;
-  font-size: var(--type-h2);
+  font-size: var(--text-xl);
   font-weight: var(--weight-bold);
-  line-height: var(--line-height-h2);
+  line-height: var(--line-height-heading);
 }
 
 .responsible-hiring-description {
-  max-width: var(--container-wide);
-  margin: var(--space-2) 0 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-base);
-  line-height: var(--line-height-normal);
+  max-width: 64ch;
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-base);
+  line-height: var(--line-height-body);
 }
 
 .responsible-hiring-details {
@@ -34,19 +30,25 @@
 
 .responsible-hiring-details summary {
   display: inline-flex;
-  min-height: var(--space-11);
+  min-height: var(--space-7);
   align-items: center;
   gap: var(--space-2);
-  border: var(--border-width) solid var(--border-default);
-  border-radius: var(--radius-pill-token);
-  background: var(--surface-default);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-canvas);
   padding-inline: var(--space-4);
-  color: var(--text-primary);
-  font-size: var(--font-size-sm);
+  color: var(--color-ink);
+  font-size: var(--text-base);
   font-weight: var(--weight-semibold);
   white-space: nowrap;
-  cursor: pointer;
   list-style: none;
+  transition: background-color var(--duration-fast) var(--easing-standard);
+}
+
+.responsible-hiring-details summary:hover {
+  background: var(--color-brand-tint);
+  border-color: var(--color-brand);
+  color: var(--color-brand);
 }
 
 .responsible-hiring-details summary::-webkit-details-marker {
@@ -62,11 +64,6 @@
   display: inline;
 }
 
-.responsible-hiring-details summary:focus-visible {
-  outline: var(--outline-width) solid var(--brand-primary);
-  outline-offset: var(--space-1);
-}
-
 .responsible-hiring-details summary svg {
   width: var(--space-4);
   height: var(--space-4);
@@ -80,35 +77,40 @@
 
 .responsible-hiring-commitments {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
   margin: var(--space-5) 0 0;
   padding: var(--space-5) 0 0;
-  border-top: var(--border-width) solid var(--border-default);
+  border-top: var(--border-width) solid var(--color-hairline);
   list-style: none;
 }
 
 .responsible-hiring-commitments h3 {
   margin: 0 0 var(--space-2);
-  font-size: var(--type-h3);
+  font-size: var(--text-lg);
   font-weight: var(--weight-bold);
-  line-height: var(--line-height-h3);
+  line-height: var(--line-height-subheading);
 }
 
 .responsible-hiring-commitments p {
   margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-base);
-  line-height: var(--line-height-normal);
+  color: var(--color-text-muted);
+  font-size: var(--text-base);
+  line-height: var(--line-height-body);
 }
 
-@media (width < 48rem) {
+@media (min-width: 52.5rem) {
+  .responsible-hiring-surface {
+    padding: var(--space-6);
+  }
+
   .responsible-hiring-commitments {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .responsible-hiring-details summary,
   .responsible-hiring-details summary svg {
     transition: none;
   }

@@ -11,7 +11,37 @@ import {
 } from "./vacancy-types"
 
 export const vacancyPageSize = 12
+const publicListCacheLifetimeMs = 60_000
 let publicAreasCache: Promise<string[]> | null = null
+const publicListCache = new Map<
+  string,
+  { value: { vacancies: Vacancy[]; total: number }; savedAt: number }
+>()
+
+export function getCachedPublicVacancies(key: string) {
+  const entry = publicListCache.get(key)
+  if (!entry) return undefined
+  if (Date.now() - entry.savedAt >= publicListCacheLifetimeMs) {
+    publicListCache.delete(key)
+    return undefined
+  }
+  return entry.value
+}
+
+export function setCachedPublicVacancies(
+  key: string,
+  value: { vacancies: Vacancy[]; total: number }
+) {
+  publicListCache.set(key, { value, savedAt: Date.now() })
+}
+
+export function invalidatePublicVacancyCache(key?: string) {
+  if (key) {
+    publicListCache.delete(key)
+    return
+  }
+  publicListCache.clear()
+}
 
 const columns =
   "id,version,deleted_at,title,shift,area,location,modality,employment_type,description,education,experience,requirements,work_schedule,work_days,rest_days,salary,salary_period,benefits,status,deadline,created_at"
@@ -211,6 +241,7 @@ export async function listPublicAreas() {
 
 function invalidatePublicAreas() {
   publicAreasCache = null
+  publicListCache.clear()
 }
 
 export async function getVacancyCounts() {

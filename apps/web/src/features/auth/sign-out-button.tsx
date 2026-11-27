@@ -33,11 +33,14 @@ export function SignOutButton() {
         aria-label="Cerrar sesión"
         disabled={busy}
         onClick={handleSignOut}
-        size="sm"
+        size="lg"
+        type="button"
         variant="ghost"
       >
         <LogOut aria-hidden="true" />
-        <span className="dashboard-sign-out-label">Salir</span>
+        <span className="dashboard-sign-out-label">
+          {busy ? "Saliendo..." : "Salir"}
+        </span>
       </Button>
       {error && <span role="alert">{error}</span>}
     </span>

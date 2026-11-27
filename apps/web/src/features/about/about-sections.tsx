@@ -1,5 +1,5 @@
-import { ArrowRight, Check } from "lucide-react"
-import { buttonVariants } from "@workspace/ui/components/button"
+import { Check } from "lucide-react"
+import { routes } from "@/lib/routes"
 import {
   aboutImages,
   qualityBenefits,
@@ -7,8 +7,7 @@ import {
   services,
   values,
 } from "./about-content"
-import { AboutReveal } from "./about-reveal"
-import { AboutLogoCarousel } from "./about-logo-carousel"
+import { AboutClients } from "./about-clients"
 
 export function AboutIntroduction() {
   return (
@@ -17,37 +16,38 @@ export function AboutIntroduction() {
       className="about-intro page-container"
       id="about-intro"
     >
-      <AboutReveal className="about-intro-copy">
-        <p className="about-eyebrow">Empresa · Desde 1970</p>
+      <div className="about-intro-copy">
         <h1 id="about-title" tabIndex={-1}>
-          Conocenos
+          Conócenos
         </h1>
         <p className="about-lead">
-          Transformamos plásticos mediante inyección para atender las
+          Desde 1970 transformamos plásticos mediante inyección para atender las
           necesidades de la industria nacional e internacional.
         </p>
         <p className="about-supporting">
-          Conoce lo que hacemos, los sectores a los que llegamos y los valores
-          que orientan nuestro trabajo.
+          Conoce nuestros procesos, los sectores a los que llegamos y los
+          valores que orientan nuestro trabajo en planta.
         </p>
         <div className="about-actions">
-          <a
-            className={`${buttonVariants({ size: "lg" })} landing-primary-cta`}
-            href="#services"
-          >
-            Explorar la empresa <ArrowRight aria-hidden="true" />
+          <a className="public-primary-cta" href={routes.vacancies}>
+            Ver vacantes
+          </a>
+          <a className="public-outline-cta" href="#services">
+            Ver servicios
           </a>
         </div>
-      </AboutReveal>
-      <AboutReveal className="about-hero-image">
+      </div>
+
+      <figure className="about-hero-image">
         <img
-          alt="Imagen corporativa de ViñoPlastic"
+          alt="Instalaciones y operación industrial de ViñoPlastic"
           decoding="async"
           fetchPriority="high"
+          height={600}
           src={aboutImages.company}
+          width={800}
         />
-        <span className="about-image-caption">Industria en movimiento</span>
-      </AboutReveal>
+      </figure>
     </section>
   )
 }
@@ -60,8 +60,7 @@ export function AboutServices() {
       id="services"
     >
       <div className="page-container about-split">
-        <AboutReveal className="about-section-copy">
-          <p className="about-eyebrow">Lo que hacemos</p>
+        <div className="about-section-copy">
           <h2 id="services-title" tabIndex={-1}>
             Capacidad para cada proceso
           </h2>
@@ -82,15 +81,17 @@ export function AboutServices() {
             cargadores, montacargas, termorreguladores, enfriadores,
             controladores de colada caliente, molinos y pigmentadoras.
           </p>
-        </AboutReveal>
-        <AboutReveal className="about-service-image">
+        </div>
+        <figure className="about-service-image">
           <img
-            alt="Imagen de los servicios de ViñoPlastic"
+            alt="Procesos de inyección y manufactura en ViñoPlastic"
             decoding="async"
+            height={600}
             loading="lazy"
             src={aboutImages.services}
+            width={600}
           />
-        </AboutReveal>
+        </figure>
       </div>
     </section>
   )
@@ -100,47 +101,38 @@ export function AboutPurpose() {
   return (
     <section
       aria-labelledby="purpose-title"
-      className="about-section about-purpose"
+      className="about-section about-surface-band"
       id="purpose"
     >
-      <div className="page-container">
-        <AboutReveal>
-          <p className="about-eyebrow">Nuestra dirección</p>
-          <h2 id="purpose-title" tabIndex={-1}>
-            Lo que nos guía
-          </h2>
-        </AboutReveal>
+      <div className="page-container about-stack">
+        <h2 id="purpose-title" tabIndex={-1}>
+          Misión, visión y valores
+        </h2>
         <div className="about-purpose-grid">
-          <AboutReveal className="about-purpose-card">
-            <span aria-hidden="true" className="about-card-index">
-              01
-            </span>
+          <article className="about-card">
             <h3>Misión</h3>
             <p>
               Satisfacer las necesidades de nuestros clientes con excelencia,
               proporcionando soluciones integrales e innovadoras.
             </p>
-          </AboutReveal>
-          <AboutReveal className="about-purpose-card">
-            <span aria-hidden="true" className="about-card-index">
-              02
-            </span>
+          </article>
+          <article className="about-card">
             <h3>Visión</h3>
             <p>
               Ser reconocidos como líderes en la inyección de plástico y la
               mejor alternativa para nuestros clientes, con una participación
               creciente.
             </p>
-          </AboutReveal>
+          </article>
         </div>
-        <AboutReveal className="about-values">
+        <div className="about-values">
           <h3>Valores</h3>
           <ul>
             {values.map((value) => (
               <li key={value}>{value}</li>
             ))}
           </ul>
-        </AboutReveal>
+        </div>
       </div>
     </section>
   )
@@ -150,32 +142,25 @@ export function AboutProducts() {
   return (
     <section
       aria-labelledby="products-title"
-      className="about-section about-products"
+      className="about-section"
       id="products"
     >
-      <div className="page-container">
-        <AboutReveal className="about-section-heading">
-          <div>
-            <p className="about-eyebrow">Nuestros productos</p>
-            <h2 id="products-title" tabIndex={-1}>
-              Piezas para distintas industrias
-            </h2>
-          </div>
+      <div className="page-container about-stack">
+        <div className="about-section-heading">
+          <h2 id="products-title" tabIndex={-1}>
+            Piezas para distintas industrias
+          </h2>
           <p>
             Las piezas de plástico inyectado que producimos se utilizan en
             diversos sectores.
           </p>
-        </AboutReveal>
-        <AboutReveal>
-          <ul className="about-sector-list">
-            {sectors.map((sector) => (
-              <li key={sector}>{sector}</li>
-            ))}
-          </ul>
-        </AboutReveal>
-        <AboutReveal>
-          <AboutLogoCarousel />
-        </AboutReveal>
+        </div>
+        <ul className="about-sector-list">
+          {sectors.map((sector) => (
+            <li key={sector}>{sector}</li>
+          ))}
+        </ul>
+        <AboutClients />
       </div>
     </section>
   )
@@ -185,12 +170,11 @@ export function AboutQuality() {
   return (
     <section
       aria-labelledby="quality-title"
-      className="about-section about-quality"
+      className="about-section about-surface-band"
       id="quality"
     >
       <div className="page-container about-quality-grid">
-        <AboutReveal>
-          <p className="about-eyebrow">Calidad</p>
+        <div className="about-section-copy">
           <h2 id="quality-title" tabIndex={-1}>
             Procesos orientados a la calidad
           </h2>
@@ -198,8 +182,8 @@ export function AboutQuality() {
             Buscamos mejorar nuestros productos y procesos para responder a las
             necesidades de cada proyecto con calidad y eficiencia.
           </p>
-        </AboutReveal>
-        <AboutReveal className="about-quality-card">
+        </div>
+        <div className="about-card about-quality-card">
           <h3>Nuestro enfoque</h3>
           <ul>
             {qualityBenefits.map((benefit) => (
@@ -209,7 +193,7 @@ export function AboutQuality() {
               </li>
             ))}
           </ul>
-        </AboutReveal>
+        </div>
       </div>
     </section>
   )

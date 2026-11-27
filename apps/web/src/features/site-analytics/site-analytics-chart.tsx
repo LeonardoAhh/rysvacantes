@@ -1,25 +1,12 @@
-import { BarChart3 } from "lucide-react"
+import { useState } from "react"
+import { useReducedMotion } from "motion/react"
+import { CartesianGrid, Line, LineChart, XAxis } from "recharts"
 import {
-  CartesianGrid,
-  Line,
-  LineChart,
-  XAxis,
-  YAxis,
-} from "recharts"
-import {
+  type ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
 } from "@workspace/ui/components/chart"
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from "@workspace/ui/components/select"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import {
   Tabs,
@@ -27,7 +14,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@workspace/ui/components/tabs"
-import type { SiteVisitPeriod, SiteVisitSummary } from "./site-analytics"
+import type { SiteVisitSummary } from "./site-analytics"
 
 const numberFormat = new Intl.NumberFormat("es-MX")
 const shortDateFormat = new Intl.DateTimeFormat("es-MX", {
@@ -42,251 +29,162 @@ const fullDateFormat = new Intl.DateTimeFormat("es-MX", {
   timeZone: "UTC",
 })
 
-type Metric = "views" | "visitors" | "interactions"
+type MetricKey = "views" | "visitors" | "interactions"
 
-const metrics: {
-  key: Metric
-  tab: string
-  totalLabel: string
-  dailyLabel: string
-  emptyLabel: string
-}[] = [
+const metrics = [
   {
     key: "views",
     tab: "Vistas",
-    totalLabel: "Vistas del periodo",
-    dailyLabel: "Vistas por día",
-    emptyLabel: "Todavía no hay vistas registradas.",
+    heading: "Vistas por día",
+    seriesLabel: "Vistas",
+    emptyLabel: "Todavía no hay vistas registradas en este periodo.",
   },
   {
     key: "visitors",
     tab: "Visitantes",
-    totalLabel: "Visitantes aprox. del periodo",
-    dailyLabel: "Navegadores por día",
-    emptyLabel: "Todavía no hay visitantes registrados.",
+    heading: "Visitantes por día",
+    seriesLabel: "Visitantes",
+    emptyLabel: "Todavía no hay visitantes registrados en este periodo.",
   },
   {
     key: "interactions",
     tab: "Interacciones",
-    totalLabel: "Clics del periodo",
-    dailyLabel: "Interacciones por día",
-    emptyLabel: "Todavía no hay interacciones registradas.",
+    heading: "Interacciones por día",
+    seriesLabel: "Interacciones",
+    emptyLabel: "Todavía no hay interacciones registradas en este periodo.",
   },
-]
+] as const satisfies readonly {
+  key: MetricKey
+  tab: string
+  heading: string
+  seriesLabel: string
+  emptyLabel: string
+}[]
+
+function isMetricKey(value: unknown): value is MetricKey {
+  return value === "views" || value === "visitors" || value === "interactions"
+}
 
 function formatDay(day: string, full = false) {
   const date = new Date(`${day}T00:00:00Z`)
+  if (Number.isNaN(date.getTime())) return day
   return (full ? fullDateFormat : shortDateFormat).format(date)
 }
 
-function addTrend(data: readonly { day: string; value: number }[]) {
-  if (data.length < 2) return data
-
-  const midpoint = (data.length - 1) / 2
-  const average = data.reduce((sum, point) => sum + point.value, 0) / data.length
-  const covariance = data.reduce(
-    (sum, point, index) => sum + (index - midpoint) * (point.value - average),
-    0
-  )
-  const variance = data.reduce(
-    (sum, _point, index) => sum + (index - midpoint) ** 2,
-    0
-  )
-  const slope = covariance / variance
-  const maximum = data.reduce((max, point) => Math.max(max, point.value), 0)
-  const first = Math.max(0, Math.min(maximum, average - slope * midpoint))
-  const last = Math.max(0, Math.min(maximum, average + slope * midpoint))
-
-  return data.map((point, index) => ({
-    ...point,
-    trend: first + ((last - first) * index) / (data.length - 1),
-  }))
-}
-
-function TrendPanel({
+function MetricLinePanel({
   metric,
   summary,
   pending,
   error,
-  period,
-  onPeriodChange,
 }: {
   metric: (typeof metrics)[number]
   summary: SiteVisitSummary | null
   pending: boolean
   error: boolean
-  period: SiteVisitPeriod
-  onPeriodChange: (period: SiteVisitPeriod) => void
 }) {
-  const total =
-    metric.key === "views"
-      ? summary?.totalViews
-      : metric.key === "visitors"
-        ? summary?.uniqueVisitors
-        : summary?.events.reduce((sum, event) => sum + event.clicks, 0)
-  const data = (summary?.trend ?? []).map((day) => ({
-    day: day.day,
-    value: day[metric.key],
+  const reducedMotion = useReducedMotion()
+  const chartData = (summary?.trend ?? []).map((entry) => ({
+    day: entry.day,
+    value: entry[metric.key],
   }))
-  const chartData = addTrend(data)
-  const hasActivity = data.some((day) => day.value > 0)
+  const hasActivity = chartData.some((entry) => entry.value > 0)
+  const chartConfig = {
+    value: {
+      color: "var(--color-brand)",
+      label: metric.seriesLabel,
+    },
+  } satisfies ChartConfig
+
+  if (!summary && pending) {
+    return (
+      <Skeleton
+        aria-hidden="true"
+        className="site-analytics-trend-skeleton"
+      />
+    )
+  }
+
+  if (!hasActivity) {
+    return (
+      <p className="site-analytics-chart-empty" role="status">
+        {error ? "No se pudieron mostrar los datos." : metric.emptyLabel}
+      </p>
+    )
+  }
 
   return (
-    <div className="site-analytics-chart-panel">
-      <div className="site-analytics-chart-summary">
-        <div className="site-analytics-chart-value">
-          <span>{metric.totalLabel}</span>
-          {total === undefined && pending ? (
-            <Skeleton aria-hidden="true" className="site-analytics-number-skeleton" />
-          ) : (
-            <strong>{total === undefined ? "—" : numberFormat.format(total)}</strong>
-          )}
-        </div>
-        {metric.key === "views" && (
-          <p className="site-analytics-chart-today">
-            Vistas hoy: {summary ? numberFormat.format(summary.todayViews) : "—"}
-          </p>
-        )}
-      </div>
-
-      <div className="site-analytics-trend-heading">
-        <h3>{metric.dailyLabel}</h3>
-        <Select
-          modal={false}
-          onValueChange={(value) => {
-            if (value === "all") onPeriodChange("all")
-            if (value === "7") onPeriodChange(7)
-            if (value === "30") onPeriodChange(30)
-          }}
-          value={String(period)}
+    <figure className="site-analytics-trend">
+      <ChartContainer
+        className="site-analytics-trend-canvas"
+        config={chartConfig}
+      >
+        <LineChart
+          accessibilityLayer
+          data={chartData}
+          margin={{ top: 12, right: 12, bottom: 0, left: 12 }}
         >
-          <SelectTrigger
-            aria-label="Periodo de estadísticas"
-            className="site-analytics-period-trigger"
-          >
-            <SelectValue>
-              {period === "all" ? "Desde el inicio" : `${period} días`}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent align="end" alignItemWithTrigger={false}>
-            <SelectGroup>
-              <SelectLabel>Periodo</SelectLabel>
-              <SelectItem value="all">Desde el inicio</SelectItem>
-              <SelectItem value="7">7 días</SelectItem>
-              <SelectItem value="30">30 días</SelectItem>
-            </SelectGroup>
-          </SelectContent>
-        </Select>
-      </div>
-      {!summary && pending ? (
-        <Skeleton aria-hidden="true" className="site-analytics-trend-skeleton" />
-      ) : !hasActivity ? (
-        <p className="site-analytics-chart-empty">
-          {error ? "No se pudieron mostrar los datos." : metric.emptyLabel}
-        </p>
-      ) : (
-        <figure className="site-analytics-trend">
-          <ChartContainer
-            className="site-analytics-trend-canvas"
-            config={{
-              value: {
-                label: metric.dailyLabel,
-                color: "var(--brand-primary)",
-              },
+          <CartesianGrid stroke="var(--color-hairline)" vertical={false} />
+          <XAxis
+            axisLine={false}
+            dataKey="day"
+            minTickGap={28}
+            tickFormatter={(value: string) => formatDay(value)}
+            tickLine={false}
+            tickMargin={8}
+          />
+          <ChartTooltip
+            content={
+              <ChartTooltipContent
+                className="site-analytics-trend-tooltip"
+                indicator="dot"
+                labelFormatter={(value) => formatDay(String(value), true)}
+              />
+            }
+            cursor={false}
+          />
+          <Line
+            activeDot={{
+              r: 5,
+              fill: "var(--color-value)",
+              stroke: "var(--color-canvas)",
+              strokeWidth: 2,
             }}
-          >
-            <LineChart
-              accessibilityLayer
-              data={chartData}
-              margin={{ top: 8, right: 12, bottom: 0, left: 0 }}
-            >
-              <CartesianGrid vertical={false} stroke="var(--border-subtle)" />
-              <XAxis
-                axisLine={false}
-                dataKey="day"
-                minTickGap={28}
-                tickFormatter={(day: string) => formatDay(day)}
-                tickLine={false}
-              />
-              <YAxis
-                allowDecimals={false}
-                axisLine={false}
-                tickFormatter={(value: number) => numberFormat.format(value)}
-                tickLine={false}
-                width={48}
-              />
-              <ChartTooltip
-                content={
-                  <ChartTooltipContent
-                    className="site-analytics-trend-tooltip"
-                    labelFormatter={(day) => formatDay(String(day), true)}
-                  />
-                }
-              />
-              {data.length > 1 && (
-                <Line
-                  activeDot={false}
-                  dataKey="trend"
-                  dot={false}
-                  isAnimationActive={false}
-                  stroke="var(--text-secondary)"
-                  strokeDasharray="6 4"
-                  strokeWidth={2}
-                  tooltipType="none"
-                  type="linear"
-                />
-              )}
-              <Line
-                activeDot={{ r: 5 }}
-                dataKey="value"
-                dot={data.length === 1}
-                isAnimationActive={false}
-                stroke="var(--color-value)"
-                strokeWidth={2}
-                type="linear"
-              />
-            </LineChart>
-          </ChartContainer>
-          {data.length > 1 && (
-            <div aria-hidden="true" className="site-analytics-trend-legend">
-              <span>
-                <i className="site-analytics-trend-key" />
-                Lectura diaria
-              </span>
-              <span>
-                <i className="site-analytics-trend-key site-analytics-trend-key--estimate" />
-                Tendencia
-              </span>
-            </div>
-          )}
-          <figcaption className="sr-only">
-            {metric.dailyLabel} desde {formatDay(data[0].day, true)} hasta{" "}
-            {formatDay(data[data.length - 1].day, true)}.
-            {data.length > 1 &&
-              " La línea continua muestra las lecturas reales y la discontinua indica la tendencia estimada del período."}
-          </figcaption>
-          <div className="sr-only">
-            <table>
-              <caption>Datos de {metric.dailyLabel.toLowerCase()}</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Fecha</th>
-                  <th scope="col">{metric.tab}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.map((day) => (
-                  <tr key={day.day}>
-                    <th scope="row">{formatDay(day.day, true)}</th>
-                    <td>{numberFormat.format(day.value)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </figure>
-      )}
-    </div>
+            animationDuration={320}
+            animationEasing="ease-out"
+            dataKey="value"
+            dot={chartData.length === 1}
+            isAnimationActive={!reducedMotion}
+            stroke="var(--color-value)"
+            strokeWidth={2}
+            type="natural"
+          />
+        </LineChart>
+      </ChartContainer>
+
+      <figcaption className="sr-only">
+        {metric.heading} desde {formatDay(chartData[0].day, true)} hasta{" "}
+        {formatDay(chartData[chartData.length - 1].day, true)}.
+      </figcaption>
+      <div className="sr-only">
+        <table>
+          <caption>Datos de {metric.heading.toLowerCase()}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Fecha</th>
+              <th scope="col">{metric.seriesLabel}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {chartData.map((entry) => (
+              <tr key={entry.day}>
+                <th scope="row">{formatDay(entry.day, true)}</th>
+                <td>{numberFormat.format(entry.value)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </figure>
   )
 }
 
@@ -294,27 +192,29 @@ export function SiteAnalyticsChart({
   summary,
   pending,
   error,
-  period,
-  onPeriodChange,
 }: {
   summary: SiteVisitSummary | null
   pending: boolean
   error: boolean
-  period: SiteVisitPeriod
-  onPeriodChange: (period: SiteVisitPeriod) => void
 }) {
+  const [activeMetric, setActiveMetric] = useState<MetricKey>("views")
+  const currentMetric =
+    metrics.find((item) => item.key === activeMetric) ?? metrics[0]
+
   return (
     <section
       aria-labelledby="site-analytics-chart-title"
       className="site-analytics-chart"
     >
-      <Tabs defaultValue="views">
+      <Tabs
+        onValueChange={(value) => {
+          if (isMetricKey(value)) setActiveMetric(value)
+        }}
+        value={activeMetric}
+      >
         <div className="site-analytics-chart-header">
-          <h2 id="site-analytics-chart-title">
-            <BarChart3 aria-hidden="true" />
-            Actividad del sitio
-          </h2>
-          <TabsList aria-label="Información del gráfico">
+          <h2 id="site-analytics-chart-title">{currentMetric.heading}</h2>
+          <TabsList aria-label="Métrica del gráfico">
             {metrics.map((metric) => (
               <TabsTrigger key={metric.key} value={metric.key}>
                 {metric.tab}
@@ -322,14 +222,13 @@ export function SiteAnalyticsChart({
             ))}
           </TabsList>
         </div>
+
         {metrics.map((metric) => (
           <TabsContent key={metric.key} value={metric.key}>
-            <TrendPanel
+            <MetricLinePanel
               error={error}
               metric={metric}
-              onPeriodChange={onPeriodChange}
               pending={pending}
-              period={period}
               summary={summary}
             />
           </TabsContent>

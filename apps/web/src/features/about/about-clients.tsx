@@ -1,0 +1,24 @@
+import { clientLogos } from "./about-content"
+import "./about-clients.css"
+
+export function AboutClients() {
+  return (
+    <div className="about-clients">
+      <h3>Empresas con las que hemos trabajado</h3>
+      <ul className="about-clients-grid">
+        {clientLogos.map((client) => (
+          <li className="about-client-item" key={client.name}>
+            <img
+              alt={client.name}
+              decoding="async"
+              height={48}
+              loading="lazy"
+              src={client.image}
+              width={120}
+            />
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}

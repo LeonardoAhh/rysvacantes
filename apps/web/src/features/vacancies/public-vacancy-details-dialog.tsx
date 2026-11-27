@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef, useState } from "react"
-import { ArrowLeft, ArrowRight, Check, X } from "lucide-react"
+import { useRef, useState } from "react"
+import { Check, X } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import {
   Sheet,
@@ -8,6 +8,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@workspace/ui/components/sheet"
+import { WizardStepViewport } from "@/components/wizard-step-viewport"
 import { vacancyQueryParam } from "@/lib/routes"
 import { getPublicBenefits } from "./vacancy-benefits"
 import { PublicVacancySummary } from "./public-vacancy-summary"
@@ -32,9 +33,6 @@ const stepLabels: Record<VacancyStep, string> = {
 }
 
 export function PublicVacancyDetailsDialog({ vacancy }: { vacancy: Vacancy }) {
-  const scrollbarWidth = useRef(
-    Math.max(0, window.innerWidth - document.documentElement.clientWidth)
-  )
   const [open, setOpen] = useState(
     () =>
       new URLSearchParams(window.location.search).get(vacancyQueryParam) ===
@@ -42,7 +40,9 @@ export function PublicVacancyDetailsDialog({ vacancy }: { vacancy: Vacancy }) {
   )
   const [whatsAppDialogOpen, setWhatsAppDialogOpen] = useState(false)
   const pendingWhatsAppDialogOpen = useRef(false)
+  const sheetBodyRef = useRef<HTMLDivElement>(null)
   const [stepIndex, setStepIndex] = useState(0)
+  const [stepDirection, setStepDirection] = useState<-1 | 0 | 1>(0)
   const benefits = getPublicBenefits(vacancy.benefits)
   const requirements = vacancy.requirements
     .split(/\r?\n/)
@@ -58,24 +58,20 @@ export function PublicVacancyDetailsDialog({ vacancy }: { vacancy: Vacancy }) {
     : ["description", "summary", "schedule"]
   const activeStep = steps[stepIndex] ?? "description"
 
-  useLayoutEffect(() => {
-    if (open) {
-      document.documentElement.style.setProperty(
-        "--vacancy-sheet-scrollbar-width",
-        `${scrollbarWidth.current}px`
-      )
-    }
-  }, [open])
+  function goToStep(nextIndex: number) {
+    setStepDirection(
+      nextIndex === stepIndex ? 0 : nextIndex > stepIndex ? 1 : -1
+    )
+    setStepIndex(nextIndex)
+    sheetBodyRef.current?.scrollTo({ top: 0 })
+  }
 
   function handleOpenChange(nextOpen: boolean) {
-    if (nextOpen) {
-      scrollbarWidth.current = Math.max(
-        0,
-        window.innerWidth - document.documentElement.clientWidth
-      )
-    }
     setOpen(nextOpen)
-    if (!nextOpen) setStepIndex(0)
+    if (!nextOpen) {
+      setStepDirection(0)
+      setStepIndex(0)
+    }
   }
 
   return (
@@ -83,14 +79,9 @@ export function PublicVacancyDetailsDialog({ vacancy }: { vacancy: Vacancy }) {
       <Sheet
         onOpenChange={handleOpenChange}
         onOpenChangeComplete={(nextOpen) => {
-          if (!nextOpen) {
-            document.documentElement.style.removeProperty(
-              "--vacancy-sheet-scrollbar-width"
-            )
-            if (pendingWhatsAppDialogOpen.current) {
-              pendingWhatsAppDialogOpen.current = false
-              setWhatsAppDialogOpen(true)
-            }
+          if (!nextOpen && pendingWhatsAppDialogOpen.current) {
+            pendingWhatsAppDialogOpen.current = false
+            setWhatsAppDialogOpen(true)
           }
         }}
         open={open}
@@ -100,11 +91,12 @@ export function PublicVacancyDetailsDialog({ vacancy }: { vacancy: Vacancy }) {
             <Button
               className="public-vacancy-details-trigger"
               data-site-event="vacancy_detail"
+              size="lg"
               type="button"
             />
           }
         >
-          Ver todos los detalles <ArrowRight aria-hidden="true" />
+          Ver detalles
         </SheetTrigger>
         <SheetContent
           className="public-vacancy-sheet"
@@ -114,33 +106,35 @@ export function PublicVacancyDetailsDialog({ vacancy }: { vacancy: Vacancy }) {
           <SheetHeader className="public-vacancy-sheet-header">
             <div className="public-vacancy-sheet-heading">
               <div className="public-vacancy-sheet-heading-copy">
-                <p>Vacante · {vacancy.area}</p>
                 <SheetTitle>{vacancy.title}</SheetTitle>
-                <span>
-                  Sueldo bruto: {vacancy.salary.trim() || "Por definir"} ·{" "}
+                <p className="public-vacancy-sheet-meta tabular-nums">
+                  {vacancy.area}
+                  {vacancy.shift ? ` · ${vacancy.shift}` : ""} · Sueldo bruto:{" "}
+                  {vacancy.salary.trim() || "Por definir"} (
                   {vacancy.salaryPeriod
                     ? vacancySalaryPeriodLabels[vacancy.salaryPeriod]
                     : "Período por definir"}
-                </span>
+                  )
+                </p>
               </div>
               <Button
                 aria-label="Cerrar detalles de la vacante"
                 onClick={() => handleOpenChange(false)}
-                size="icon-sm"
+                size="icon-lg"
                 type="button"
                 variant="ghost"
               >
                 <X aria-hidden="true" />
               </Button>
             </div>
-            <div className="public-vacancy-step-heading">
+            <div className="public-vacancy-step-heading tabular-nums">
               <span>
                 Paso {stepIndex + 1} de {steps.length}
               </span>
               <strong>{stepLabels[activeStep]}</strong>
             </div>
             <ol
-              aria-label="Pasos de los detalles"
+              aria-label="Secciones de la vacante"
               className="public-vacancy-steps"
             >
               {steps.map((step, index) => (
@@ -149,7 +143,7 @@ export function PublicVacancyDetailsDialog({ vacancy }: { vacancy: Vacancy }) {
                     aria-current={index === stepIndex ? "step" : undefined}
                     aria-label={`Paso ${index + 1} de ${steps.length}: ${stepLabels[step]}`}
                     className={index === stepIndex ? "is-current" : undefined}
-                    onClick={() => setStepIndex(index)}
+                    onClick={() => goToStep(index)}
                     type="button"
                   >
                     {index < stepIndex ? (
@@ -163,7 +157,12 @@ export function PublicVacancyDetailsDialog({ vacancy }: { vacancy: Vacancy }) {
             </ol>
           </SheetHeader>
 
-          <div className="public-vacancy-sheet-body" key={activeStep}>
+          <WizardStepViewport
+            contentClassName="public-vacancy-sheet-body"
+            direction={stepDirection}
+            scrollRef={sheetBodyRef}
+            stepKey={activeStep}
+          >
             {activeStep === "description" && (
               <section className="public-vacancy-description">
                 <h3>Descripción del puesto</h3>
@@ -211,7 +210,9 @@ export function PublicVacancyDetailsDialog({ vacancy }: { vacancy: Vacancy }) {
                 <dl className="public-vacancy-details">
                   <div>
                     <dt>Horario laboral</dt>
-                    <dd>{vacancy.workSchedule.trim() || "Por definir"}</dd>
+                    <dd className="tabular-nums">
+                      {vacancy.workSchedule.trim() || "Por definir"}
+                    </dd>
                   </div>
                   <div>
                     <dt>Días de trabajo</dt>
@@ -239,31 +240,35 @@ export function PublicVacancyDetailsDialog({ vacancy }: { vacancy: Vacancy }) {
                 </div>
               </section>
             )}
-          </div>
+          </WizardStepViewport>
 
           <footer className="public-vacancy-sheet-footer">
             {stepIndex > 0 && (
               <Button
-                onClick={() => setStepIndex(stepIndex - 1)}
+                onClick={() => goToStep(stepIndex - 1)}
+                size="lg"
                 type="button"
                 variant="outline"
               >
-                <ArrowLeft aria-hidden="true" /> <span>Anterior</span>
+                Anterior
               </Button>
             )}
             {stepIndex < steps.length - 1 ? (
-              <Button onClick={() => setStepIndex(stepIndex + 1)} type="button">
-                Siguiente <ArrowRight aria-hidden="true" />
+              <Button
+                onClick={() => goToStep(stepIndex + 1)}
+                size="lg"
+                type="button"
+              >
+                Siguiente
               </Button>
             ) : (
               <VacancyWhatsAppContactTrigger
-                className="public-vacancy-sheet-contact"
-                vacancy={vacancy}
+                className="public-primary-cta public-vacancy-sheet-contact"
                 onClick={() => {
                   pendingWhatsAppDialogOpen.current = true
                   handleOpenChange(false)
                 }}
-                showArrow
+                vacancy={vacancy}
               />
             )}
           </footer>

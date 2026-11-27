@@ -1,7 +1,8 @@
+export const recruitmentEmail = "reclutamientoqro@vinoplastic.com.mx"
+
 export const recruitmentPhones = [
   { number: "442 509 5534", whatsapp: "5214425095534" },
   { number: "55 1525 4782", whatsapp: "5215515254782" },
-  { number: "55 1406 3167", whatsapp: "5215514063167" },
 ] as const
 
 export function getVacancyWhatsAppMessage(vacancy: { title: string }) {

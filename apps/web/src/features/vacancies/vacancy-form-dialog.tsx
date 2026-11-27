@@ -5,11 +5,11 @@ import { Spinner } from "@workspace/ui/components/spinner"
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog"
+import { WizardStepViewport } from "@/components/wizard-step-viewport"
 import { VacancyDetailsFields } from "./vacancy-details-fields"
 import {
   legalBenefitsLabel,
@@ -128,6 +128,7 @@ export function VacancyFormDialog({
   const [values, setValues] = useState(() => getInitialForm(vacancy))
   const [requestId] = useState(() => crypto.randomUUID())
   const [step, setStep] = useState<VacancyFormStep>(0)
+  const [stepDirection, setStepDirection] = useState<-1 | 0 | 1>(0)
   const [touched, setTouched] = useState<
     Partial<Record<keyof VacancyFormValues, boolean>>
   >({})
@@ -165,8 +166,13 @@ export function VacancyFormDialog({
       focusVacancyField(pendingField)
       return
     }
-    stepHeadingRef.current?.focus()
+    stepHeadingRef.current?.focus({ preventScroll: true })
   }, [step])
+
+  function goToStep(nextStep: VacancyFormStep) {
+    setStepDirection(nextStep === step ? 0 : nextStep > step ? 1 : -1)
+    setStep(nextStep)
+  }
 
   function updateField<Key extends keyof VacancyFormValues>(
     field: Key,
@@ -200,7 +206,7 @@ export function VacancyFormDialog({
     }
 
     if (step < vacancyFormSteps.length - 1) {
-      setStep((step + 1) as VacancyFormStep)
+      goToStep((step + 1) as VacancyFormStep)
       return
     }
 
@@ -214,7 +220,7 @@ export function VacancyFormDialog({
         focusVacancyField(firstInvalidField)
       } else {
         pendingFocusField.current = firstInvalidField
-        setStep(targetStep)
+        goToStep(targetStep)
       }
       return
     }
@@ -236,51 +242,51 @@ export function VacancyFormDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && !saving && onClose()}>
-      <DialogContent className="vacancy-dialog-content" showCloseButton>
-        <DialogHeader>
-          <DialogTitle>
-            {isEditing ? "Editar vacante" : "Nueva vacante"}
+      <DialogContent
+        className="vacancy-dialog-content"
+        initialFocus={stepHeadingRef}
+        showCloseButton
+      >
+        <DialogHeader className="vacancy-dialog-header">
+          <DialogTitle
+            className="vacancy-dialog-title"
+            id="vacancy-step-title"
+            ref={stepHeadingRef}
+            tabIndex={-1}
+          >
+            <span className="sr-only">
+              {isEditing ? "Editar vacante: " : "Nueva vacante: "}
+            </span>
+            {vacancyFormSteps[step].title}
           </DialogTitle>
-          <DialogDescription>
-            Completa los datos para gestionar esta oportunidad.
-          </DialogDescription>
+          <ol
+            aria-label={`Paso ${step + 1} de ${vacancyFormSteps.length}: progreso del formulario`}
+            className="vacancy-step-progress"
+          >
+            {vacancyFormSteps.map((item, index) => (
+              <li
+                aria-current={index === step ? "step" : undefined}
+                aria-label={`Paso ${index + 1}: ${item.title}`}
+                className={
+                  index <= step ? "vacancy-step-progress-active" : undefined
+                }
+                key={item.title}
+              />
+            ))}
+          </ol>
         </DialogHeader>
 
         <form className="vacancy-form" noValidate onSubmit={handleSubmit}>
-          <div className="vacancy-step-header">
-            <p className="vacancy-step-count">
-              Paso {step + 1} de {vacancyFormSteps.length}
-            </p>
-            <h2
-              className="vacancy-step-title"
-              id="vacancy-step-title"
-              ref={stepHeadingRef}
-              tabIndex={-1}
-            >
-              {vacancyFormSteps[step].title}
-            </h2>
-            <ol
-              aria-label="Progreso del formulario"
-              className="vacancy-step-progress"
-            >
-              {vacancyFormSteps.map((item, index) => (
-                <li
-                  aria-current={index === step ? "step" : undefined}
-                  aria-label={`Paso ${index + 1}: ${item.title}`}
-                  className={
-                    index <= step ? "vacancy-step-progress-active" : undefined
-                  }
-                  key={item.title}
-                />
-              ))}
-            </ol>
-          </div>
-
-          <div
-            aria-labelledby="vacancy-step-title"
-            className="vacancy-step-fields"
-            ref={stepFieldsRef}
-            role="group"
+          <WizardStepViewport
+            className="vacancy-step-viewport"
+            contentClassName="vacancy-step-fields"
+            contentProps={{
+              "aria-labelledby": "vacancy-step-title",
+              role: "group",
+            }}
+            direction={stepDirection}
+            scrollRef={stepFieldsRef}
+            stepKey={step}
           >
             {step < 2 ? (
               <VacancyGeneralFields
@@ -310,7 +316,7 @@ export function VacancyFormDialog({
                 values={values}
               />
             )}
-          </div>
+          </WizardStepViewport>
 
           {saveError && (
             <p className="vacancy-form-save-error" role="alert">
@@ -318,24 +324,35 @@ export function VacancyFormDialog({
             </p>
           )}
           <DialogFooter className="vacancy-form-footer">
-            {step > 0 && (
+            <p className="vacancy-step-count tabular-nums">
+              Paso {step + 1} de {vacancyFormSteps.length}
+            </p>
+            <div className="vacancy-form-actions">
+              {step > 0 && (
+                <Button
+                  disabled={saving}
+                  onClick={() => goToStep((step - 1) as VacancyFormStep)}
+                  size="lg"
+                  type="button"
+                  variant="outline"
+                >
+                  Anterior
+                </Button>
+              )}
               <Button
+                aria-busy={saving}
                 disabled={saving}
-                onClick={() => setStep((step - 1) as VacancyFormStep)}
-                type="button"
-                variant="outline"
+                size="lg"
+                type="submit"
               >
-                Anterior
+                {saving && <Spinner aria-hidden="true" />}
+                {step === vacancyFormSteps.length - 1
+                  ? isEditing
+                    ? "Guardar cambios"
+                    : "Crear vacante"
+                  : "Siguiente"}
               </Button>
-            )}
-            <Button aria-busy={saving} disabled={saving} type="submit">
-              {saving && <Spinner aria-hidden="true" />}
-              {step === vacancyFormSteps.length - 1
-                ? isEditing
-                  ? "Guardar cambios"
-                  : "Crear vacante"
-                : "Siguiente"}
-            </Button>
+            </div>
           </DialogFooter>
         </form>
       </DialogContent>

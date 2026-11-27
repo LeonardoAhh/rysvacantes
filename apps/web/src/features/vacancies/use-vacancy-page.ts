@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react"
 import { useAdminDataCache } from "@/features/auth/admin-data-cache"
-import { listVacancies } from "./vacancy-repository"
+import {
+  getCachedPublicVacancies,
+  invalidatePublicVacancyCache,
+  listVacancies,
+  setCachedPublicVacancies,
+} from "./vacancy-repository"
 import type { Vacancy, VacancyStatus } from "./vacancy-types"
 
 type VacancyPageOptions = {
@@ -14,12 +19,25 @@ type VacancyPageOptions = {
   pageSize?: number
 }
 
-type VacancyPageState = {
-  key: string
+type VacancyPageData = {
   vacancies: Vacancy[]
   total: number
+}
+
+type VacancyPageState = VacancyPageData & {
+  key: string
   loading: boolean
   error: string | null
+}
+
+function readVacancyCache(
+  scope: "public" | "editor",
+  adminCache: ReturnType<typeof useAdminDataCache>,
+  cacheKey: string
+) {
+  return scope === "editor"
+    ? adminCache?.get<VacancyPageData>(cacheKey)
+    : getCachedPublicVacancies(cacheKey)
 }
 
 export function useVacancyPage({
@@ -32,7 +50,7 @@ export function useVacancyPage({
   enabled = true,
   pageSize,
 }: VacancyPageOptions) {
-  const cache = useAdminDataCache()
+  const adminCache = useAdminDataCache()
   const [revision, setRevision] = useState(0)
   const cacheKey = `vacancies:page:${JSON.stringify([
     scope,
@@ -53,10 +71,9 @@ export function useVacancyPage({
     revision,
     pageSize,
   ])
+
   const [state, setState] = useState<VacancyPageState>(() => {
-    const cached = scope === "editor"
-      ? cache?.get<Pick<VacancyPageState, "vacancies" | "total">>(cacheKey)
-      : undefined
+    const cached = readVacancyCache(scope, adminCache, cacheKey)
     return {
       key: cached ? requestKey : "",
       vacancies: cached?.vacancies ?? [],
@@ -68,9 +85,7 @@ export function useVacancyPage({
 
   useEffect(() => {
     if (!enabled) return
-    const cached = revision === 0 && scope === "editor"
-      ? cache?.get<Pick<VacancyPageState, "vacancies" | "total">>(cacheKey)
-      : undefined
+    const cached = readVacancyCache(scope, adminCache, cacheKey)
     if (cached) return
     const controller = new AbortController()
 
@@ -86,7 +101,8 @@ export function useVacancyPage({
     })
       .then((result) => {
         if (!controller.signal.aborted) {
-          if (scope === "editor") cache?.set(cacheKey, result)
+          if (scope === "editor") adminCache?.set(cacheKey, result)
+          else setCachedPublicVacancies(cacheKey, result)
           setState({ ...result, key: requestKey, loading: false, error: null })
         }
       })
@@ -117,13 +133,11 @@ export function useVacancyPage({
     revision,
     requestKey,
     pageSize,
-    cache,
+    adminCache,
     cacheKey,
   ])
 
-  const cached = revision === 0 && scope === "editor"
-    ? cache?.get<Pick<VacancyPageState, "vacancies" | "total">>(cacheKey)
-    : undefined
+  const cached = readVacancyCache(scope, adminCache, cacheKey)
   const visibleState: VacancyPageState =
     state.key === requestKey || !cached
       ? state
@@ -134,7 +148,8 @@ export function useVacancyPage({
     loading: visibleState.loading || visibleState.key !== requestKey,
     error: visibleState.key === requestKey ? visibleState.error : null,
     reload: () => {
-      cache?.invalidate(cacheKey)
+      if (scope === "editor") adminCache?.invalidate(cacheKey)
+      else invalidatePublicVacancyCache(cacheKey)
       setRevision((current) => current + 1)
     },
   }

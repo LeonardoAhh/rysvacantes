@@ -1,5 +1,12 @@
-import { useRef, useState } from "react"
-import { BarChart3, BriefcaseBusiness, Menu, X } from "lucide-react"
+import { useId, useRef, useState } from "react"
+import {
+  BarChart3,
+  BriefcaseBusiness,
+  Globe,
+  Menu,
+  X,
+} from "lucide-react"
+import { BrandMark } from "@/components/brand-mark"
 import { SignOutButton } from "@/features/auth/sign-out-button"
 import { routes } from "@/lib/routes"
 import "./admin-sidebar.css"
@@ -10,7 +17,11 @@ const adminLinks = [
     label: "Vacantes",
     icon: BriefcaseBusiness,
   },
-  { href: routes.analytics, label: "Visitas", icon: BarChart3 },
+  {
+    href: routes.analytics,
+    label: "Visitas",
+    icon: BarChart3,
+  },
 ] as const
 
 type AdminPath = (typeof adminLinks)[number]["href"]
@@ -24,24 +35,47 @@ function AdminNavigation({
   id?: string
   onNavigate?: () => void
 }) {
+  const navId = useId()
+  const panelTitleId = `${navId}-panel`
+  const siteTitleId = `${navId}-site`
+
   return (
     <nav
       aria-label="Navegación de administración"
       className="admin-sidebar-nav"
       id={id}
     >
-      {adminLinks.map(({ href, label, icon: Icon }) => (
+      <section aria-labelledby={panelTitleId} className="admin-sidebar-group">
+        <p className="admin-sidebar-group-title" id={panelTitleId}>
+          Panel
+        </p>
+        {adminLinks.map(({ href, label, icon: Icon }) => (
+          <a
+            aria-current={activePath === href ? "page" : undefined}
+            className="admin-sidebar-link"
+            href={href}
+            key={href}
+            onClick={onNavigate}
+          >
+            <Icon aria-hidden="true" />
+            <span>{label}</span>
+          </a>
+        ))}
+      </section>
+
+      <section aria-labelledby={siteTitleId} className="admin-sidebar-group">
+        <p className="admin-sidebar-group-title" id={siteTitleId}>
+          Sitio público
+        </p>
         <a
-          aria-current={activePath === href ? "page" : undefined}
           className="admin-sidebar-link"
-          href={href}
-          key={href}
+          href={routes.vacancies}
           onClick={onNavigate}
         >
-          <Icon aria-hidden="true" />
-          <span>{label}</span>
+          <Globe aria-hidden="true" />
+          <span>Ver vacantes</span>
         </a>
-      ))}
+      </section>
     </nav>
   )
 }
@@ -53,6 +87,7 @@ function AdminBrand({ className }: { className: string }) {
       className={className}
       href={routes.dashboard}
     >
+      <BrandMark className="admin-sidebar-brand-mark" />
       <span>ViñoPlastic</span>
     </a>
   )
@@ -78,13 +113,13 @@ export function AdminSidebar({ activePath }: { activePath: AdminPath }) {
         <button
           aria-controls="admin-mobile-navigation"
           aria-expanded={menuOpen}
-          aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
           className="admin-menu-toggle"
           onClick={() => setMenuOpen((open) => !open)}
           ref={menuToggleRef}
           type="button"
         >
           <ToggleIcon aria-hidden="true" />
+          <span>{menuOpen ? "Cerrar" : "Menú"}</span>
         </button>
         <div
           className="admin-mobile-navigation"
@@ -95,17 +130,18 @@ export function AdminSidebar({ activePath }: { activePath: AdminPath }) {
             activePath={activePath}
             onNavigate={() => setMenuOpen(false)}
           />
-          <footer className="admin-sidebar-footer">
+          <div className="admin-sidebar-footer">
             <SignOutButton />
-          </footer>
+          </div>
         </div>
       </header>
+
       <aside aria-label="Panel de administración" className="admin-sidebar">
         <AdminBrand className="admin-sidebar-brand" />
         <AdminNavigation activePath={activePath} />
-        <footer className="admin-sidebar-footer">
+        <div className="admin-sidebar-footer">
           <SignOutButton />
-        </footer>
+        </div>
       </aside>
     </>
   )

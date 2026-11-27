@@ -1,66 +1,30 @@
-[data-slot="dialog-content"].vacancy-whatsapp-dialog {
-  width: min(
-    calc(100% - var(--page-gutter) - var(--page-gutter)),
-    var(--container-narrow)
-  );
-  max-width: var(--container-narrow);
-  max-height: calc(100dvh - var(--page-gutter) - var(--page-gutter));
-  gap: var(--space-4);
-  overflow-y: auto;
-  border-color: var(--border-default);
-  border-radius: var(--radius-modal-token);
-  background: var(--surface-default);
-  padding: var(--space-5);
-  color: var(--text-primary);
-}
-
-.vacancy-whatsapp-dialog [data-slot="dialog-header"] {
-  padding-inline-end: var(--space-12);
-}
-
-.vacancy-whatsapp-dialog [data-slot="dialog-title"] {
-  font-size: var(--type-h4);
-  font-weight: var(--weight-semibold);
-  line-height: var(--line-height-h4);
-}
-
-.vacancy-whatsapp-dialog [data-slot="dialog-close"] {
-  inset-block-start: var(--space-2);
-  inset-inline-end: var(--space-2);
-  width: var(--space-12);
-  height: var(--space-12);
-}
-
 .vacancy-whatsapp-options {
   display: grid;
-  gap: var(--space-2);
-}
-
-@media (width >= 37.5rem) {
-  .vacancy-whatsapp-options {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .vacancy-whatsapp-options a {
   display: flex;
-  min-height: var(--space-16);
+  min-height: var(--space-7);
   align-items: center;
-  justify-content: flex-start;
   gap: var(--space-3);
-  border: var(--border-width) solid var(--status-success);
+  border: var(--border-width) solid var(--color-success);
   border-radius: var(--radius-control);
-  background: var(--surface-success-subtle);
-  padding: var(--space-3);
-  color: var(--status-success);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-body);
+  background: var(--color-success-tint);
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-success);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
   text-decoration: none;
+  transition: background-color var(--duration-fast) var(--easing-standard);
 }
 
 .vacancy-whatsapp-options a:hover {
-  background: var(--surface-success-subtle);
-  color: var(--status-success);
+  background: var(--color-canvas);
+  color: var(--color-success);
 }
 
 .vacancy-whatsapp-option-icon {
@@ -76,106 +40,12 @@
 }
 
 .vacancy-whatsapp-option-label {
-  font-size: var(--font-size-xs);
+  font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
 }
 
-.vacancy-whatsapp-options a:focus-visible,
-.public-vacancy-contact:focus-visible,
-.public-vacancy-sheet-contact:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-focus);
-  outline-offset: var(--focus-ring-offset);
-}
-
-.vacancy-whatsapp-options a > svg:last-child {
-  width: var(--space-4);
-  height: var(--space-4);
-  flex: 0 0 auto;
-}
-
-@media (width < 37.5rem) {
-  [data-slot="dialog-content"].vacancy-whatsapp-dialog {
-    inset-inline-start: 0;
-    inset-inline-end: 0;
-    top: auto;
-    bottom: 0;
-    width: 100%;
-    max-width: none;
-    height: auto;
-    max-height: calc(100dvh - var(--page-gutter) - var(--page-gutter));
-    margin-inline: 0;
-    grid-template-rows: max-content max-content;
-    align-content: start;
-    translate: none;
-    border-bottom: 0;
-    border-radius: var(--radius-modal-token) var(--radius-modal-token) 0 0;
-    padding-inline:
-      max(var(--space-5), env(safe-area-inset-left))
-      max(var(--space-5), env(safe-area-inset-right));
-    padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
-    transition:
-      translate var(--duration-fast) var(--easing-standard),
-      opacity var(--duration-fast) var(--easing-standard);
-  }
-
-  .vacancy-whatsapp-options {
-    align-content: start;
-  }
-
-  .vacancy-whatsapp-options a {
-    min-height: var(--space-16);
-  }
-
-  [data-slot="dialog-content"].vacancy-whatsapp-dialog[data-starting-style],
-  [data-slot="dialog-content"].vacancy-whatsapp-dialog[data-ending-style] {
-    translate: 0 calc(100% + var(--page-gutter));
-  }
-}
-
-.vacancy-whatsapp-preview {
-  display: none;
-}
-
-@media (width >= 37.5rem) {
-  .vacancy-whatsapp-preview {
-    display: grid;
-    min-width: 0;
-    min-height: var(--space-16);
-    justify-items: center;
-    align-content: center;
-    gap: var(--space-1);
-    color: var(--status-success);
-  }
-
-  .vacancy-whatsapp-preview .vacancy-whatsapp-option-icon {
-    width: var(--space-4);
-    height: var(--space-4);
-  }
-
-  .vacancy-whatsapp-preview .vacancy-whatsapp-option-copy {
-    justify-items: center;
-    text-align: center;
-  }
-
-  .vacancy-whatsapp-preview-line {
-    width: var(--space-16);
-    height: var(--space-2);
-    background: var(--border-default);
-  }
-
-  .vacancy-whatsapp-preview-line-short {
-    width: var(--space-12);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  [data-slot="dialog-content"].vacancy-whatsapp-dialog {
-    animation: none;
+  .vacancy-whatsapp-options a {
     transition: none;
-  }
-
-  [data-slot="dialog-content"].vacancy-whatsapp-dialog[data-starting-style],
-  [data-slot="dialog-content"].vacancy-whatsapp-dialog[data-ending-style] {
-    translate: 0 0;
   }
 }

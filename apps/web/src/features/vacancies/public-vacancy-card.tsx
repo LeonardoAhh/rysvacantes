@@ -10,6 +10,7 @@ import { PublicVacancySummary } from "./public-vacancy-summary"
 import { VacancyShiftBadge } from "./vacancy-shift-badge"
 import { VacancyWhatsAppContact } from "./vacancy-whatsapp-contact"
 import { hasCompleteVacancyDetails, type Vacancy } from "./vacancy-types"
+import "./public-vacancy-card.css"
 
 export function PublicVacancyCard({ vacancy }: { vacancy: Vacancy }) {
   return (
@@ -18,13 +19,10 @@ export function PublicVacancyCard({ vacancy }: { vacancy: Vacancy }) {
         <CardHeader className="public-vacancy-card-header">
           <div className="public-vacancy-tags">
             <Badge variant="secondary">{vacancy.area}</Badge>
-            <VacancyShiftBadge
-              className="public-vacancy-shift"
-              shift={vacancy.shift}
-            />
+            <VacancyShiftBadge shift={vacancy.shift} />
             {vacancy.isDemo && <Badge variant="outline">Ejemplo</Badge>}
             {!hasCompleteVacancyDetails(vacancy) && (
-              <Badge variant="outline">Información pendiente</Badge>
+              <Badge variant="warning">Información pendiente</Badge>
             )}
           </div>
           <CardTitle className="public-vacancy-title">
@@ -32,12 +30,12 @@ export function PublicVacancyCard({ vacancy }: { vacancy: Vacancy }) {
           </CardTitle>
         </CardHeader>
 
-        <CardContent>
+        <CardContent className="public-vacancy-card-content">
           <PublicVacancySummary vacancy={vacancy} />
           <div className="public-vacancy-actions">
             <PublicVacancyDetailsDialog vacancy={vacancy} />
             <VacancyWhatsAppContact
-              className="public-vacancy-contact"
+              className="public-outline-cta public-vacancy-contact"
               vacancy={vacancy}
             />
           </div>

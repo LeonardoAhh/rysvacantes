@@ -10,11 +10,10 @@ export function DashboardIntro({
 }) {
   return (
     <section aria-labelledby="dashboard-title" className="dashboard-intro">
-      <div>
-        <p className="dashboard-eyebrow">Panel de administración</p>
+      <div className="dashboard-intro-copy">
         <h1 id="dashboard-title">Gestión de vacantes</h1>
         <p className="dashboard-description">
-          Crea y organiza las oportunidades de tu equipo.
+          Crea, edita y publica las oportunidades activas del equipo.
         </p>
       </div>
       <div className="dashboard-intro-actions">
@@ -23,6 +22,7 @@ export function DashboardIntro({
           disabled={!editingEnabled}
           onClick={onCreate}
           size="lg"
+          type="button"
         >
           <Plus aria-hidden="true" />
           Nueva vacante

@@ -1,0 +1,140 @@
+.public-vacancy-item {
+  min-width: 0;
+  display: flex;
+}
+
+.public-vacancy-card {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: var(--space-4);
+  border: var(--border-width) solid var(--color-hairline);
+  border-radius: var(--radius-card);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  padding: var(--space-5);
+  box-shadow: none;
+  transition: border-color var(--duration-fast) var(--easing-standard);
+}
+
+.public-vacancy-card:hover {
+  border-color: var(--color-brand);
+}
+
+.public-vacancy-card-header {
+  display: grid;
+  gap: var(--space-3);
+  border-bottom: var(--border-width) solid var(--color-hairline);
+  padding: 0 0 var(--space-4);
+}
+
+.public-vacancy-tags {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.public-vacancy-title {
+  margin: 0;
+}
+
+.public-vacancy-title h3 {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  line-height: var(--line-height-subheading);
+  overflow-wrap: anywhere;
+}
+
+.public-vacancy-card-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: 0;
+}
+
+.public-vacancy-details {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.public-vacancy-details > div {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.public-vacancy-details dt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+}
+
+.public-vacancy-details dt svg {
+  width: var(--space-4);
+  height: var(--space-4);
+  flex-shrink: 0;
+}
+
+.public-vacancy-details dd {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-base);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.public-vacancy-salary dd {
+  font-weight: var(--weight-semibold);
+}
+
+.public-vacancy-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  margin-top: auto;
+}
+
+.public-vacancy-actions > * {
+  width: 100%;
+  min-width: 0;
+}
+
+.public-vacancy-card .public-vacancy-details-trigger {
+  min-height: var(--space-7);
+  border-radius: var(--radius-control);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+
+.public-vacancy-card .public-vacancy-details-trigger:hover {
+  background: var(--color-brand-hover);
+  color: var(--color-on-brand);
+}
+
+.public-vacancy-contact {
+  width: 100%;
+  font-family: var(--font-body-family);
+}
+
+@media (min-width: 37.5rem) {
+  .public-vacancy-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-vacancy-card {
+    transition: none;
+  }
+}

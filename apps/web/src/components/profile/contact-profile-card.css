@@ -1,150 +1,105 @@
 .contact-profile-card {
-  container-type: inline-size;
-  width: min(100%, var(--container-narrow));
-  border: var(--border-width) solid var(--border-subtle);
-  border-radius: var(--radius-lg-token);
-  background: var(--surface-default);
-  padding: var(--space-6);
-  box-shadow: var(--shadow-soft);
-}
-
-.contact-profile-reference {
-  margin: 0;
-  color: var(--text-secondary);
-  font-family: var(--font-body-family);
-  font-size: var(--font-size-xs);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--letter-spacing-label);
+  width: 100%;
+  border: var(--border-width) solid var(--color-hairline);
+  border-radius: var(--radius-card);
+  background: var(--color-canvas);
+  padding: var(--space-5);
 }
 
 .contact-profile-name {
-  margin: var(--space-4) 0 0;
-  color: var(--text-primary);
-  font-family: var(--font-heading-family);
-  font-size: var(--type-h2);
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-lg);
   font-weight: var(--weight-bold);
-  line-height: var(--line-height-h2);
-  letter-spacing: var(--letter-spacing-tight);
+  line-height: var(--line-height-subheading);
 }
 
 .contact-profile-title {
   margin: var(--space-2) 0 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-normal);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--line-height-body);
 }
 
 .contact-profile-fields {
   display: grid;
-  gap: var(--space-2);
-  margin: var(--space-6) 0 0;
-  border-top: 1px solid var(--border-default);
+  gap: var(--space-4);
+  margin: var(--space-5) 0 0;
+  border-top: var(--border-width) solid var(--color-hairline);
   padding-top: var(--space-4);
 }
 
 .contact-profile-field {
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  align-items: baseline;
-  gap: var(--space-3);
-  padding-block: var(--space-1);
+  gap: var(--space-2);
+}
+
+.contact-profile-field + .contact-profile-field {
+  border-top: var(--border-width) solid var(--color-hairline);
+  padding-top: var(--space-4);
 }
 
 .contact-profile-label {
-  color: var(--text-secondary);
-  font-size: var(--font-size-xs);
-  font-weight: var(--weight-medium);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  line-height: var(--line-height-label);
 }
 
 .contact-profile-value {
   min-width: 0;
   margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-base);
+  line-height: var(--line-height-body);
   overflow-wrap: anywhere;
-  color: var(--text-primary);
-  font-size: var(--font-size-sm);
-  text-align: right;
   white-space: pre-line;
 }
 
-.contact-profile-phone-list {
-  overflow-wrap: anywhere;
-}
-
-.contact-profile-phone-field {
+.contact-profile-link,
+.contact-profile-tel-link {
+  display: inline-flex;
+  min-height: var(--space-7);
   align-items: center;
+  color: var(--color-brand);
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+  transition: color var(--duration-fast) var(--easing-standard);
 }
 
-.contact-profile-phone-viewport {
-  position: relative;
+.contact-profile-link:hover,
+.contact-profile-tel-link:hover {
+  color: var(--color-brand-hover);
+}
+
+.contact-profile-phones {
   display: grid;
-  min-width: 0;
-  min-height: var(--space-11);
-}
-
-.contact-profile-phone-viewport .contact-profile-phone-item {
-  grid-area: 1 / 1;
-  min-width: 0;
-  max-width: 100%;
-  justify-content: flex-end;
-}
-
-.contact-profile-phone-static-list {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--space-2) var(--space-3);
-}
-
-.contact-profile-phone-item {
-  display: inline-flex;
-  max-width: 100%;
-  align-items: center;
-  overflow-wrap: anywhere;
-  white-space: normal;
-}
-
-.contact-profile-phone-link {
-  display: inline-flex;
-  min-width: 0;
-  max-width: 100%;
-  align-items: center;
-  gap: var(--space-1);
-  min-height: var(--space-11);
-  overflow-wrap: anywhere;
-}
-
-.contact-profile-phone-viewport-whatsapp {
-  min-height: var(--space-16);
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .contact-profile-whatsapp-link {
-  min-height: var(--space-16);
-  gap: var(--space-2);
-}
-
-.contact-profile-phone-copy {
-  display: grid;
-  min-width: 0;
-  gap: var(--space-1);
-  overflow-wrap: anywhere;
-  text-align: left;
-}
-
-.contact-profile-phone-hint {
-  color: var(--brand-primary);
-  font-size: var(--font-size-xs);
+  display: flex;
+  min-height: var(--space-7);
+  align-items: center;
+  gap: var(--space-3);
+  border: var(--border-width) solid var(--color-success);
+  border-radius: var(--radius-control);
+  background: var(--color-success-tint);
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-success);
+  font-size: var(--text-base);
   font-weight: var(--weight-semibold);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--easing-standard);
 }
 
-.contact-profile-phone-arrow {
-  width: var(--space-4);
-  height: var(--space-4);
-  flex: 0 0 auto;
-  color: var(--brand-primary);
-}
-
-.contact-profile-phone-viewport .contact-profile-phone-link:focus-visible {
-  outline-offset: calc(-1 * var(--space-1));
+.contact-profile-whatsapp-link:hover {
+  background: var(--color-canvas);
+  color: var(--color-success);
 }
 
 .contact-profile-whatsapp-icon {
@@ -153,32 +108,28 @@
   flex: 0 0 auto;
 }
 
-.contact-profile-value a {
-  color: inherit;
-  text-decoration-color: transparent;
-  text-underline-offset: var(--space-1);
-  transition:
-    color var(--duration-fast) var(--easing-standard),
-    text-decoration-color var(--duration-fast) var(--easing-standard);
+.contact-profile-phone-copy {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-1);
 }
 
-.contact-profile-value a:hover {
-  color: var(--brand-primary);
-  text-decoration-color: currentColor;
+.contact-profile-phone-hint {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  line-height: var(--line-height-label);
 }
 
-@container (width <= 22rem) {
-  .contact-profile-field {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-1);
+@media (min-width: 52.5rem) {
+  .contact-profile-card {
+    padding: var(--space-6);
   }
+}
 
-  .contact-profile-value {
-    text-align: left;
-  }
-
-  .contact-profile-phone-viewport .contact-profile-phone-item,
-  .contact-profile-phone-static-list {
-    justify-content: flex-start;
+@media (prefers-reduced-motion: reduce) {
+  .contact-profile-link,
+  .contact-profile-tel-link,
+  .contact-profile-whatsapp-link {
+    transition: none;
   }
 }

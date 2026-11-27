@@ -1,4 +1,4 @@
-import { forwardRef, type ComponentPropsWithoutRef } from "react"
+import type { ComponentPropsWithoutRef } from "react"
 import { cn } from "@/lib/utils"
 import { ContactPhoneRow, type ContactPhone } from "./contact-phone-row"
 import "./contact-profile-card.css"
@@ -7,6 +7,7 @@ type ContactField = Readonly<{
   label: string
   value: string
   href?: string
+  external?: boolean
 }>
 
 export type ContactProfileCardProps = Readonly<
@@ -17,9 +18,9 @@ export type ContactProfileCardProps = Readonly<
     phone?: string
     phones?: readonly ContactPhone[]
     location?: string
+    locationHref?: string
     website?: string
     websiteHref?: string
-    catalogRef?: string
   } & ComponentPropsWithoutRef<"article">
 >
 
@@ -27,13 +28,20 @@ function isPending(value: string) {
   return value.trim().toLowerCase() === "por definir"
 }
 
-function ContactFieldRow({ label, value, href }: ContactField) {
+function ContactFieldRow({ label, value, href, external }: ContactField) {
   return (
     <div className="contact-profile-field">
       <dt className="contact-profile-label">{label}</dt>
       <dd className="contact-profile-value">
         {href && !isPending(value) ? (
-          <a href={href}>{value}</a>
+          <a
+            className="contact-profile-link"
+            href={href}
+            rel={external ? "noopener noreferrer" : undefined}
+            target={external ? "_blank" : undefined}
+          >
+            {value}
+          </a>
         ) : (
           <span>{value}</span>
         )}
@@ -42,60 +50,50 @@ function ContactFieldRow({ label, value, href }: ContactField) {
   )
 }
 
-export const ContactProfileCard = forwardRef<
-  HTMLElement,
-  ContactProfileCardProps
->(
-  (
-    {
-      className,
-      name = "Por definir",
-      title = "Información de contacto",
-      email = "Por definir",
-      phone = "Por definir",
-      phones,
-      location = "Por definir",
-      website,
-      websiteHref,
-      catalogRef = "CONTACTO / VIÑOPLASTIC",
-      ...props
-    },
-    ref
-  ) => {
-    const emailHref = !isPending(email) ? `mailto:${email}` : undefined
-    const contactPhones = phones ?? [{ number: phone }]
+export function ContactProfileCard({
+  className,
+  name = "Por definir",
+  title = "Información de contacto",
+  email = "Por definir",
+  phone = "Por definir",
+  phones,
+  location = "Por definir",
+  locationHref,
+  website,
+  websiteHref,
+  ...props
+}: ContactProfileCardProps) {
+  const emailHref = !isPending(email) ? `mailto:${email}` : undefined
+  const contactPhones = phones ?? [{ number: phone }]
 
-    return (
-      <article
-        ref={ref}
-        aria-label="Perfil de contacto"
-        data-slot="contact-profile-card"
-        className={cn("contact-profile-card", className)}
-        {...props}
-      >
-        <p className="contact-profile-reference">{catalogRef}</p>
-        <h2 className="contact-profile-name">{name}</h2>
-        <p className="contact-profile-title">{title}</p>
+  return (
+    <article
+      aria-label="Información de contacto"
+      className={cn("contact-profile-card", className)}
+      data-slot="contact-profile-card"
+      {...props}
+    >
+      <h2 className="contact-profile-name">{name}</h2>
+      <p className="contact-profile-title">{title}</p>
 
-        <dl className="contact-profile-fields">
+      <dl className="contact-profile-fields">
+        <ContactPhoneRow phones={contactPhones} />
+        <ContactFieldRow href={emailHref} label="Correo" value={email} />
+        <ContactFieldRow
+          external
+          href={locationHref}
+          label="Ubicación"
+          value={location}
+        />
+        {website ? (
           <ContactFieldRow
-            label="Correo"
-            value={email}
-            href={emailHref}
+            external
+            href={websiteHref}
+            label="Sitio web"
+            value={website}
           />
-          <ContactPhoneRow phones={contactPhones} />
-          <ContactFieldRow label="Ubicación" value={location} />
-          {website ? (
-            <ContactFieldRow
-              label="Sitio web"
-              value={website}
-              href={websiteHref}
-            />
-          ) : null}
-        </dl>
-      </article>
-    )
-  }
-)
-
-ContactProfileCard.displayName = "ContactProfileCard"
+        ) : null}
+      </dl>
+    </article>
+  )
+}

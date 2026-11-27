@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react"
-import { ArrowUpRight, ChevronDown, Search } from "lucide-react"
+import { Button } from "@workspace/ui/components/button"
 import { PageBackground } from "@workspace/ui/components/page-background"
+import { SearchInput } from "@workspace/ui/components/search-input"
 import {
   Select,
   SelectContent,
@@ -10,59 +11,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select"
+import { PublicFooter } from "@/components/public-footer"
+import "@/components/public-page-shell.css"
 import { LandingHeader } from "@/features/landing/landing-header"
 import { routes } from "@/lib/routes"
-import { cn } from "@/lib/utils"
-import { transportRoutes, type TransportStop } from "./transport-routes"
-import "@/features/landing/landing.css"
-import "./transport.css"
-
-const shifts = ["1.er turno", "2.º turno", "3.er turno"] as const
+import { transportRoutes, transportShifts } from "./transport-routes"
+import { TransportRouteCard } from "./transport-route-card"
+import "./transport-page.css"
 
 function normalizeSearch(value: string) {
   return value
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLocaleLowerCase("es-MX")
-}
-
-function StopItem({
-  stop,
-  index,
-  shift,
-}: {
-  stop: TransportStop
-  index: number
-  shift: number | null
-}) {
-  return (
-    <li className="transport-stop">
-      <span aria-hidden="true" className="transport-stop-number">
-        {index + 1}
-      </span>
-      <div className="transport-stop-info">
-        <strong>{stop.area}</strong>
-        <span>{stop.reference}</span>
-      </div>
-      <div
-        className={cn(
-          "transport-stop-times",
-          shift !== null && "transport-stop-times-single"
-        )}
-      >
-        {stop.times.map((time, timeIndex) =>
-          shift === null || shift === timeIndex ? (
-            <div className="transport-stop-time" key={timeIndex}>
-              <span className="transport-stop-shift">{shifts[timeIndex]}</span>
-              <span className={time ? "" : "transport-unavailable"}>
-                {time ?? "Sin servicio"}
-              </span>
-            </div>
-          ) : null
-        )}
-      </div>
-    </li>
-  )
 }
 
 export function TransportPage() {
@@ -74,6 +35,7 @@ export function TransportPage() {
     routeId: string | null
   }>({ query: "", shift: null, routeId: null })
   const normalizedQuery = normalizeSearch(query.trim())
+
   const matchingRoutes = useMemo(
     () =>
       transportRoutes
@@ -103,6 +65,12 @@ export function TransportPage() {
       : null
     : routeDisclosure.routeId
 
+  function clearFilters() {
+    setQuery("")
+    setShift(null)
+    setRouteDisclosure({ query: "", shift: null, routeId: null })
+  }
+
   return (
     <div className="site-page transport-page">
       <PageBackground />
@@ -110,36 +78,41 @@ export function TransportPage() {
         Saltar al contenido
       </a>
       <LandingHeader currentPage="transport" />
+
       <main
         className="transport-main page-container"
         id="transport-content"
         tabIndex={-1}
       >
         <header className="transport-intro">
-          <p className="transport-eyebrow">Trabaja en ViñoPlastic</p>
           <h1>Rutas de transporte</h1>
-          <p>Consulta las paradas y horarios de cada ruta por turno.</p>
+          <p>
+            Consulta las paradas y horarios vigentes de cada ruta por turno.
+          </p>
         </header>
 
         <section
-          aria-label="Buscar rutas y paradas"
+          aria-label="Filtrar rutas y paradas"
           className="transport-search-panel"
         >
-          <label className="transport-search">
-            <Search aria-hidden="true" />
-            <span className="sr-only">
-              Buscar por ruta, colonia o referencia
-            </span>
-            <input
+          <div className="transport-field">
+            <label className="transport-field-label" htmlFor="transport-search">
+              Buscar colonia o referencia
+            </label>
+            <SearchInput
+              id="transport-search"
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Buscar parada"
-              type="search"
+              onClear={() => setQuery("")}
+              placeholder="Ej. Pie de la Cuesta, Santa Rosa, Oxxo"
               value={query}
             />
-          </label>
-          <div className="transport-shift-filter">
+          </div>
+
+          <div className="transport-field transport-shift-filter">
+            <label className="transport-field-label" htmlFor="transport-shift">
+              Turno
+            </label>
             <Select
-              modal={false}
               onValueChange={(value) => {
                 if (typeof value === "string") {
                   setShift(value === "all" ? null : Number(value))
@@ -147,16 +120,19 @@ export function TransportPage() {
               }}
               value={shift === null ? "all" : String(shift)}
             >
-              <SelectTrigger aria-label="Filtrar por turno">
+              <SelectTrigger
+                aria-label="Filtrar por turno"
+                id="transport-shift"
+              >
                 <SelectValue>
-                  {shift === null ? "Todos" : shifts[shift]}
+                  {shift === null ? "Todos los turnos" : transportShifts[shift]}
                 </SelectValue>
               </SelectTrigger>
-              <SelectContent align="end" alignItemWithTrigger={false}>
+              <SelectContent>
                 <SelectGroup>
                   <SelectLabel>Turnos</SelectLabel>
                   <SelectItem value="all">Todos los turnos</SelectItem>
-                  {shifts.map((label, index) => (
+                  {transportShifts.map((label, index) => (
                     <SelectItem key={label} value={String(index)}>
                       {label}
                     </SelectItem>
@@ -167,98 +143,62 @@ export function TransportPage() {
           </div>
         </section>
 
-        <div aria-live="polite" className="transport-result-count">
+        <div aria-live="polite" className="transport-result-count tabular-nums">
           {matchingRoutes.length}{" "}
           {matchingRoutes.length === 1 ? "ruta" : "rutas"} disponibles
         </div>
-        <div className="transport-routes">
-          {matchingRoutes.map((route) => {
-            const isOpen = openRouteId === route.id
-            const stopCount = `${route.visibleStops.length} ${
-              route.visibleStops.length === 1 ? "parada" : "paradas"
-            }${normalizedQuery || shift !== null ? " encontradas" : ""}`
 
-            return (
-              <article
-                className={cn("transport-route", isOpen && "is-open")}
-                id={route.id}
-                key={route.id}
-              >
-                <h2 className="transport-route-heading">
-                  <button
-                    aria-controls={`${route.id}-stops`}
-                    aria-expanded={isOpen}
-                    className="transport-route-toggle"
-                    onClick={() =>
-                      setRouteDisclosure({
-                        query: normalizedQuery,
-                        shift,
-                        routeId: isOpen ? null : route.id,
-                      })
-                    }
-                    type="button"
-                  >
-                    <span className="transport-route-id">
-                      {route.id.toUpperCase()}
-                    </span>
-                    <span className="transport-route-summary">
-                      <span className="transport-route-title-row">
-                        <span className="transport-route-name">
-                          {route.name}
-                        </span>
-                        <span className="transport-route-count">
-                          {stopCount}
-                        </span>
-                      </span>
-                    </span>
-                    <span className="transport-route-action">
-                      {isOpen ? "Ocultar" : "Ver paradas"}
-                      <ChevronDown
-                        aria-hidden="true"
-                        className="transport-route-chevron"
-                      />
-                    </span>
-                  </button>
-                </h2>
-                <div
-                  aria-hidden={!isOpen}
-                  className="transport-route-panel"
-                  id={`${route.id}-stops`}
-                  inert={!isOpen}
-                >
-                  <div className="transport-route-panel-inner">
-                    <ol className="transport-stops">
-                      {route.visibleStops.map(({ stop, index }) => (
-                        <StopItem
-                          index={index}
-                          key={`${route.id}-${index}`}
-                          shift={shift}
-                          stop={stop}
-                        />
-                      ))}
-                    </ol>
-                  </div>
-                </div>
-              </article>
-            )
-          })}
-        </div>
-        {matchingRoutes.length === 0 && (
-          <p className="transport-empty">
-            No encontramos paradas con esos filtros. Prueba con otra colonia o
-            turno.
-          </p>
+        {matchingRoutes.length > 0 ? (
+          <div className="transport-routes">
+            {matchingRoutes.map((route) => {
+              const isOpen = openRouteId === route.id
+              return (
+                <TransportRouteCard
+                  isFiltered={hasActiveFilter}
+                  isOpen={isOpen}
+                  key={route.id}
+                  onToggle={() =>
+                    setRouteDisclosure({
+                      query: normalizedQuery,
+                      shift,
+                      routeId: isOpen ? null : route.id,
+                    })
+                  }
+                  route={route}
+                  shift={shift}
+                />
+              )
+            })}
+          </div>
+        ) : (
+          <div className="transport-empty" role="status">
+            <p>
+              No encontramos paradas con esos filtros. Prueba con otra colonia,
+              referencia o turno.
+            </p>
+            <Button
+              onClick={clearFilters}
+              size="lg"
+              type="button"
+              variant="outline"
+            >
+              Limpiar filtros
+            </Button>
+          </div>
         )}
+
         <aside className="transport-note">
           <p>
             Los horarios corresponden a las rutas actuales. Confirma con
             Reclutamiento cualquier duda sobre tu parada o turno.
           </p>
-          <a href={routes.contact}>
-            Contactar a Reclutamiento <ArrowUpRight aria-hidden="true" />
+          <a className="public-text-link" href={routes.contact}>
+            Contactar a Reclutamiento
           </a>
         </aside>
       </main>
+
+      <PublicFooter />
     </div>
   )
 }

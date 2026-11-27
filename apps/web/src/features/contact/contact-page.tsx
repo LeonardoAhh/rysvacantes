@@ -1,9 +1,14 @@
 import { PageBackground } from "@workspace/ui/components/page-background"
+import { PublicFooter } from "@/components/public-footer"
 import { ContactProfileCard } from "@/components/profile/contact-profile-card"
+import "@/components/public-page-shell.css"
 import { LandingHeader } from "@/features/landing/landing-header"
-import { companyAddress } from "@/lib/company-location"
-import { recruitmentPhones } from "@/lib/recruitment-contact"
-import "@/features/landing/landing.css"
+import { companyAddress, companyMapUrl } from "@/lib/company-location"
+import {
+  recruitmentEmail,
+  recruitmentPhones,
+} from "@/lib/recruitment-contact"
+import { routes } from "@/lib/routes"
 import "./contact.css"
 
 export function ContactPage() {
@@ -14,28 +19,41 @@ export function ContactPage() {
         Saltar al contenido
       </a>
       <LandingHeader currentPage="contact" />
+
       <main className="contact-main" id="contact-content" tabIndex={-1}>
         <section
           aria-labelledby="contact-title"
           className="contact-layout page-container"
         >
           <div className="contact-intro">
-            <p className="contact-eyebrow">ViñoPlastic</p>
             <h1 id="contact-title">Contacto</h1>
             <p className="contact-description">
-              Contáctanos para pedir información sobre nuestras vacantes.
+              Comunícate con el equipo de Reclutamiento por WhatsApp o correo
+              para resolver dudas sobre vacantes, horarios o rutas de
+              transporte.
             </p>
+            <div className="contact-shortcuts">
+              <a className="public-primary-cta" href={routes.vacancies}>
+                Ver vacantes
+              </a>
+              <a className="public-outline-cta" href={routes.transport}>
+                Ver rutas de transporte
+              </a>
+            </div>
           </div>
+
           <ContactProfileCard
-            catalogRef="CONTACTO / VIÑOPLASTIC"
-            email="reclutamientoqro@vinoplastic.com.mx"
+            email={recruitmentEmail}
             location={companyAddress}
+            locationHref={companyMapUrl}
             name="Departamento de Reclutamiento"
             phones={recruitmentPhones}
-            title="Información de contacto"
+            title="Atención directa para personas candidatas"
           />
         </section>
       </main>
+
+      <PublicFooter />
     </div>
   )
 }

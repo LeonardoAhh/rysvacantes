@@ -1,43 +1,33 @@
 .vacancy-dialog-content {
-  width: min(calc(100% - var(--space-8)), var(--container-form));
+  width: min(calc(100% - var(--space-6)), var(--container-form));
   max-width: var(--container-form);
-  max-height: calc(100svh - var(--space-8));
+  max-height: calc(100dvh - var(--space-6));
   display: flex;
   flex-direction: column;
+  gap: var(--space-4);
   overflow: hidden;
 }
 
-.vacancy-form {
-  display: flex;
-  min-height: 0;
-  flex-direction: column;
-  gap: var(--space-5);
+.vacancy-dialog-header {
+  flex: 0 0 auto;
+  gap: var(--space-3);
+  padding-inline-end: 0;
 }
 
-.vacancy-step-header {
-  display: grid;
-  gap: var(--space-2);
-}
-
-.vacancy-step-count {
+.vacancy-dialog-title {
   margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-xs);
-  font-weight: var(--weight-semibold);
-}
-
-.vacancy-step-title {
-  margin: 0;
+  padding-inline-end: var(--space-7);
+  color: var(--color-ink);
   font-family: var(--font-heading-family);
-  font-size: var(--type-h2);
+  font-size: var(--text-xl);
   font-weight: var(--weight-bold);
-  line-height: var(--line-height-h2);
+  line-height: var(--line-height-heading);
 }
 
 .vacancy-step-progress {
   display: flex;
   gap: var(--space-2);
-  margin: var(--space-2) 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -45,20 +35,32 @@
 .vacancy-step-progress li {
   height: var(--space-1);
   flex: 1;
-  border-radius: var(--radius-pill-token);
-  background: var(--border-default);
+  border-radius: var(--radius-control);
+  background: var(--color-hairline);
+  transition: background-color 180ms ease-out;
 }
 
 .vacancy-step-progress .vacancy-step-progress-active {
-  background: var(--brand-primary);
+  background: var(--color-brand);
+}
+
+.vacancy-form {
+  display: flex;
+  flex: 0 1 auto;
+  min-height: 0;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.vacancy-step-viewport {
+  margin-inline: calc(var(--space-1) * -1);
 }
 
 .vacancy-step-fields {
   display: grid;
-  min-height: 0;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
-  overflow-y: auto;
+  padding: var(--space-1);
 }
 
 .vacancy-form-field {
@@ -72,24 +74,25 @@
 .vacancy-form-field textarea,
 .vacancy-select-trigger {
   width: 100%;
-  min-height: var(--space-12);
-  border-color: var(--border-default);
-  border-radius: var(--radius-input);
-  background: var(--surface-field);
-  font-size: var(--font-size-sm);
+  min-height: var(--space-7);
+  border-color: var(--color-border-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-field);
+  color: var(--color-ink);
+  font-size: var(--text-base);
 }
 
 .vacancy-form-field textarea {
-  min-height: calc(var(--space-10) + var(--space-16));
+  min-height: calc(var(--space-7) + var(--space-8));
   resize: vertical;
-  line-height: var(--line-height-normal);
+  line-height: var(--line-height-body);
 }
 
 .vacancy-field-hint {
   margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-xs);
-  line-height: var(--line-height-normal);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--line-height-label);
 }
 
 .vacancy-benefits-field {
@@ -102,7 +105,9 @@
 .vacancy-benefits-field legend {
   margin-bottom: var(--space-2);
   padding: 0;
-  font-weight: var(--weight-medium);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
 }
 
 .vacancy-benefits-included,
@@ -114,36 +119,32 @@
 
 .vacancy-benefits-included {
   margin: 0;
-  border: var(--border-width) solid var(--border-default);
-  border-radius: var(--radius-input);
-  background: var(--muted);
+  border: var(--border-width) solid var(--color-hairline);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
   padding: var(--space-3);
 }
 
 .vacancy-benefits-included svg {
   width: var(--space-4);
   height: var(--space-4);
-  color: var(--brand-primary);
+  color: var(--color-brand);
 }
 
 .vacancy-benefits-always {
   margin-inline-start: auto;
-  color: var(--text-secondary);
-  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
 }
 
 .vacancy-benefits-options {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
 }
 
 .vacancy-benefits-option {
-  min-height: var(--space-10);
-}
-
-.vacancy-benefits-option label {
-  cursor: pointer;
+  min-height: var(--space-7);
 }
 
 .vacancy-benefits-rate {
@@ -157,7 +158,7 @@
 }
 
 .vacancy-benefits-rate-input input {
-  padding-inline-end: var(--space-10);
+  padding-inline-end: var(--space-7);
 }
 
 .vacancy-benefits-rate-input span {
@@ -165,67 +166,76 @@
   top: 50%;
   right: var(--space-3);
   transform: translateY(-50%);
-  color: var(--text-secondary);
+  color: var(--color-text-muted);
   pointer-events: none;
 }
 
-.vacancy-step-fields > .vacancy-form-field-wide {
-  grid-column: 1 / -1;
+.vacancy-form-save-error {
+  flex: 0 0 auto;
+  margin: 0;
+  color: var(--color-error);
+  font-size: var(--text-sm);
+  line-height: var(--line-height-body);
 }
 
 .vacancy-form-footer {
   display: flex;
-  flex-wrap: nowrap;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+  border-top: var(--border-width) solid var(--color-hairline);
+  padding-top: var(--space-4);
+}
+
+.vacancy-step-count {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.vacancy-form-actions {
+  display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--space-2);
-  padding-top: var(--space-2);
 }
 
-.vacancy-form-save-error {
-  margin: 0;
-  color: var(--status-error);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-normal);
+.vacancy-form-actions > [data-slot="button"] {
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
-@media (width < 48rem) {
-  [data-slot="dialog-content"].vacancy-dialog-content {
-    inset-inline: 0;
-    top: auto;
-    bottom: 0;
-    width: 100%;
-    max-width: none;
-    max-height: calc(100dvh - var(--space-4));
-    translate: none;
-    border-bottom: 0;
-    border-radius: var(--radius-modal-token) var(--radius-modal-token) 0 0;
-    padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom));
-  }
-
+@media (min-width: 30rem) {
   .vacancy-form-footer {
     flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
   }
 
-  .vacancy-form-footer > [data-slot="button"] {
-    min-width: 0;
-    flex: 1;
+  .vacancy-form-actions {
+    flex-wrap: nowrap;
   }
 
+  .vacancy-form-actions > [data-slot="button"] {
+    flex: 0 0 auto;
+  }
+}
+
+@media (min-width: 52.5rem) {
+  .vacancy-step-fields,
   .vacancy-benefits-options {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .vacancy-step-fields {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .vacancy-step-fields > .vacancy-form-field-wide {
-    grid-column: auto;
+    grid-column: 1 / -1;
   }
+}
 
-  .vacancy-form-field input,
-  .vacancy-form-field textarea,
-  .vacancy-select-trigger {
-    font-size: var(--font-size-base);
+@media (prefers-reduced-motion: reduce) {
+  .vacancy-step-progress li {
+    transition: none;
   }
 }

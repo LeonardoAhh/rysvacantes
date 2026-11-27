@@ -1,0 +1,13 @@
+.landing-main {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: var(--page-section-space);
+  padding-bottom: var(--space-7);
+}
+
+@media (min-width: 52.5rem) {
+  .landing-main {
+    padding-bottom: var(--space-8);
+  }
+}
