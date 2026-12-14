@@ -1,3 +1,5 @@
+import { isPending, pendingLabel } from "@/lib/text"
+
 export const vacancyStatuses = [
   "draft",
   "published",
@@ -52,8 +54,17 @@ export type VacancyFormValues = Omit<
 >
 
 export function isMeaningfulVacancyDetail(value: string): boolean {
-  const normalized = value.trim().toLocaleLowerCase("es")
-  return normalized !== "" && normalized !== "por definir"
+  return !isPending(value)
+}
+
+export function formatVacancyPay(
+  vacancy: Pick<Vacancy, "salary" | "salaryPeriod">
+) {
+  const salary = vacancy.salary.trim() || pendingLabel
+  const period = vacancy.salaryPeriod
+    ? vacancySalaryPeriodLabels[vacancy.salaryPeriod]
+    : "Período por definir"
+  return `${salary} · ${period}`
 }
 
 export function hasCompleteVacancyDetails(vacancy: Vacancy): boolean {

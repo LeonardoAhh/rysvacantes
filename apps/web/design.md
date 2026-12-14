@@ -2,7 +2,7 @@
 
 Fuente de verdad visual del sitio de reclutamiento y panel de vacantes de ViñoPlastic. Todo color, tamaño, peso, espacio y radio que use la interfaz sale exclusivamente de `packages/ui/src/styles/tokens.css`. Si un valor no existe como token, se aprueba y documenta aquí antes de usarlo.
 
-Dial: ENERGY 1 / RHYTHM 2 / MOTION 1
+Dial: ENERGY 1 / RHYTHM 2 / MOTION 2
 
 ## 1. Principios de diseño
 
@@ -11,7 +11,7 @@ Dial: ENERGY 1 / RHYTHM 2 / MOTION 1
 3. **Contraste alto garantizado.** Todo texto cumple **>= 8.1:1** contra su fondo (superando WCAG 2.2 AA). Todo borde, ícono significativo o foco cumple **>= 3:1**.
 4. **Plano, sobrio y sin ruido.** Sin sombras ni degradados en la interfaz; la jerarquía se construye con superficie, borde de 1 px, espacio y escala tipográfica.
 5. **Contenido real y honesto.** Vacantes, rutas, horarios, ubicación y contacto salen de Supabase o de los módulos de configuración en `apps/web/src/lib/`, nunca inventados en componentes.
-6. **Sin bucles de animación.** Solo transiciones breves (`<= 160 ms`) ligadas a interacción o revelación puntual, respetando siempre `prefers-reduced-motion`.
+6. **Sin bucles de animación.** Escala cerrada de movimiento (`--duration-instant: 80 ms`, `--duration-fast: 160 ms`, `--duration-base: 240 ms`, `--stagger: 50 ms`) ligada a interacción o entrada puntual, respetando siempre `prefers-reduced-motion`.
 
 ## 2. Color: máximo 5 familias
 
@@ -51,17 +51,17 @@ Reglas de color:
 
 ## 3. Tipografía: 1 familia, máximo 5 tamaños, 3 pesos
 
-- **Familia única:** **Familjen Grotesk** (SIL OFL 1.1), alojada localmente en `apps/web/public/fonts/` (`latin` y `latin-ext`, con `OFL.txt`). Sin peticiones a CDN ni mezcla de fuentes.
+- **Familia única:** **Sofia Sans** (SIL OFL 1.1), alojada localmente en `apps/web/public/fonts/` (`SofiaSans-Latin.woff2` y `SofiaSans-LatinExt.woff2`, pesos `400..700`). Sin peticiones a CDN ni mezcla de fuentes.
 
-### Escala cerrada de 5 tamaños
+### Escala cerrada de 5 tamaños y tracking calibrado para Sofia Sans
 
-| Token | Tamaño | Interlineado | Uso exclusivo |
-| --- | --- | --- | --- |
-| `--text-sm` | `0.875rem` (14 px) | `1.45` | Metadatos, etiquetas, badges, ayudas y pie compacto |
-| `--text-base` | `1rem` (16 px) | `1.5` | Texto base, botones, campos de formulario y enlaces |
-| `--text-lg` | `1.25rem` (20 px) | `1.3` (título) / `1.5` (lead) | Subtítulo del hero, títulos de tarjeta (`h3`) y subsecciones (`h4`) |
-| `--text-xl` | `1.75rem` (28 px) | `1.15` | `h1` de páginas interiores y `h2` de sección |
-| `--text-display` | `clamp(2.5rem, 3vw + 1.75rem, 3.5rem)` (40 a 56 px) | `1.08` | `h1` principal del aterrizaje |
+| Token | Tamaño | Interlineado | Tracking (`letter-spacing`) | Uso exclusivo |
+| --- | --- | --- | --- | --- |
+| `--text-sm` | `0.875rem` (14 px) | `1.4` | `0` (`--letter-spacing-body`) | Metadatos, etiquetas, badges, ayudas y pie compacto |
+| `--text-base` | `1rem` (16 px) | `1.5` | `0` (`--letter-spacing-body`) | Texto base, botones, campos de formulario y enlaces |
+| `--text-lg` | `1.25rem` (20 px) | `1.3` (título) / `1.5` (lead) | `-0.005em` (`--letter-spacing-subheading`) | Subtítulo del hero, títulos de tarjeta (`h3`) y subsecciones (`h4`) |
+| `--text-xl` | `1.625rem` (26 px) | `1.2` | `-0.01em` (`--letter-spacing-heading`) | `h1` de páginas interiores y `h2` de sección |
+| `--text-display` | `clamp(2rem, 2.2vw + 1.4rem, 2.75rem)` (32 a 44 px) | `1.12` | `-0.015em` (`--letter-spacing-display`) | `h1` principal del aterrizaje |
 
 ### Escala cerrada de 3 pesos
 
@@ -91,15 +91,22 @@ Reglas tipográficas:
 | `--space-8` | `4rem` (64 px) | Espaciado estructural amplio en escritorio |
 | `--space-9` | `6rem` (96 px) | Reserva máxima de respiración vertical cuando el contenido lo pida |
 
-Contenedor principal: `.page-container` centrado con `--container-max: 75rem` (`1200 px`) y `--page-gutter` progresivo (`16 px` -> `24 px` en `37.5rem` -> `32 px` en `64rem`).
+Contenedor principal: `.page-container` centrado con `--container-max: 75rem` (`1200 px`) y tokens estructurales únicos:
+- `--page-gutter`: `16 px` (`--space-4`) -> `24 px` (`--space-5`, `>= 600 px`) -> `32 px` (`--space-6`, `>= 1024 px`).
+- **Iconografía cerrada (1 tamaño único):** `--size-icon-sm: 1.125rem` (`18 px`) para todos los iconos de interfaz del proyecto (controles, botones, inputs, selects, sidebar, WhatsApp, listas, estados vacíos/error y hero). Prohibido usar tamaños sueltos (`size-4`, `size-5`, `size-8`, `var(--space-4/5)`).
+- `--page-top-space` (header a main): `16 px` (`--space-4`) -> `24 px` (`--space-5`, `>= 600 px`).
+- `--page-bottom-space` (main a footer): `32 px` (`--space-6`) -> `48 px` (`--space-7`, `>= 840 px`).
+- `--page-section-space` (entre secciones): `24 px` (`--space-5`) -> `32 px` (`--space-6`, `>= 600 px`) -> `48 px` (`--space-7`, `>= 840 px`).
+- `--page-content-gap` (entre bloques internos): `16 px` (`--space-4`) -> `24 px` (`--space-5`, `>= 600 px`).
+- `--card-padding` (tarjetas y avisos): `16 px` (`--space-4`) -> `24 px` (`--space-5`, `>= 600 px`).
 
 ### Radios y elevación
 
-- `--radius-control: 0.5rem` (8 px): botones, inputs, selects, chips, badges.
+- `--radius-badge: 0.375rem` (6 px): badges y etiquetas compactas.
+- `--radius-control: 0.5rem` (8 px): botones, inputs, selects, chips.
 - `--radius-card: 0.75rem` (12 px): tarjetas, paneles y menús.
 - `--radius-modal: 1rem` (16 px): diálogos y hojas modales.
-- `--radius-full: 9999px`: solo controles o avatares inherentemente circulares.
-- **Elevación plana:** nivel 0 sobre `--color-canvas`, nivel 1 relleno `--color-surface`, nivel 2 borde `1 px` `--color-hairline` o `--color-border-strong`. Cero `box-shadow` decorativo.
+- **Elevación plana:** nivel 0 sobre `--color-canvas`, nivel 1 relleno `--color-surface`, nivel 2 borde `1 px` `--color-hairline` (decorativo para agrupar tarjetas, con la jerarquía apoyada en espacio y superficie) o `--color-border-strong` (controles e inputs con contraste >= 3:1). Cero `box-shadow` decorativo.
 
 ## 5. Breakpoints mobile-first
 
@@ -118,7 +125,7 @@ Los estilos base cubren `320 px`. Todas las media queries usan `min-width`:
 - `<html lang="es-MX">`, `<title>` único por ruta, enlace `Saltar al contenido`, landmarks `header`, `nav`, `main`, `footer` en páginas públicas.
 - Foco visible global de `2 px` con separación de `2 px` (`--color-focus` sobre claro, `--color-focus-on-dark` sobre oscuro). En campos editables el anillo es interno para no recortar.
 - `cursor: pointer` en todos los controles activos y `cursor: not-allowed` en deshabilitados, definidos en `@layer base`.
-- Superficies del navegador integradas: `::selection` con `--color-brand-tint` y `--color-ink`, `caret-color: var(--color-brand)`.
+- Superficies del navegador integradas: `::selection` con `--color-brand-tint` y `--color-ink`, `caret-color: var(--color-brand)`, y barra de scroll minimalista en escritorio (`--color-border-strong` en reposo, `--color-text-muted` en hover, `--color-brand` al arrastrar, canal transparente y sin flechas).
 - `prefers-reduced-motion: reduce` elimina toda transición o animación no esencial.
 
 ## 7. Arquitectura de páginas reales

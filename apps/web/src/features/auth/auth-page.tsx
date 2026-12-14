@@ -1,11 +1,17 @@
 import { useEffect, useState, type FormEvent } from "react"
 import { AlertCircle } from "lucide-react"
+import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
-import { PageBackground } from "@workspace/ui/components/page-background"
 import { Spinner } from "@workspace/ui/components/spinner"
-import { BrandMark } from "@/components/brand-mark"
+import { SiteHeader } from "@/components/site-header"
+import {
+  instantTransition,
+  motionDistance,
+  motionDuration,
+  motionEase,
+} from "@/lib/motion"
 import { useNavigate } from "@/lib/navigation-context"
 import { authReturnQueryParam, routes } from "@/lib/routes"
 import { supabase } from "@/lib/supabase"
@@ -14,6 +20,7 @@ import { useAuthUser } from "./use-auth-user"
 import "./auth.css"
 
 export function AuthPage() {
+  const reducedMotion = useReducedMotion()
   const navigate = useNavigate()
   const auth = useAuthUser()
   const [username, setUsername] = useState("")
@@ -78,19 +85,12 @@ export function AuthPage() {
 
   return (
     <div className="auth-shell">
-      <PageBackground />
       <a className="skip-link" href="#auth-content">
         Saltar al contenido
       </a>
-      <header className="auth-header page-container">
-        <a className="auth-brand" href={routes.home}>
-          <BrandMark className="auth-brand-mark" />
-          <span>ViñoPlastic</span>
-        </a>
-        <a className="auth-back-link" href={routes.home}>
-          Volver al sitio
-        </a>
-      </header>
+      <SiteHeader
+        action={{ href: routes.home, label: "Volver al sitio", variant: "link" }}
+      />
 
       <main className="auth-page" id="auth-content" tabIndex={-1}>
         <section aria-labelledby="auth-title" className="auth-card">
@@ -114,7 +114,6 @@ export function AuthPage() {
                 maxLength={64}
                 name="username"
                 onChange={(event) => setUsername(event.target.value)}
-                placeholder="Obligatorio"
                 required
                 spellCheck={false}
                 type="text"
@@ -130,7 +129,6 @@ export function AuthPage() {
                 id="auth-password"
                 name="password"
                 onChange={(event) => setPassword(event.target.value)}
-                placeholder="Obligatorio"
                 required
                 type="password"
                 value={password}
@@ -149,12 +147,36 @@ export function AuthPage() {
             </Button>
           </form>
 
-          {notice && (
-            <div className="auth-notice" id="auth-feedback" role="alert">
-              <AlertCircle aria-hidden="true" />
-              <p>{notice}</p>
-            </div>
-          )}
+          <AnimatePresence initial={false}>
+            {notice && (
+              <motion.div
+                animate={{ opacity: 1, y: 0 }}
+                className="auth-notice"
+                exit={
+                  reducedMotion
+                    ? undefined
+                    : { opacity: 0, y: -motionDistance.sm }
+                }
+                id="auth-feedback"
+                initial={
+                  reducedMotion ? false : { opacity: 0, y: -motionDistance.sm }
+                }
+                key={notice}
+                role="alert"
+                transition={
+                  reducedMotion
+                    ? instantTransition
+                    : {
+                        duration: motionDuration.fast,
+                        ease: motionEase.emphasized,
+                      }
+                }
+              >
+                <AlertCircle aria-hidden="true" />
+                <p>{notice}</p>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </section>
       </main>
     </div>

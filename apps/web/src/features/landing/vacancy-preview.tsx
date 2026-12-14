@@ -1,21 +1,43 @@
-import { AlertCircle, MapPin } from "lucide-react"
-import { Button } from "@workspace/ui/components/button"
+import { MapPin } from "lucide-react"
+import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { Skeleton } from "@workspace/ui/components/skeleton"
-import { useVacancyPage } from "@/features/vacancies/use-vacancy-page"
+import { ErrorState } from "@/components/error-state"
+import { usePublicVacancyPage } from "@/features/vacancies/use-public-vacancy-page"
 import {
+  formatVacancyPay,
   isMeaningfulVacancyDetail,
-  vacancySalaryPeriodLabels,
 } from "@/features/vacancies/vacancy-types"
-import { routes, vacancyQueryParam, vacanciesListAnchorId } from "@/lib/routes"
+import {
+  instantTransition,
+  motionDistance,
+  motionDuration,
+  motionEase,
+  motionStagger,
+} from "@/lib/motion"
+import { routes, vacancyQueryParam } from "@/lib/routes"
 import "./vacancy-preview.css"
 
+const homeVacancyCount = 3
+const homeVacancySkeletonItems = Array.from(
+  { length: homeVacancyCount },
+  (_, index) => index
+)
+
 export function VacancyPreview() {
-  const { vacancies, loading, error, reload } = useVacancyPage({
-    scope: "public",
+  const reducedMotion = useReducedMotion()
+  const { vacancies, loading, error, reload } = usePublicVacancyPage({
     page: 0,
     search: "",
-    pageSize: 3,
+    pageSize: homeVacancyCount,
   })
+  const previewState =
+    loading && vacancies.length === 0
+      ? "loading"
+      : error
+        ? "error"
+        : vacancies.length
+          ? "list"
+          : "empty"
 
   return (
     <section
@@ -30,92 +52,102 @@ export function VacancyPreview() {
         </a>
       </div>
 
-      {loading && vacancies.length === 0 ? (
-        <ul
-          aria-label="Vacantes disponibles"
-          className="home-vacancy-grid"
-          role="status"
+      <AnimatePresence initial={false} mode="wait">
+        <motion.div
+          animate={{ opacity: 1, y: 0 }}
+          exit={
+            reducedMotion ? undefined : { opacity: 0, y: -motionDistance.sm }
+          }
+          initial={reducedMotion ? false : { opacity: 0, y: motionDistance.sm }}
+          key={previewState}
+          transition={
+            reducedMotion
+              ? instantTransition
+              : { duration: motionDuration.fast, ease: motionEase.emphasized }
+          }
         >
-          {[0, 1, 2].map((index) => (
-            <li aria-hidden="true" key={index}>
-              <div className="home-vacancy-card home-vacancy-skeleton-card">
-                <Skeleton className="home-vacancy-sk-meta" />
-                <Skeleton className="home-vacancy-sk-title" />
-                <Skeleton className="home-vacancy-sk-location" />
-                <div className="home-vacancy-sk-pay">
-                  <Skeleton className="home-vacancy-sk-label" />
-                  <Skeleton className="home-vacancy-sk-amount" />
-                </div>
-                <Skeleton className="home-vacancy-sk-link" />
-              </div>
-            </li>
-          ))}
-        </ul>
-      ) : error ? (
-        <div
-          className="home-vacancy-status home-vacancy-status-error"
-          role="alert"
-        >
-          <div className="home-vacancy-status-header">
-            <AlertCircle aria-hidden="true" />
-            <p>
-              No pudimos cargar las vacantes en este momento. Intenta de nuevo o
-              escribe directo a Reclutamiento.
-            </p>
-          </div>
-          <div className="home-vacancy-status-actions">
-            <Button onClick={reload} size="lg" type="button" variant="outline">
-              Reintentar
-            </Button>
-            <a className="public-text-link" href={routes.contact}>
-              Ir a Contacto
-            </a>
-          </div>
-        </div>
-      ) : vacancies.length ? (
-        <ul className="home-vacancy-grid">
-          {vacancies.map((vacancy) => (
-            <li key={vacancy.id}>
-              <a
-                className="home-vacancy-card"
-                href={`${routes.vacancies}?search=${encodeURIComponent(vacancy.title)}&${vacancyQueryParam}=${encodeURIComponent(vacancy.id)}#${vacanciesListAnchorId}`}
-              >
-                <span className="home-vacancy-meta">
-                  {vacancy.area}
-                  {vacancy.shift && ` · ${vacancy.shift}`}
-                </span>
-                <h3>{vacancy.title}</h3>
-                {isMeaningfulVacancyDetail(vacancy.location) && (
-                  <span className="home-vacancy-location">
-                    <MapPin aria-hidden="true" />
-                    <span>{vacancy.location}</span>
-                  </span>
-                )}
-                <span className="home-vacancy-pay tabular-nums">
-                  Sueldo bruto{" "}
-                  <strong>
-                    {vacancy.salary.trim() || "Por definir"} ·{" "}
-                    {vacancy.salaryPeriod
-                      ? vacancySalaryPeriodLabels[vacancy.salaryPeriod]
-                      : "Período por definir"}
-                  </strong>
-                </span>
-                <span className="home-vacancy-open">Ver detalle</span>
+          {previewState === "loading" ? (
+            <div role="status">
+              <span className="sr-only">Cargando vacantes disponibles</span>
+              <ul aria-hidden="true" className="home-vacancy-grid">
+                {homeVacancySkeletonItems.map((index) => (
+                  <li key={index}>
+                    <div className="home-vacancy-card home-vacancy-skeleton-card">
+                      <Skeleton className="home-vacancy-sk-meta" />
+                      <Skeleton className="home-vacancy-sk-title" />
+                      <Skeleton className="home-vacancy-sk-location" />
+                      <div className="home-vacancy-sk-pay">
+                        <Skeleton className="home-vacancy-sk-label" />
+                        <Skeleton className="home-vacancy-sk-amount" />
+                      </div>
+                      <Skeleton className="home-vacancy-sk-link" />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : previewState === "error" ? (
+            <ErrorState
+              message="No pudimos cargar las vacantes en este momento. Intenta de nuevo o escribe directo a Reclutamiento."
+              onRetry={reload}
+              secondaryHref={routes.contact}
+              secondaryLabel="Hablar con Reclutamiento"
+            />
+          ) : previewState === "list" ? (
+            <ul className="home-vacancy-grid">
+              {vacancies.map((vacancy, index) => (
+                <motion.li
+                  animate={{ opacity: 1, y: 0 }}
+                  initial={
+                    reducedMotion ? false : { opacity: 0, y: motionDistance.sm }
+                  }
+                  key={vacancy.id}
+                  transition={
+                    reducedMotion
+                      ? instantTransition
+                      : {
+                          duration: motionDuration.base,
+                          delay: index * motionStagger,
+                          ease: motionEase.emphasized,
+                        }
+                  }
+                >
+                  <a
+                    className="home-vacancy-card"
+                    href={`${routes.vacancies}?${vacancyQueryParam}=${encodeURIComponent(vacancy.id)}`}
+                  >
+                    <span className="home-vacancy-meta">
+                      {vacancy.area}
+                      {vacancy.shift && ` · ${vacancy.shift}`}
+                    </span>
+                    <h3>{vacancy.title}</h3>
+                    {isMeaningfulVacancyDetail(vacancy.location) && (
+                      <span className="home-vacancy-location">
+                        <MapPin aria-hidden="true" />
+                        <span>{vacancy.location}</span>
+                      </span>
+                    )}
+                    <span className="home-vacancy-pay tabular-nums">
+                      Sueldo bruto <strong>{formatVacancyPay(vacancy)}</strong>
+                    </span>
+                    <span className="home-vacancy-open">Ver detalles</span>
+                  </a>
+                </motion.li>
+              ))}
+            </ul>
+          ) : (
+            <div className="public-callout home-vacancy-status" role="status">
+              <p>
+                Por ahora no hay vacantes publicadas. Puedes consultar con
+                Reclutamiento para conocer próximas aperturas.
+              </p>
+              <a className="public-text-link" href={routes.contact}>
+                Hablar con Reclutamiento
               </a>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <div className="home-vacancy-status" role="status">
-          <p>
-            Por ahora no hay vacantes publicadas. Puedes consultar con
-            Reclutamiento para conocer próximas aperturas.
-          </p>
-          <a className="public-text-link" href={routes.contact}>
-            Hablar con Reclutamiento
-          </a>
-        </div>
-      )}
+            </div>
+          )}
+        </motion.div>
+      </AnimatePresence>
     </section>
   )
 }

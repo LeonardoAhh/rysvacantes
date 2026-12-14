@@ -1,7 +1,8 @@
 .about-location {
   display: grid;
-  gap: var(--space-5);
-  padding-block: var(--page-section-space) var(--space-7);
+  gap: var(--page-content-gap);
+  scroll-margin-top: var(--space-8);
+  padding-block: var(--page-section-space) var(--page-bottom-space);
 }
 
 .about-location-heading {
@@ -9,15 +10,11 @@
   gap: var(--space-3);
 }
 
-.about-location-heading h2 {
-  margin: 0;
-}
-
 .about-location-copy {
   display: flex;
   align-items: flex-start;
   gap: var(--space-2);
-  max-width: 44ch;
+  max-width: var(--measure-narrow);
   margin: 0;
   color: var(--color-text-muted);
   font-size: var(--text-sm);
@@ -25,8 +22,8 @@
 }
 
 .about-location-copy svg {
-  width: var(--space-4);
-  height: var(--space-4);
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
   flex: 0 0 auto;
   margin-top: var(--space-1);
   color: var(--color-brand);
@@ -40,13 +37,36 @@
   overflow: hidden;
   border: var(--border-width) solid var(--color-hairline);
   border-radius: var(--radius-card);
-  background: var(--color-canvas);
+  background: var(--color-card);
+}
+
+.about-location-mobile-card {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  background: var(--color-surface);
+  padding: var(--card-padding);
+}
+
+.about-location-mobile-park {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+
+.about-location-mobile-address {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--line-height-body);
+  white-space: pre-line;
 }
 
 .about-location-map {
   display: block;
   width: 100%;
-  height: 20rem;
+  height: var(--media-map-height);
   border: 0;
   background: var(--color-surface);
 }
@@ -72,17 +92,9 @@
 }
 
 @media (min-width: 52.5rem) {
-  .about-location {
-    padding-bottom: var(--space-8);
-  }
-
   .about-location-heading {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
     gap: var(--space-6);
-  }
-
-  .about-location-map {
-    height: clamp(22rem, 40vw, 28rem);
   }
 }

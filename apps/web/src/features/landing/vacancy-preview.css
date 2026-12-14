@@ -13,13 +13,6 @@
   margin-bottom: var(--space-5);
 }
 
-.home-vacancies-heading h2 {
-  margin: 0;
-  font-size: var(--text-xl);
-  font-weight: var(--weight-bold);
-  line-height: var(--line-height-heading);
-}
-
 .home-vacancy-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -40,27 +33,38 @@
   gap: var(--space-3);
   border: var(--border-width) solid var(--color-hairline);
   border-radius: var(--radius-card);
-  padding: var(--space-5);
-  background: var(--color-canvas);
+  padding: var(--card-padding);
+  background: var(--color-card);
+  box-shadow: var(--card-shadow);
   color: var(--color-ink);
   text-decoration: none;
   transition:
     border-color var(--duration-fast) var(--easing-standard),
-    background-color var(--duration-fast) var(--easing-standard);
+    box-shadow var(--duration-fast) var(--easing-standard),
+    transform var(--duration-instant) var(--easing-standard);
 }
 
-.home-vacancy-card:hover {
+@media (hover: hover) {
+  .home-vacancy-card:hover {
+    border-color: var(--color-brand);
+    box-shadow: var(--card-shadow-hover);
+    transform: translateY(-1px);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: reduce) {
+  .home-vacancy-card:hover {
+    transform: none;
+  }
+}
+
+.home-vacancy-card:active {
   border-color: var(--color-brand);
-  background: var(--color-surface);
+  transform: scale(0.99);
 }
 
 .home-vacancy-skeleton-card {
   pointer-events: none;
-}
-
-.home-vacancy-skeleton-card:hover {
-  border-color: var(--color-hairline);
-  background: var(--color-canvas);
 }
 
 .home-vacancy-sk-meta {
@@ -115,10 +119,6 @@
 }
 
 .home-vacancy-card h3 {
-  margin: 0;
-  font-size: var(--text-lg);
-  font-weight: var(--weight-bold);
-  line-height: var(--line-height-subheading);
   overflow-wrap: anywhere;
 }
 
@@ -130,8 +130,8 @@
 }
 
 .home-vacancy-location svg {
-  width: var(--space-4);
-  height: var(--space-4);
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
   flex-shrink: 0;
   margin-top: var(--space-1);
 }
@@ -161,45 +161,10 @@
   text-underline-offset: var(--space-1);
 }
 
-.home-vacancy-status {
-  display: grid;
-  gap: var(--space-4);
-  border: var(--border-width) solid var(--color-hairline);
-  border-radius: var(--radius-card);
-  padding: var(--space-5);
-  background: var(--color-surface);
-  color: var(--color-ink);
-}
-
 .home-vacancy-status p {
   margin: 0;
-  max-width: 60ch;
+  max-width: var(--measure);
   font-size: var(--text-base);
-}
-
-.home-vacancy-status-error {
-  border-color: var(--color-error);
-  background: var(--color-error-tint);
-  color: var(--color-error);
-}
-
-.home-vacancy-status-header {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-}
-
-.home-vacancy-status-header svg {
-  width: var(--space-5);
-  height: var(--space-5);
-  flex-shrink: 0;
-}
-
-.home-vacancy-status-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-4);
 }
 
 @media (min-width: 37.5rem) {
@@ -217,5 +182,9 @@
 @media (prefers-reduced-motion: reduce) {
   .home-vacancy-card {
     transition: none;
+  }
+
+  .home-vacancy-card:active {
+    transform: none;
   }
 }

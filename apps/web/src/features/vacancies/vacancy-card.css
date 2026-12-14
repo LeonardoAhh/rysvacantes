@@ -5,13 +5,9 @@
   gap: var(--space-3) var(--space-2);
   border: var(--border-width) solid var(--color-hairline);
   border-radius: var(--radius-card);
-  background: var(--color-canvas);
-  padding: var(--space-4);
+  background: var(--color-card);
+  padding: var(--card-padding);
   transition: border-color var(--duration-fast) var(--easing-standard);
-}
-
-.vacancy-card:hover {
-  border-color: var(--color-border-strong);
 }
 
 .vacancy-card-main {
@@ -73,8 +69,8 @@
 
 .vacancy-card-meta svg,
 .vacancy-deadline svg {
-  width: var(--space-4);
-  height: var(--space-4);
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
   flex: 0 0 auto;
 }
 
@@ -101,9 +97,9 @@
   justify-content: flex-end;
 }
 
-@media (min-width: 52.5rem) {
-  .vacancy-card {
-    padding: var(--space-5);
+@media (hover: hover) {
+  .vacancy-card:hover {
+    border-color: var(--color-border-strong);
   }
 }
 

@@ -1,6 +1,4 @@
 .admin-layout {
-  position: relative;
-  z-index: 1;
   display: flex;
   min-width: 0;
   min-height: 100dvh;
@@ -9,18 +7,16 @@
 }
 
 .admin-content {
-  position: relative;
   min-width: 0;
   flex: 1 1 auto;
-  padding: var(--page-section-space) var(--page-gutter) var(--space-7);
+  padding: var(--page-top-space) var(--page-gutter) var(--page-bottom-space);
 }
 
 .admin-sidebar-brand {
   display: inline-flex;
   min-width: 0;
-  min-height: var(--space-7);
+  min-height: var(--size-touch);
   align-items: center;
-  gap: var(--space-2);
   border-radius: var(--radius-control);
   color: var(--color-ink);
   font-family: var(--font-heading-family);
@@ -31,19 +27,12 @@
   white-space: nowrap;
 }
 
-.admin-sidebar-brand-mark {
-  width: var(--space-6);
-  height: var(--space-6);
-  flex: 0 0 auto;
-  color: var(--color-brand);
-}
-
 .admin-mobile-header {
   position: sticky;
-  z-index: 2;
+  z-index: var(--z-sticky);
   top: 0;
   display: flex;
-  min-height: var(--space-8);
+  min-height: var(--size-touch);
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
@@ -57,7 +46,7 @@
 
 .admin-menu-toggle {
   display: inline-flex;
-  min-height: var(--space-7);
+  min-height: var(--size-touch);
   flex: 0 0 auto;
   align-items: center;
   gap: var(--space-2);
@@ -74,7 +63,7 @@
     color var(--duration-fast) var(--easing-standard);
 }
 
-.admin-menu-toggle:hover {
+.admin-menu-toggle:active {
   border-color: var(--color-brand);
   background: var(--color-brand-tint);
   color: var(--color-brand);
@@ -87,8 +76,8 @@
 }
 
 .admin-menu-toggle svg {
-  width: var(--space-4);
-  height: var(--space-4);
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
   flex: 0 0 auto;
 }
 
@@ -139,7 +128,7 @@
 .admin-sidebar-link {
   display: flex;
   min-width: 0;
-  min-height: var(--space-7);
+  min-height: var(--size-touch);
   align-items: center;
   gap: var(--space-3);
   border-radius: var(--radius-control);
@@ -156,13 +145,12 @@
 }
 
 .admin-sidebar-link svg {
-  width: var(--space-5);
-  height: var(--space-5);
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
   flex: 0 0 auto;
   color: inherit;
 }
 
-.admin-sidebar-link:hover,
 .admin-sidebar-link:active {
   background: var(--color-brand-tint);
   color: var(--color-brand);
@@ -172,11 +160,6 @@
   background: var(--color-brand);
   color: var(--color-on-brand);
   font-weight: var(--weight-bold);
-}
-
-.admin-sidebar-link[aria-current="page"]:hover {
-  background: var(--color-brand-hover);
-  color: var(--color-on-brand);
 }
 
 .admin-sidebar-link[aria-current="page"]:active {
@@ -198,20 +181,35 @@
 
 .admin-sidebar-footer .dashboard-sign-out [data-slot="button"] {
   width: 100%;
-  min-height: var(--space-7);
+  min-height: var(--size-touch);
   justify-content: flex-start;
+  gap: var(--space-3);
   border-radius: var(--radius-control);
+  padding-inline: var(--space-3);
   color: var(--color-ink);
-}
-
-.admin-sidebar-footer .dashboard-sign-out [data-slot="button"]:hover {
-  background: var(--color-brand-tint);
-  color: var(--color-brand);
 }
 
 .admin-sidebar-footer .dashboard-sign-out [role="alert"] {
   color: var(--color-error);
   font-size: var(--text-sm);
+}
+
+@media (hover: hover) {
+  .admin-menu-toggle:hover,
+  .admin-sidebar-link:hover,
+  .admin-sidebar-footer .dashboard-sign-out [data-slot="button"]:hover {
+    background: var(--color-brand-tint);
+    color: var(--color-brand);
+  }
+
+  .admin-menu-toggle:hover {
+    border-color: var(--color-brand);
+  }
+
+  .admin-sidebar-link[aria-current="page"]:hover {
+    background: var(--color-brand-hover);
+    color: var(--color-on-brand);
+  }
 }
 
 @media (min-width: 52.5rem) {
@@ -224,7 +222,7 @@
   }
 
   .admin-content {
-    padding: var(--space-6) var(--space-6) var(--space-8);
+    padding: var(--page-top-space) var(--page-gutter) var(--page-bottom-space);
   }
 
   .admin-mobile-header,
@@ -234,7 +232,6 @@
 
   .admin-sidebar {
     position: sticky;
-    z-index: 1;
     top: 0;
     display: flex;
     width: var(--admin-sidebar-width);
@@ -244,11 +241,11 @@
     overflow: hidden;
     border-inline-end: var(--border-width) solid var(--color-hairline);
     background: var(--color-canvas);
-    padding: var(--space-5) var(--space-4) var(--space-4);
+    padding: var(--space-4);
   }
 
   .admin-sidebar .admin-sidebar-brand {
-    min-height: var(--space-7);
+    min-height: var(--size-touch);
     flex: 0 0 auto;
     padding-inline: var(--space-2);
   }

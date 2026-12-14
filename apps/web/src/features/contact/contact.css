@@ -1,10 +1,8 @@
 .contact-main {
-  position: relative;
-  z-index: 1;
   display: grid;
   min-height: 0;
   align-content: start;
-  padding-block: var(--page-section-space) var(--space-7);
+  padding-block: var(--page-top-space) var(--page-bottom-space);
 }
 
 .contact-layout {
@@ -16,16 +14,8 @@
 
 .contact-intro {
   display: grid;
-  gap: var(--space-4);
-  max-width: 52ch;
-}
-
-.contact-intro h1 {
-  margin: 0;
-  color: var(--color-ink);
-  font-size: var(--text-xl);
-  font-weight: var(--weight-bold);
-  line-height: var(--line-height-heading);
+  gap: var(--space-3);
+  max-width: var(--measure);
 }
 
 .contact-description {
@@ -35,39 +25,11 @@
   line-height: var(--line-height-body);
 }
 
-.contact-shortcuts {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  margin-top: var(--space-2);
-}
-
-.contact-shortcuts > a {
-  width: 100%;
-}
-
-@media (min-width: 37.5rem) {
-  .contact-shortcuts {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-  }
-
-  .contact-shortcuts > a {
-    width: auto;
-  }
-}
-
 @media (min-width: 52.5rem) {
-  .contact-main {
-    align-content: center;
-    padding-bottom: var(--space-8);
-  }
-
   .contact-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(20rem, var(--container-narrow));
-    align-items: center;
-    gap: var(--space-7);
+    grid-template-columns: minmax(0, 1fr) minmax(var(--media-map-height), var(--container-narrow));
+    align-items: start;
+    gap: var(--space-6);
   }
 
   .contact-description {

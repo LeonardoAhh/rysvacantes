@@ -1,17 +1,25 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
 } from "react"
 import type { ComponentType, ReactNode } from "react"
+import { Button, buttonVariants } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
-import { PageBackground } from "@workspace/ui/components/page-background"
-import { SiteHeader } from "@/components/site-header"
-import { DashboardAccess } from "@/features/auth/dashboard-access"
+import { BrandSplash } from "@/components/brand-splash"
+import { PublicFooter } from "@/components/public-footer"
+import { PublicHeader } from "@/components/public-header"
+import {
+  instantTransition,
+  motionDistance,
+  motionDuration,
+  motionEase,
+} from "@/lib/motion"
 import {
   NavigationContext,
   type NavigateOptions,
@@ -23,6 +31,12 @@ import { publicSiteRoutes, routes } from "@/lib/routes"
 import { getPublicInteraction } from "@/features/site-analytics/site-events"
 import "./App.css"
 
+const DashboardAccess = lazy(() =>
+  import("@/features/auth/dashboard-access").then((module) => ({
+    default: module.DashboardAccess,
+  }))
+)
+
 type ActiveRoute = {
   path: string
   Page: ComponentType
@@ -32,9 +46,18 @@ type ActiveRoute = {
 function RouteStatusPage({ children }: { children: ReactNode }) {
   return (
     <div className="route-status-page">
-      <PageBackground />
-      <SiteHeader />
-      <main className="not-found-page page-container">{children}</main>
+      <a className="skip-link" href="#status-content">
+        Saltar al contenido
+      </a>
+      <PublicHeader />
+      <main
+        className="not-found-page page-container"
+        id="status-content"
+        tabIndex={-1}
+      >
+        {children}
+      </main>
+      <PublicFooter />
     </div>
   )
 }
@@ -44,7 +67,21 @@ function NotFoundPage() {
     <RouteStatusPage>
       <p className="not-found-code">404</p>
       <h1>Página no encontrada</h1>
-      <p>La dirección que buscas no existe.</p>
+      <p>La dirección que buscas no existe o fue movida.</p>
+      <div className="route-status-actions">
+        <a
+          className={buttonVariants({ variant: "default" })}
+          href={routes.vacancies}
+        >
+          Ver vacantes
+        </a>
+        <a
+          className={buttonVariants({ variant: "brandOutline" })}
+          href={routes.home}
+        >
+          Ir al inicio
+        </a>
+      </div>
     </RouteStatusPage>
   )
 }
@@ -53,7 +90,28 @@ function RouteErrorPage() {
   return (
     <RouteStatusPage>
       <h1>No pudimos abrir esta página</h1>
-      <p>Vuelve a intentarlo en un momento.</p>
+      <p>Revisa tu conexión y vuelve a intentarlo.</p>
+      <div className="route-status-actions">
+        <Button
+          onClick={() => window.location.reload()}
+          size="lg"
+          type="button"
+        >
+          Reintentar
+        </Button>
+        <a
+          className={buttonVariants({ variant: "brandOutline" })}
+          href={routes.vacancies}
+        >
+          Ver vacantes
+        </a>
+        <a
+          className={buttonVariants({ variant: "link" })}
+          href={routes.home}
+        >
+          Ir al inicio
+        </a>
+      </div>
     </RouteStatusPage>
   )
 }
@@ -65,7 +123,6 @@ function InitialRouteSkeleton() {
       className="route-skeleton"
       role="status"
     >
-      <PageBackground />
       <div className="route-skeleton-header page-container">
         <Skeleton className="route-skeleton-brand" />
         <Skeleton className="route-skeleton-action" />
@@ -77,18 +134,6 @@ function InitialRouteSkeleton() {
       </div>
     </div>
   )
-}
-
-function getMotionDuration(token: string) {
-  const value = getComputedStyle(document.documentElement)
-    .getPropertyValue(token)
-    .trim()
-  const duration = Number.parseFloat(value)
-  if (!Number.isFinite(duration))
-    throw new Error(`Invalid motion duration token: ${token}`)
-  if (value.endsWith("ms")) return duration / 1000
-  if (value.endsWith("s")) return duration
-  throw new Error(`Invalid motion duration token: ${token}`)
 }
 
 function getInternalUrl(anchor: HTMLAnchorElement) {
@@ -122,7 +167,7 @@ function RouteView({ route }: { route: ActiveRoute }) {
       }
     }
 
-    if (focusTarget) {
+    if (focusTarget && document.activeElement?.matches(":focus-visible")) {
       if (!focusTarget.hasAttribute("tabindex")) focusTarget.tabIndex = -1
       focusTarget.focus({ preventScroll: true })
     }
@@ -134,10 +179,6 @@ function RouteView({ route }: { route: ActiveRoute }) {
 export function App() {
   const [activeRoute, setActiveRoute] = useState<ActiveRoute | null>(null)
   const shouldReduceMotion = useReducedMotion()
-  const routeExitDuration = useMemo(
-    () => getMotionDuration("--duration-fast"),
-    []
-  )
   const requestId = useRef(0)
   const scrollPositions = useRef(new Map<string, number>())
   const currentUrl = useRef(window.location.href)
@@ -253,13 +294,16 @@ export function App() {
     }
 
     function onPopState() {
+      const previousUrl = new URL(currentUrl.current, window.location.href)
+      const nextPath = normalizePath(window.location.pathname)
       scrollPositions.current.set(currentUrl.current, window.scrollY)
       currentUrl.current = window.location.href
+
+      // Keep same-path query/hash transitions inside the active page (e.g. ?vacancy=).
+      if (normalizePath(previousUrl.pathname) === nextPath) return
+
       const savedPosition = scrollPositions.current.get(currentUrl.current)
-      void showRoute(
-        window.location.pathname,
-        savedPosition ?? (window.location.hash || "top")
-      )
+      void showRoute(nextPath, savedPosition ?? (window.location.hash || "top"))
     }
 
     function onInteraction(event: MouseEvent) {
@@ -284,7 +328,6 @@ export function App() {
 
     document.addEventListener("click", onInteraction, true)
     document.addEventListener("click", onClick)
-    document.addEventListener("pointerover", onWarmRoute)
     document.addEventListener("pointerdown", onWarmRoute)
     document.addEventListener("focusin", onWarmRoute)
     window.addEventListener("popstate", onPopState)
@@ -292,7 +335,6 @@ export function App() {
       window.history.scrollRestoration = previousRestoration
       document.removeEventListener("click", onInteraction, true)
       document.removeEventListener("click", onClick)
-      document.removeEventListener("pointerover", onWarmRoute)
       document.removeEventListener("pointerdown", onWarmRoute)
       document.removeEventListener("focusin", onWarmRoute)
       window.removeEventListener("popstate", onPopState)
@@ -301,28 +343,47 @@ export function App() {
 
   return (
     <NavigationContext.Provider value={navigate}>
+      <BrandSplash />
       <AnimatePresence initial={false} mode="wait">
         {activeRoute ? (
           <motion.div
+            animate={{
+              opacity: 1,
+              y: 0,
+              transition: shouldReduceMotion
+                ? instantTransition
+                : { duration: motionDuration.base, ease: motionEase.emphasized },
+            }}
             exit={
-              activeRoute.path === routes.home && !shouldReduceMotion
-                ? { opacity: 0 }
-                : undefined
+              shouldReduceMotion
+                ? undefined
+                : {
+                    opacity: 0,
+                    y: -motionDistance.sm,
+                    transition: {
+                      duration: motionDuration.instant,
+                      ease: motionEase.standard,
+                    },
+                  }
+            }
+            initial={
+              shouldReduceMotion ? false : { opacity: 0, y: motionDistance.md }
             }
             key={activeRoute.path}
-            transition={{ duration: routeExitDuration, ease: "easeOut" }}
           >
             {activeRoute.path === routes.dashboard ||
             activeRoute.path === routes.analytics ? (
-              <DashboardAccess>
-                <RouteView route={activeRoute} />
-              </DashboardAccess>
+              <Suspense fallback={<InitialRouteSkeleton />}>
+                <DashboardAccess>
+                  <RouteView route={activeRoute} />
+                </DashboardAccess>
+              </Suspense>
             ) : (
               <RouteView route={activeRoute} />
             )}
           </motion.div>
         ) : (
-          <InitialRouteSkeleton />
+          <InitialRouteSkeleton key="initial-skeleton" />
         )}
       </AnimatePresence>
     </NavigationContext.Provider>

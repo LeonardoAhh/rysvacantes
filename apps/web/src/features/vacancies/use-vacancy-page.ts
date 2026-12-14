@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { useAdminDataCache } from "@/features/auth/admin-data-cache"
+import { searchDebounceMs } from "@/lib/motion"
 import {
   getCachedPublicVacancies,
   invalidatePublicVacancyCache,
@@ -68,7 +69,6 @@ export function useVacancyPage({
     area,
     status,
     archived,
-    revision,
     pageSize,
   ])
 
@@ -147,15 +147,43 @@ export function useVacancyPage({
     ...visibleState,
     loading: visibleState.loading || visibleState.key !== requestKey,
     error: visibleState.key === requestKey ? visibleState.error : null,
+    mutatePage: (updater: (current: VacancyPageData) => VacancyPageData) => {
+      setState((current) => {
+        const next = updater({
+          vacancies: current.vacancies,
+          total: current.total,
+        })
+        if (scope === "editor") {
+          adminCache?.invalidate("vacancies:")
+          adminCache?.set(cacheKey, next)
+        } else {
+          invalidatePublicVacancyCache()
+          setCachedPublicVacancies(cacheKey, next)
+        }
+        return {
+          ...current,
+          ...next,
+          key: requestKey,
+          loading: false,
+          error: null,
+        }
+      })
+    },
+    refreshSilently: () => {
+      if (scope === "editor") adminCache?.invalidate("vacancies:")
+      else invalidatePublicVacancyCache()
+      setRevision((current) => current + 1)
+    },
     reload: () => {
       if (scope === "editor") adminCache?.invalidate(cacheKey)
       else invalidatePublicVacancyCache(cacheKey)
+      setState((current) => ({ ...current, loading: true, error: null }))
       setRevision((current) => current + 1)
     },
   }
 }
 
-export function useDebouncedValue(value: string, delay = 350) {
+export function useDebouncedValue(value: string, delay = searchDebounceMs) {
   const [debounced, setDebounced] = useState(value)
 
   useEffect(() => {

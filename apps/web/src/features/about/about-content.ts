@@ -1,8 +1,55 @@
+export const aboutCopy = {
+  intro: {
+    title: "Conócenos",
+    lead: "Desde 1970 transformamos plásticos mediante inyección para atender las necesidades de la industria nacional e internacional.",
+    supporting:
+      "Conoce nuestros procesos, los sectores a los que llegamos y los valores que orientan nuestro trabajo en planta.",
+  },
+  anchors: [
+    { href: "#services", label: "Servicios" },
+    { href: "#purpose", label: "Valores" },
+    { href: "#products", label: "Industrias" },
+    { href: "#quality", label: "Calidad" },
+    { href: "#location", label: "Ubicación" },
+  ],
+  services: {
+    title: "Capacidad para cada proceso",
+    description:
+      "Nuestro trabajo abarca la inyección de plástico, el decorado, los subensambles y el desarrollo de moldes.",
+    equipment:
+      "Para estos procesos se emplean máquinas de inyección, secadores, cargadores, montacargas, termorreguladores, enfriadores, controladores de colada caliente, molinos y pigmentadoras.",
+  },
+  purpose: {
+    title: "Misión, visión y valores",
+    mission:
+      "Satisfacer las necesidades de nuestros clientes con excelencia, proporcionando soluciones integrales e innovadoras.",
+    vision:
+      "Ser reconocidos como líderes en la inyección de plástico y la mejor alternativa para nuestros clientes, con una participación creciente.",
+  },
+  products: {
+    title: "Piezas para distintas industrias",
+    description:
+      "Las piezas de plástico inyectado que producimos se utilizan en diversos sectores.",
+  },
+  quality: {
+    title: "Procesos orientados a la calidad",
+    description:
+      "Buscamos mejorar nuestros productos y procesos para responder a las necesidades de cada proyecto con calidad y eficiencia.",
+    cardTitle: "Nuestro enfoque",
+  },
+} as const
+
 export const aboutImages = {
-  company:
-    "https://www.vinoplastic.com.mx/wp-content/uploads/2016/01/empresa.jpg",
-  services:
-    "https://www.vinoplastic.com.mx/wp-content/uploads/2016/01/servicios-2.jpg",
+  company: {
+    src: "/images/about/empresa.jpg",
+    width: 500,
+    height: 588,
+  },
+  services: {
+    src: "/images/about/servicios.jpg",
+    width: 500,
+    height: 834,
+  },
 } as const
 
 export const services = [
@@ -38,32 +85,38 @@ export const qualityBenefits = [
 export const clientLogos = [
   {
     name: "Bos Automotive",
-    image:
-      "https://www.vinoplastic.com.mx/wp-content/uploads/2016/01/bos-automotive-100x100.jpg",
+    image: "/images/about/bos-automotive.jpg",
+    width: 100,
+    height: 100,
   },
   {
     name: "Kasai Mexicana",
-    image:
-      "https://www.vinoplastic.com.mx/wp-content/uploads/2016/01/kasai-mexicana.jpg",
+    image: "/images/about/kasai-mexicana.jpg",
+    width: 200,
+    height: 126,
   },
   {
     name: "Hella",
-    image:
-      "https://www.vinoplastic.com.mx/wp-content/uploads/2016/01/hella.jpg",
+    image: "/images/about/hella.jpg",
+    width: 200,
+    height: 148,
   },
   {
     name: "Kostal Mexicana",
-    image:
-      "https://www.vinoplastic.com.mx/wp-content/uploads/2016/01/kostal-mexicana.png",
+    image: "/images/about/kostal-mexicana.png",
+    width: 200,
+    height: 59,
   },
   {
     name: "TI Group Automotive",
-    image:
-      "https://www.vinoplastic.com.mx/wp-content/uploads/2016/01/ti-group-automotive.jpg",
+    image: "/images/about/ti-group-automotive.jpg",
+    width: 200,
+    height: 84,
   },
   {
     name: "Valeo",
-    image:
-      "https://www.vinoplastic.com.mx/wp-content/uploads/2016/01/vaelo.png",
+    image: "/images/about/valeo.png",
+    width: 200,
+    height: 87,
   },
 ] as const

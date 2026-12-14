@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react"
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
-import { PageBackground } from "@workspace/ui/components/page-background"
 import { SiteHeader } from "@/components/site-header"
 import { useNavigate } from "@/lib/navigation-context"
 import { normalizePath } from "@/lib/route-loader"
@@ -73,7 +72,6 @@ export function DashboardAccess({ children }: { children: ReactNode }) {
       auth.status === "authenticated" && editor?.status === "denied"
     return (
       <div className="dashboard-access-page">
-        <PageBackground />
         <SiteHeader
           action={
             denied
@@ -122,7 +120,6 @@ export function DashboardAccess({ children }: { children: ReactNode }) {
       className="dashboard-access-page"
       role="status"
     >
-      <PageBackground />
       <div aria-hidden="true" className="dashboard-access-shell">
         <div className="dashboard-access-mobile-bar">
           <Skeleton className="dashboard-access-brand" />
@@ -140,11 +137,6 @@ export function DashboardAccess({ children }: { children: ReactNode }) {
           <div className="dashboard-access-intro">
             <Skeleton className="dashboard-access-title" />
             <Skeleton className="dashboard-access-line" />
-          </div>
-          <div className="dashboard-access-cards">
-            <Skeleton className="dashboard-access-card" />
-            <Skeleton className="dashboard-access-card" />
-            <Skeleton className="dashboard-access-card" />
           </div>
           <Skeleton className="dashboard-access-panel" />
         </div>

@@ -1,6 +1,9 @@
 import { Check } from "lucide-react"
+import { buttonVariants } from "@workspace/ui/components/button"
+import { MotionReveal } from "@/components/motion-reveal"
 import { routes } from "@/lib/routes"
 import {
+  aboutCopy,
   aboutImages,
   qualityBenefits,
   sectors,
@@ -18,21 +21,28 @@ export function AboutIntroduction() {
     >
       <div className="about-intro-copy">
         <h1 id="about-title" tabIndex={-1}>
-          Conócenos
+          {aboutCopy.intro.title}
         </h1>
-        <p className="about-lead">
-          Desde 1970 transformamos plásticos mediante inyección para atender las
-          necesidades de la industria nacional e internacional.
-        </p>
-        <p className="about-supporting">
-          Conoce nuestros procesos, los sectores a los que llegamos y los
-          valores que orientan nuestro trabajo en planta.
-        </p>
-        <div className="about-actions">
-          <a className="public-primary-cta" href={routes.vacancies}>
+        <nav aria-label="Secciones de Empresa" className="about-anchors">
+          {aboutCopy.anchors.map((anchor) => (
+            <a className="about-anchor-link" href={anchor.href} key={anchor.href}>
+              {anchor.label}
+            </a>
+          ))}
+        </nav>
+        <p className="about-lead">{aboutCopy.intro.lead}</p>
+        <p className="about-supporting">{aboutCopy.intro.supporting}</p>
+        <div className="public-action-row">
+          <a
+            className={buttonVariants({ variant: "default" })}
+            href={routes.vacancies}
+          >
             Ver vacantes
           </a>
-          <a className="public-outline-cta" href="#services">
+          <a
+            className={buttonVariants({ variant: "brandOutline" })}
+            href="#services"
+          >
             Ver servicios
           </a>
         </div>
@@ -43,9 +53,9 @@ export function AboutIntroduction() {
           alt="Instalaciones y operación industrial de ViñoPlastic"
           decoding="async"
           fetchPriority="high"
-          height={600}
-          src={aboutImages.company}
-          width={800}
+          height={aboutImages.company.height}
+          src={aboutImages.company.src}
+          width={aboutImages.company.width}
         />
       </figure>
     </section>
@@ -59,15 +69,12 @@ export function AboutServices() {
       className="about-section"
       id="services"
     >
-      <div className="page-container about-split">
+      <MotionReveal className="page-container about-split">
         <div className="about-section-copy">
           <h2 id="services-title" tabIndex={-1}>
-            Capacidad para cada proceso
+            {aboutCopy.services.title}
           </h2>
-          <p>
-            Nuestro trabajo abarca la inyección de plástico, el decorado, los
-            subensambles y el desarrollo de moldes.
-          </p>
+          <p>{aboutCopy.services.description}</p>
           <ul className="about-service-list">
             {services.map((service) => (
               <li key={service}>
@@ -76,23 +83,19 @@ export function AboutServices() {
               </li>
             ))}
           </ul>
-          <p className="about-detail">
-            Para estos procesos se emplean máquinas de inyección, secadores,
-            cargadores, montacargas, termorreguladores, enfriadores,
-            controladores de colada caliente, molinos y pigmentadoras.
-          </p>
+          <p className="about-detail">{aboutCopy.services.equipment}</p>
         </div>
         <figure className="about-service-image">
           <img
             alt="Procesos de inyección y manufactura en ViñoPlastic"
             decoding="async"
-            height={600}
+            height={aboutImages.services.height}
             loading="lazy"
-            src={aboutImages.services}
-            width={600}
+            src={aboutImages.services.src}
+            width={aboutImages.services.width}
           />
         </figure>
-      </div>
+      </MotionReveal>
     </section>
   )
 }
@@ -104,25 +107,18 @@ export function AboutPurpose() {
       className="about-section about-surface-band"
       id="purpose"
     >
-      <div className="page-container about-stack">
+      <MotionReveal className="page-container about-stack">
         <h2 id="purpose-title" tabIndex={-1}>
-          Misión, visión y valores
+          {aboutCopy.purpose.title}
         </h2>
         <div className="about-purpose-grid">
           <article className="about-card">
             <h3>Misión</h3>
-            <p>
-              Satisfacer las necesidades de nuestros clientes con excelencia,
-              proporcionando soluciones integrales e innovadoras.
-            </p>
+            <p>{aboutCopy.purpose.mission}</p>
           </article>
           <article className="about-card">
             <h3>Visión</h3>
-            <p>
-              Ser reconocidos como líderes en la inyección de plástico y la
-              mejor alternativa para nuestros clientes, con una participación
-              creciente.
-            </p>
+            <p>{aboutCopy.purpose.vision}</p>
           </article>
         </div>
         <div className="about-values">
@@ -133,7 +129,7 @@ export function AboutPurpose() {
             ))}
           </ul>
         </div>
-      </div>
+      </MotionReveal>
     </section>
   )
 }
@@ -145,15 +141,12 @@ export function AboutProducts() {
       className="about-section"
       id="products"
     >
-      <div className="page-container about-stack">
+      <MotionReveal className="page-container about-stack">
         <div className="about-section-heading">
           <h2 id="products-title" tabIndex={-1}>
-            Piezas para distintas industrias
+            {aboutCopy.products.title}
           </h2>
-          <p>
-            Las piezas de plástico inyectado que producimos se utilizan en
-            diversos sectores.
-          </p>
+          <p>{aboutCopy.products.description}</p>
         </div>
         <ul className="about-sector-list">
           {sectors.map((sector) => (
@@ -161,7 +154,7 @@ export function AboutProducts() {
           ))}
         </ul>
         <AboutClients />
-      </div>
+      </MotionReveal>
     </section>
   )
 }
@@ -173,18 +166,15 @@ export function AboutQuality() {
       className="about-section about-surface-band"
       id="quality"
     >
-      <div className="page-container about-quality-grid">
+      <MotionReveal className="page-container about-quality-grid">
         <div className="about-section-copy">
           <h2 id="quality-title" tabIndex={-1}>
-            Procesos orientados a la calidad
+            {aboutCopy.quality.title}
           </h2>
-          <p>
-            Buscamos mejorar nuestros productos y procesos para responder a las
-            necesidades de cada proyecto con calidad y eficiencia.
-          </p>
+          <p>{aboutCopy.quality.description}</p>
         </div>
         <div className="about-card about-quality-card">
-          <h3>Nuestro enfoque</h3>
+          <h3>{aboutCopy.quality.cardTitle}</h3>
           <ul>
             {qualityBenefits.map((benefit) => (
               <li key={benefit}>
@@ -194,7 +184,7 @@ export function AboutQuality() {
             ))}
           </ul>
         </div>
-      </div>
+      </MotionReveal>
     </section>
   )
 }

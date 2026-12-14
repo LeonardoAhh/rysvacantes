@@ -83,8 +83,8 @@
 }
 
 .site-analytics-error-copy svg {
-  width: var(--space-4);
-  height: var(--space-4);
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
   flex: 0 0 auto;
   margin-top: var(--space-1);
 }
@@ -107,7 +107,7 @@
   min-width: 0;
   border: var(--border-width) solid var(--color-hairline);
   border-radius: var(--radius-card);
-  background: var(--color-canvas);
+  background: var(--color-card);
   padding: var(--space-4);
 }
 
@@ -149,7 +149,7 @@
   min-width: 0;
   border: var(--border-width) solid var(--color-hairline);
   border-radius: var(--radius-card);
-  background: var(--color-canvas);
+  background: var(--color-card);
   padding: var(--space-4);
 }
 

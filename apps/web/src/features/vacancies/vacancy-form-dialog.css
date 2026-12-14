@@ -37,7 +37,7 @@
   flex: 1;
   border-radius: var(--radius-control);
   background: var(--color-hairline);
-  transition: background-color 180ms ease-out;
+  transition: background-color var(--duration-fast) var(--easing-standard);
 }
 
 .vacancy-step-progress .vacancy-step-progress-active {
@@ -74,7 +74,7 @@
 .vacancy-form-field textarea,
 .vacancy-select-trigger {
   width: 100%;
-  min-height: var(--space-7);
+  min-height: var(--size-touch);
   border-color: var(--color-border-strong);
   border-radius: var(--radius-control);
   background: var(--color-field);
@@ -126,8 +126,8 @@
 }
 
 .vacancy-benefits-included svg {
-  width: var(--space-4);
-  height: var(--space-4);
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
   color: var(--color-brand);
 }
 
@@ -144,7 +144,7 @@
 }
 
 .vacancy-benefits-option {
-  min-height: var(--space-7);
+  min-height: var(--size-touch);
 }
 
 .vacancy-benefits-rate {

@@ -6,14 +6,24 @@ import {
   type ReactNode,
   type RefObject,
 } from "react"
-import { motion, useReducedMotion } from "motion/react"
+import { AnimatePresence, motion, useReducedMotion } from "motion/react"
+import {
+  instantTransition,
+  motionDistance,
+  motionDuration,
+  motionEase,
+} from "@/lib/motion"
 import { cn } from "@/lib/utils"
 import "./wizard-step-viewport.css"
 
-const wizardEase = [0.22, 1, 0.36, 1] as const
-const heightTransition = { duration: 0.22, ease: wizardEase }
-const stepTransition = { duration: 0.2, ease: wizardEase }
-const instantTransition = { duration: 0 }
+const heightTransition = {
+  duration: motionDuration.base,
+  ease: motionEase.emphasized,
+}
+const stepTransition = {
+  duration: motionDuration.fast,
+  ease: motionEase.emphasized,
+}
 
 type WizardStepViewportProps = {
   stepKey: string | number
@@ -90,24 +100,31 @@ export function WizardStepViewport({
       transition={shouldAnimateHeight ? heightTransition : instantTransition}
     >
       <div className="wizard-step-measure" ref={measureRef}>
-        <motion.div
-          animate={{ opacity: 1, x: 0 }}
-          className="wizard-step-panel"
-          initial={
-            direction === 0 || reducedMotion
-              ? false
-              : { opacity: 0, x: direction * 14 }
-          }
-          key={stepKey}
-          transition={reducedMotion ? instantTransition : stepTransition}
-        >
-          <div
-            {...contentProps}
-            className={cn("wizard-step-content", contentClassName)}
+        <AnimatePresence initial={false} mode="wait">
+          <motion.div
+            animate={{ opacity: 1, x: 0 }}
+            className="wizard-step-panel"
+            exit={
+              direction === 0 || reducedMotion
+                ? undefined
+                : { opacity: 0, x: -direction * motionDistance.md }
+            }
+            initial={
+              direction === 0 || reducedMotion
+                ? false
+                : { opacity: 0, x: direction * motionDistance.md }
+            }
+            key={stepKey}
+            transition={reducedMotion ? instantTransition : stepTransition}
           >
-            {children}
-          </div>
-        </motion.div>
+            <div
+              {...contentProps}
+              className={cn("wizard-step-content", contentClassName)}
+            >
+              {children}
+            </div>
+          </motion.div>
+        </AnimatePresence>
       </div>
     </motion.div>
   )

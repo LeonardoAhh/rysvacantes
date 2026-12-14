@@ -6,6 +6,7 @@ export type TransportStop = {
 
 export type TransportRoute = {
   id: string
+  code: string
   name: string
   stops: readonly TransportStop[]
 }
@@ -15,6 +16,8 @@ export const transportShifts = [
   "2.º turno",
   "3.er turno",
 ] as const
+
+export const transportShiftShortLabels = ["1.º", "2.º", "3.º"] as const
 
 // Los valores null corresponden a celdas "N/A" en el horario vigente de Reclutamiento.
 export function stop(

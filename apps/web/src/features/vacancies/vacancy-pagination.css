@@ -11,5 +11,5 @@
 }
 
 .vacancy-pagination[data-busy] {
-  visibility: hidden;
+  opacity: 0.6;
 }

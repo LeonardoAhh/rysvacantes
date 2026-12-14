@@ -4,6 +4,7 @@ import type { TransportRoute } from "./transport-types"
 
 export {
   transportShifts,
+  transportShiftShortLabels,
   type TransportRoute,
   type TransportStop,
 } from "./transport-types"

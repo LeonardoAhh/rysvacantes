@@ -1,46 +1,81 @@
+import { motion, useReducedMotion } from "motion/react"
 import { Badge } from "@workspace/ui/components/badge"
+import { Button } from "@workspace/ui/components/button"
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@workspace/ui/components/card"
-import { PublicVacancyDetailsDialog } from "./public-vacancy-details-dialog"
+  instantTransition,
+  motionDistance,
+  motionDuration,
+  motionEase,
+  motionStagger,
+} from "@/lib/motion"
 import { PublicVacancySummary } from "./public-vacancy-summary"
 import { VacancyShiftBadge } from "./vacancy-shift-badge"
-import { VacancyWhatsAppContact } from "./vacancy-whatsapp-contact"
-import { hasCompleteVacancyDetails, type Vacancy } from "./vacancy-types"
+import { vacancyWhatsAppCopy } from "./vacancy-whatsapp-copy"
+import type { Vacancy } from "./vacancy-types"
 import "./public-vacancy-card.css"
 
-export function PublicVacancyCard({ vacancy }: { vacancy: Vacancy }) {
+type PublicVacancyCardProps = {
+  vacancy: Vacancy
+  index: number
+  onOpenDetails: (vacancy: Vacancy, trigger: HTMLButtonElement | null) => void
+  onOpenWhatsApp: (vacancy: Vacancy, trigger: HTMLButtonElement | null) => void
+}
+
+export function PublicVacancyCard({
+  vacancy,
+  index,
+  onOpenDetails,
+  onOpenWhatsApp,
+}: PublicVacancyCardProps) {
+  const reducedMotion = useReducedMotion()
+
   return (
-    <li className="public-vacancy-item">
-      <Card className="public-vacancy-card">
-        <CardHeader className="public-vacancy-card-header">
+    <motion.li
+      animate={{ opacity: 1, y: 0 }}
+      className="public-vacancy-item"
+      initial={reducedMotion ? false : { opacity: 0, y: motionDistance.sm }}
+      transition={
+        reducedMotion
+          ? instantTransition
+          : {
+              duration: motionDuration.base,
+              delay: Math.min(index, 5) * motionStagger,
+              ease: motionEase.emphasized,
+            }
+      }
+    >
+      <article className="public-vacancy-card">
+        <header className="public-vacancy-card-header">
           <div className="public-vacancy-tags">
             <Badge variant="secondary">{vacancy.area}</Badge>
             <VacancyShiftBadge shift={vacancy.shift} />
-            {vacancy.isDemo && <Badge variant="outline">Ejemplo</Badge>}
-            {!hasCompleteVacancyDetails(vacancy) && (
-              <Badge variant="warning">Información pendiente</Badge>
-            )}
           </div>
-          <CardTitle className="public-vacancy-title">
-            <h3>{vacancy.title}</h3>
-          </CardTitle>
-        </CardHeader>
+          <h3 className="public-vacancy-title">{vacancy.title}</h3>
+        </header>
 
-        <CardContent className="public-vacancy-card-content">
+        <div className="public-vacancy-card-content">
           <PublicVacancySummary vacancy={vacancy} />
           <div className="public-vacancy-actions">
-            <PublicVacancyDetailsDialog vacancy={vacancy} />
-            <VacancyWhatsAppContact
-              className="public-outline-cta public-vacancy-contact"
-              vacancy={vacancy}
-            />
+            <Button
+              data-site-event="vacancy_detail"
+              onClick={(event) => onOpenDetails(vacancy, event.currentTarget)}
+              size="lg"
+              type="button"
+            >
+              Ver detalles
+            </Button>
+            <Button
+              aria-label={vacancyWhatsAppCopy.triggerAriaLabel(vacancy.title)}
+              onClick={(event) => onOpenWhatsApp(vacancy, event.currentTarget)}
+              size="lg"
+              type="button"
+              variant="outline"
+            >
+              {vacancyWhatsAppCopy.triggerLabel}
+            </Button>
           </div>
-        </CardContent>
-      </Card>
-    </li>
+        </div>
+      </article>
+    </motion.li>
   )
 }

@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent } from "react"
+import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { getBusinessDate } from "@/lib/business-date"
+import {
+  instantTransition,
+  motionDistance,
+  motionDuration,
+  motionEase,
+} from "@/lib/motion"
+import { isPending } from "@/lib/text"
 import { Button } from "@workspace/ui/components/button"
 import { Spinner } from "@workspace/ui/components/spinner"
 import {
@@ -43,6 +51,7 @@ import {
 import "./vacancy-form-dialog.css"
 
 type VacancyFormDialogProps = {
+  open: boolean
   vacancy: Vacancy | null
   onClose: () => void
   onSave: (values: VacancyFormValues, requestId: string) => Promise<void>
@@ -73,9 +82,7 @@ function getInitialForm(vacancy: Vacancy | null): VacancyFormValues {
   if (!vacancy) return emptyForm
 
   const editableDetail = (value: string) =>
-    vacancy.isDemo && value.trim().toLocaleLowerCase("es-MX") === "por definir"
-      ? ""
-      : value
+    vacancy.isDemo && isPending(value) ? "" : value
   const position = splitVacancyShiftFromTitle(vacancy.title, vacancy.shift)
 
   const values = {
@@ -121,10 +128,12 @@ function focusVacancyField(field: keyof VacancyFormValues) {
 }
 
 export function VacancyFormDialog({
+  open,
   vacancy,
   onClose,
   onSave,
 }: VacancyFormDialogProps) {
+  const reducedMotion = useReducedMotion()
   const [values, setValues] = useState(() => getInitialForm(vacancy))
   const [requestId] = useState(() => crypto.randomUUID())
   const [step, setStep] = useState<VacancyFormStep>(0)
@@ -166,7 +175,9 @@ export function VacancyFormDialog({
       focusVacancyField(pendingField)
       return
     }
-    stepHeadingRef.current?.focus({ preventScroll: true })
+    if (document.activeElement?.matches(":focus-visible")) {
+      stepHeadingRef.current?.focus({ preventScroll: true })
+    }
   }, [step])
 
   function goToStep(nextStep: VacancyFormStep) {
@@ -241,10 +252,15 @@ export function VacancyFormDialog({
   }
 
   return (
-    <Dialog open onOpenChange={(open) => !open && !saving && onClose()}>
+    <Dialog
+      onOpenChange={(nextOpen) => !nextOpen && !saving && onClose()}
+      open={open}
+    >
       <DialogContent
         className="vacancy-dialog-content"
-        initialFocus={stepHeadingRef}
+        initialFocus={(openType) =>
+          openType === "keyboard" ? stepHeadingRef.current : false
+        }
         showCloseButton
       >
         <DialogHeader className="vacancy-dialog-header">
@@ -318,11 +334,33 @@ export function VacancyFormDialog({
             )}
           </WizardStepViewport>
 
-          {saveError && (
-            <p className="vacancy-form-save-error" role="alert">
-              {saveError}
-            </p>
-          )}
+          <AnimatePresence initial={false}>
+            {saveError && (
+              <motion.p
+                animate={{ opacity: 1, y: 0 }}
+                className="vacancy-form-save-error"
+                exit={
+                  reducedMotion
+                    ? undefined
+                    : { opacity: 0, y: -motionDistance.sm }
+                }
+                initial={
+                  reducedMotion ? false : { opacity: 0, y: -motionDistance.sm }
+                }
+                role="alert"
+                transition={
+                  reducedMotion
+                    ? instantTransition
+                    : {
+                        duration: motionDuration.fast,
+                        ease: motionEase.standard,
+                      }
+                }
+              >
+                {saveError}
+              </motion.p>
+            )}
+          </AnimatePresence>
           <DialogFooter className="vacancy-form-footer">
             <p className="vacancy-step-count tabular-nums">
               Paso {step + 1} de {vacancyFormSteps.length}

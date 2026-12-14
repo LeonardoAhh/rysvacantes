@@ -1,66 +1,34 @@
-import { WhatsAppIcon } from "./whatsapp-icon"
+import { WhatsAppLink } from "@/components/whatsapp-link"
+import type { RecruitmentPhone } from "@/lib/recruitment-contact"
+import { isPending, pendingLabel } from "@/lib/text"
 
-export type ContactPhone = Readonly<{
-  number: string
-  whatsapp?: string
-}>
-
-function ContactPhoneLink({ number, whatsapp }: ContactPhone) {
-  const phoneNumber = number.replace(/[^\d+]/g, "")
-  const whatsappNumber = whatsapp?.replace(/\D/g, "")
-
-  if (number.trim().toLowerCase() === "por definir") {
-    return <span>{number}</span>
-  }
-
-  if (whatsappNumber) {
-    return (
-      <a
-        aria-label={`Abrir WhatsApp con ${number}`}
-        className="contact-profile-whatsapp-link"
-        href={`https://wa.me/${whatsappNumber}`}
-        rel="noopener noreferrer"
-        target="_blank"
-      >
-        <WhatsAppIcon className="contact-profile-whatsapp-icon" />
-        <span className="contact-profile-phone-copy">
-          <span className="contact-profile-phone-hint">Abrir WhatsApp</span>
-          <span className="tabular-nums">{number}</span>
-        </span>
-      </a>
-    )
-  }
-
-  return phoneNumber ? (
-    <a className="contact-profile-tel-link tabular-nums" href={`tel:${phoneNumber}`}>
-      {number}
-    </a>
-  ) : (
-    <span>{number}</span>
-  )
-}
+export type ContactPhone = RecruitmentPhone
 
 export function ContactPhoneRow({
   phones,
 }: {
   phones: readonly ContactPhone[]
 }) {
-  const numbers = phones.filter(({ number }) => number.trim() !== "")
+  const validPhones = phones.filter(({ number }) => !isPending(number))
 
   return (
     <div className="contact-profile-field contact-profile-phone-field">
-      <dt className="contact-profile-label">WhatsApp y teléfono</dt>
+      <dt className="contact-profile-label">WhatsApp</dt>
       <dd className="contact-profile-value contact-profile-phone-list">
-        {numbers.length > 0 ? (
+        {validPhones.length > 0 ? (
           <ul className="contact-profile-phones">
-            {numbers.map((phone, index) => (
-              <li key={`${phone.number}-${index}`}>
-                <ContactPhoneLink {...phone} />
+            {validPhones.map((phone) => (
+              <li key={phone.whatsapp}>
+                <WhatsAppLink
+                  label={phone.label}
+                  number={phone.number}
+                  whatsapp={phone.whatsapp}
+                />
               </li>
             ))}
           </ul>
         ) : (
-          <span>Por definir</span>
+          <span>{pendingLabel}</span>
         )}
       </dd>
     </div>

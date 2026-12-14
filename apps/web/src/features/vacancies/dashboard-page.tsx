@@ -1,34 +1,31 @@
-import { useCallback, useEffect, useState } from "react"
+import { useRef, useState } from "react"
 import { AlertCircle, BriefcaseBusiness, Plus } from "lucide-react"
+import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { AdminSidebar } from "@/components/admin-sidebar"
+import { ErrorState } from "@/components/error-state"
 import { useAdminDataCache } from "@/features/auth/admin-data-cache"
 import { Button } from "@workspace/ui/components/button"
-import { PageBackground } from "@workspace/ui/components/page-background"
-import { SearchInput } from "@workspace/ui/components/search-input"
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@workspace/ui/components/empty"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from "@workspace/ui/components/select"
+  instantTransition,
+  motionDistance,
+  motionDuration,
+  motionEase,
+} from "@/lib/motion"
 import { routes } from "@/lib/routes"
-import {
-  isVacancyStatus,
-  vacancyStatusLabels,
-  vacancyStatuses,
-  type Vacancy,
-  type VacancyFormValues,
-  type VacancyStatus,
-} from "./vacancy-types"
+import type { Vacancy, VacancyFormValues } from "./vacancy-types"
 import {
   createVacancy,
-  getVacancyCounts,
   setVacancyArchived,
   updateVacancy,
+  vacancyPageSize,
 } from "./vacancy-repository"
 import { useDebouncedValue, useVacancyPage } from "./use-vacancy-page"
 import { LegacyVacancyImport } from "./legacy-vacancy-import"
@@ -37,27 +34,32 @@ import { VacancyPagination } from "./vacancy-pagination"
 import { VacancyFormDialog } from "./vacancy-form-dialog"
 import { VacancyCard } from "./vacancy-card"
 import { VacancyConflictError } from "./vacancy-conflict"
+import {
+  DashboardFilters,
+  matchesDashboardFilter,
+  type StatusFilter,
+} from "./dashboard-filters"
 import { DashboardIntro } from "./dashboard-intro"
-import { DashboardSummary, type VacancyCounts } from "./dashboard-summary"
 import { DashboardArchiveDialog } from "./dashboard-archive-dialog"
 import "./dashboard.css"
 
-type StatusFilter = "all" | "archived" | VacancyStatus
+type FormSession = { open: boolean; key: number; vacancy: Vacancy | null }
 
 export function DashboardPage() {
+  const reducedMotion = useReducedMotion()
   const cache = useAdminDataCache()
   const [search, setSearch] = useState("")
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all")
   const [page, setPage] = useState(0)
-  const [counts, setCounts] = useState<VacancyCounts | null>(
-    () => cache?.get<VacancyCounts>("vacancies:counts") ?? null
-  )
-  const [countsError, setCountsError] = useState<string | null>(null)
   const [mutationError, setMutationError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const [formOpen, setFormOpen] = useState(false)
-  const [selectedVacancy, setSelectedVacancy] = useState<Vacancy | null>(null)
+  const [formSession, setFormSession] = useState<FormSession>({
+    open: false,
+    key: 0,
+    vacancy: null,
+  })
   const [vacancyToDelete, setVacancyToDelete] = useState<Vacancy | null>(null)
+  const listHeadingRef = useRef<HTMLHeadingElement | null>(null)
   const debouncedSearch = useDebouncedValue(search)
 
   const listing = useVacancyPage({
@@ -73,34 +75,49 @@ export function DashboardPage() {
   })
 
   const loading = listing.loading || search !== debouncedSearch
+  const showListSkeleton = loading && listing.vacancies.length === 0
   const editingEnabled = !busy && !listing.error
   const hasFilters = Boolean(search.trim()) || statusFilter !== "all"
-
-  const refreshCounts = useCallback(async () => {
-    try {
-      const result = await getVacancyCounts()
-      cache?.set("vacancies:counts", result)
-      setCounts(result)
-      setCountsError(null)
-    } catch (cause) {
-      setCountsError(
-        cause instanceof Error
-          ? cause.message
-          : "No se pudo consultar el resumen."
-      )
-    }
-  }, [cache])
-
-  useEffect(() => {
-    if (cache?.get<VacancyCounts>("vacancies:counts")) return
-    const timer = window.setTimeout(() => void refreshCounts(), 0)
-    return () => window.clearTimeout(timer)
-  }, [cache, refreshCounts])
+  const swapMotion = reducedMotion
+    ? { initial: false as const, transition: instantTransition }
+    : {
+        initial: { opacity: 0, y: motionDistance.sm },
+        exit: { opacity: 0, y: -motionDistance.sm },
+        transition: {
+          duration: motionDuration.fast,
+          ease: motionEase.standard,
+        },
+      }
+  const listingStateKey = listing.error
+    ? "error"
+    : showListSkeleton
+      ? "loading"
+      : listing.vacancies.length > 0
+        ? `list-${page}`
+        : "empty"
 
   function refreshData() {
     cache?.invalidate("vacancies:")
     listing.reload()
-    void refreshCounts()
+  }
+
+  function openVacancyForm(vacancy: Vacancy | null) {
+    setFormSession((current) => ({
+      open: true,
+      key: current.key + 1,
+      vacancy,
+    }))
+  }
+
+  function handlePageChange(nextPage: number) {
+    const triggeredByKeyboard =
+      document.activeElement?.matches(":focus-visible") ?? false
+    setPage(nextPage)
+    const heading = listHeadingRef.current
+    if (heading) {
+      heading.scrollIntoView({ behavior: "instant", block: "start" })
+      if (triggeredByKeyboard) heading.focus({ preventScroll: true })
+    }
   }
 
   function clearFilters() {
@@ -109,18 +126,62 @@ export function DashboardPage() {
     setPage(0)
   }
 
+  function removeFromCurrentPage(vacancyId: string) {
+    if (page > 0 && listing.vacancies.length === 1) {
+      cache?.invalidate("vacancies:")
+      setPage(page - 1)
+      return
+    }
+    const nextTotal = Math.max(0, listing.total - 1)
+    const remainingOnPage = listing.vacancies.length - 1
+    listing.mutatePage((current) => ({
+      vacancies: current.vacancies.filter((item) => item.id !== vacancyId),
+      total: Math.max(0, current.total - 1),
+    }))
+    if (nextTotal > remainingOnPage) listing.refreshSilently()
+  }
+
   async function handleSave(values: VacancyFormValues, requestId: string) {
     setBusy(true)
     setMutationError(null)
     try {
-      if (selectedVacancy) {
-        await updateVacancy(selectedVacancy.id, selectedVacancy.version, values)
+      const editing = formSession.vacancy
+      const saved = editing
+        ? await updateVacancy(editing.id, editing.version, values)
+        : await createVacancy(values, requestId)
+
+      setFormSession((current) => ({ ...current, open: false }))
+      const matches = matchesDashboardFilter(
+        saved,
+        debouncedSearch,
+        statusFilter
+      )
+
+      if (editing) {
+        if (matches) {
+          listing.mutatePage((current) => ({
+            ...current,
+            vacancies: current.vacancies.map((item) =>
+              item.id === saved.id ? saved : item
+            ),
+          }))
+        } else {
+          removeFromCurrentPage(saved.id)
+        }
+      } else if (!matches) {
+        listing.mutatePage((current) => current)
+      } else if (page === 0) {
+        listing.mutatePage((current) => ({
+          vacancies: [
+            saved,
+            ...current.vacancies.filter((item) => item.id !== saved.id),
+          ].slice(0, vacancyPageSize),
+          total: current.total + 1,
+        }))
       } else {
-        await createVacancy(values, requestId)
+        cache?.invalidate("vacancies:")
+        setPage(0)
       }
-      setFormOpen(false)
-      setPage(0)
-      refreshData()
     } catch (error) {
       if (error instanceof VacancyConflictError) refreshData()
       throw error
@@ -131,19 +192,13 @@ export function DashboardPage() {
 
   async function handleDelete() {
     if (!vacancyToDelete || busy) return
+    const target = vacancyToDelete
     setBusy(true)
     setMutationError(null)
     try {
-      await setVacancyArchived(
-        vacancyToDelete.id,
-        vacancyToDelete.version,
-        !vacancyToDelete.deletedAt
-      )
+      await setVacancyArchived(target.id, target.version, !target.deletedAt)
       setVacancyToDelete(null)
-      cache?.invalidate("vacancies:")
-      if (page > 0 && listing.vacancies.length === 1) setPage(page - 1)
-      else listing.reload()
-      void refreshCounts()
+      removeFromCurrentPage(target.id)
     } catch (cause) {
       if (cause instanceof VacancyConflictError) refreshData()
       setMutationError(
@@ -158,7 +213,6 @@ export function DashboardPage() {
 
   return (
     <div className="dashboard-page">
-      <PageBackground />
       <a className="skip-link" href="#dashboard-content">
         Saltar al contenido
       </a>
@@ -172,200 +226,167 @@ export function DashboardPage() {
         >
           <DashboardIntro
             editingEnabled={editingEnabled}
-            onCreate={() => {
-              setSelectedVacancy(null)
-              setFormOpen(true)
-            }}
-          />
-
-          <DashboardSummary
-            counts={counts}
-            error={countsError}
-            onRetry={() => void refreshCounts()}
+            onCreate={() => openVacancyForm(null)}
           />
 
           <LegacyVacancyImport onImported={refreshData} />
 
           <section
             aria-busy={loading}
-            aria-label="Listado de vacantes"
+            aria-labelledby="dashboard-vacancies-title"
             className="dashboard-listing"
           >
             <div className="dashboard-listing-heading">
               <div className="dashboard-listing-title">
-                <h2>Vacantes</h2>
-                <div
-                  aria-live="polite"
-                  className="dashboard-listing-count tabular-nums"
+                <h2
+                  id="dashboard-vacancies-title"
+                  ref={listHeadingRef}
+                  tabIndex={-1}
                 >
-                  {loading && listing.vacancies.length === 0 ? (
-                    <Skeleton className="dashboard-count-skeleton" />
-                  ) : (
-                    `${listing.total} ${listing.total === 1 ? "resultado" : "resultados"}`
-                  )}
-                </div>
-              </div>
-
-              <div className="dashboard-filters">
-                <div className="dashboard-field">
-                  <label className="dashboard-field-label" htmlFor="dashboard-search">
-                    Buscar vacante
-                  </label>
-                  <SearchInput
-                    id="dashboard-search"
-                    onChange={(event) => {
-                      setSearch(event.target.value)
-                      setPage(0)
-                    }}
-                    onClear={() => {
-                      setSearch("")
-                      setPage(0)
-                    }}
-                    placeholder="Título, área o ubicación"
-                    value={search}
-                  />
-                </div>
-
-                <div className="dashboard-field dashboard-status-filter">
-                  <label className="dashboard-field-label" htmlFor="dashboard-status">
-                    Estado
-                  </label>
-                  <Select
-                    onValueChange={(value) => {
-                      if (
-                        typeof value === "string" &&
-                        (value === "all" ||
-                          value === "archived" ||
-                          isVacancyStatus(value))
-                      ) {
-                        setStatusFilter(value)
-                        setPage(0)
-                      }
-                    }}
-                    value={statusFilter}
+                  Vacantes
+                </h2>
+                {!listing.error && (
+                  <div
+                    aria-live="polite"
+                    className="dashboard-listing-count tabular-nums"
                   >
-                    <SelectTrigger
-                      aria-label="Filtrar por estado"
-                      id="dashboard-status"
-                    >
-                      <SelectValue>
-                        {statusFilter === "all"
-                          ? "Todos"
-                          : statusFilter === "archived"
-                            ? "Archivadas"
-                            : vacancyStatusLabels[statusFilter]}
-                      </SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        <SelectLabel>Estados</SelectLabel>
-                        <SelectItem value="all">Todos</SelectItem>
-                        <SelectItem value="archived">Archivadas</SelectItem>
-                        {vacancyStatuses.map((status) => (
-                          <SelectItem key={status} value={status}>
-                            {vacancyStatusLabels[status]}
-                          </SelectItem>
-                        ))}
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                </div>
+                    {showListSkeleton ? (
+                      <Skeleton className="dashboard-count-skeleton" />
+                    ) : (
+                      <AnimatePresence initial={false} mode="wait">
+                        <motion.span
+                          animate={{ opacity: 1, y: 0 }}
+                          key={listing.total}
+                          style={{ display: "inline-block" }}
+                          {...swapMotion}
+                        >
+                          {listing.total}{" "}
+                          {listing.total === 1 ? "resultado" : "resultados"}
+                        </motion.span>
+                      </AnimatePresence>
+                    )}
+                  </div>
+                )}
               </div>
+
+              <DashboardFilters
+                onSearchChange={(value) => {
+                  setSearch(value)
+                  setPage(0)
+                }}
+                onStatusChange={(value) => {
+                  setStatusFilter(value)
+                  setPage(0)
+                }}
+                search={search}
+                statusFilter={statusFilter}
+              />
             </div>
 
-            {(listing.error || mutationError) && (
-              <div className="dashboard-storage-error" role="alert">
-                <AlertCircle aria-hidden="true" />
-                <span>{listing.error ?? mutationError}</span>
-                {listing.error && (
-                  <Button
-                    onClick={listing.reload}
-                    size="lg"
-                    type="button"
-                    variant="outline"
-                  >
-                    Reintentar
-                  </Button>
-                )}
-              </div>
-            )}
+            <AnimatePresence initial={false}>
+              {mutationError && !listing.error && (
+                <motion.div
+                  animate={{ opacity: 1, y: 0 }}
+                  className="dashboard-storage-error"
+                  role="alert"
+                  {...swapMotion}
+                >
+                  <AlertCircle aria-hidden="true" />
+                  <span>{mutationError}</span>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
-            {loading && listing.vacancies.length === 0 ? (
-              <VacancyListSkeleton className="vacancy-list" variant="dashboard" />
-            ) : listing.error ? null : listing.vacancies.length > 0 ? (
-              <>
-                <ul className="vacancy-list" inert={loading}>
-                  {listing.vacancies.map((vacancy) => (
-                    <VacancyCard
-                      editingEnabled={editingEnabled}
-                      key={vacancy.id}
-                      onDelete={setVacancyToDelete}
-                      onEdit={(item) => {
-                        setSelectedVacancy(item)
-                        setFormOpen(true)
-                      }}
-                      vacancy={vacancy}
-                    />
-                  ))}
-                </ul>
-                <VacancyPagination
-                  busy={loading}
-                  onPageChange={setPage}
-                  page={page}
-                  total={listing.total}
-                />
-              </>
-            ) : (
-              <div className="dashboard-empty-state" role="status">
-                <BriefcaseBusiness aria-hidden="true" />
-                <h3>
-                  {hasFilters
-                    ? "No encontramos vacantes con esos filtros"
-                    : "Aún no hay vacantes"}
-                </h3>
-                <p>
-                  {hasFilters
-                    ? "Prueba con otra búsqueda, cambia el estado o limpia los filtros."
-                    : "Crea una vacante para empezar a organizar tus oportunidades."}
-                </p>
-                {hasFilters ? (
-                  <Button
-                    onClick={clearFilters}
-                    size="lg"
-                    type="button"
-                    variant="outline"
+            <AnimatePresence initial={false} mode="wait">
+              <motion.div
+                animate={{ opacity: 1, y: 0 }}
+                key={listingStateKey}
+                {...swapMotion}
+              >
+                {listing.error ? (
+                  <ErrorState
+                    message={listing.error}
+                    onRetry={listing.reload}
+                  />
+                ) : showListSkeleton ? (
+                  <VacancyListSkeleton
+                    className="vacancy-list"
+                    variant="dashboard"
+                  />
+                ) : listing.vacancies.length > 0 ? (
+                  <ul
+                    className="vacancy-list"
+                    data-busy={loading ? "" : undefined}
+                    inert={loading}
                   >
-                    Limpiar filtros
-                  </Button>
+                    {listing.vacancies.map((vacancy, index) => (
+                      <VacancyCard
+                        editingEnabled={editingEnabled}
+                        index={index}
+                        key={vacancy.id}
+                        onDelete={setVacancyToDelete}
+                        onEdit={openVacancyForm}
+                        vacancy={vacancy}
+                      />
+                    ))}
+                  </ul>
                 ) : (
-                  <Button
-                    disabled={!editingEnabled}
-                    onClick={() => {
-                      setSelectedVacancy(null)
-                      setFormOpen(true)
-                    }}
-                    size="lg"
-                    type="button"
-                    variant="outline"
-                  >
-                    <Plus aria-hidden="true" />
-                    Crear vacante
-                  </Button>
+                  <Empty className="dashboard-empty-state">
+                    <EmptyHeader>
+                      <EmptyMedia variant="icon">
+                        <BriefcaseBusiness aria-hidden="true" />
+                      </EmptyMedia>
+                      <EmptyTitle>
+                        {hasFilters
+                          ? "No encontramos vacantes con esos filtros"
+                          : "Aún no hay vacantes"}
+                      </EmptyTitle>
+                      <EmptyDescription>
+                        {hasFilters
+                          ? "Prueba con otra búsqueda, cambia el estado o limpia los filtros."
+                          : "Crea una vacante para empezar a organizar tus oportunidades."}
+                      </EmptyDescription>
+                    </EmptyHeader>
+                    {hasFilters ? (
+                      <Button onClick={clearFilters} size="lg" type="button" variant="outline">
+                        Limpiar filtros
+                      </Button>
+                    ) : (
+                      <Button
+                        disabled={!editingEnabled}
+                        onClick={() => openVacancyForm(null)}
+                        size="lg"
+                        type="button"
+                        variant="outline"
+                      >
+                        <Plus aria-hidden="true" />
+                        Crear vacante
+                      </Button>
+                    )}
+                  </Empty>
                 )}
-              </div>
+              </motion.div>
+            </AnimatePresence>
+
+            {!showListSkeleton && !listing.error && (
+              <VacancyPagination
+                busy={loading}
+                onPageChange={handlePageChange}
+                page={page}
+                total={listing.total}
+              />
             )}
           </section>
         </main>
       </div>
 
-      {formOpen && (
-        <VacancyFormDialog
-          key={selectedVacancy?.id ?? "new-vacancy"}
-          onClose={() => setFormOpen(false)}
-          onSave={handleSave}
-          vacancy={selectedVacancy}
-        />
-      )}
+      <VacancyFormDialog
+        key={formSession.key}
+        onClose={() => setFormSession((current) => ({ ...current, open: false }))}
+        onSave={handleSave}
+        open={formSession.open}
+        vacancy={formSession.vacancy}
+      />
 
       <DashboardArchiveDialog
         busy={busy}

@@ -1,9 +1,0 @@
-.page-background {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  overflow: hidden;
-  background: var(--surface-default);
-  pointer-events: none;
-}
-

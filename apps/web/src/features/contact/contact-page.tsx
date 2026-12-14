@@ -1,24 +1,20 @@
-import { PageBackground } from "@workspace/ui/components/page-background"
+import { buttonVariants } from "@workspace/ui/components/button"
 import { PublicFooter } from "@/components/public-footer"
+import { PublicHeader } from "@/components/public-header"
 import { ContactProfileCard } from "@/components/profile/contact-profile-card"
 import "@/components/public-page-shell.css"
-import { LandingHeader } from "@/features/landing/landing-header"
 import { companyAddress, companyMapUrl } from "@/lib/company-location"
-import {
-  recruitmentEmail,
-  recruitmentPhones,
-} from "@/lib/recruitment-contact"
+import { recruitmentEmail, recruitmentPhones } from "@/lib/recruitment-contact"
 import { routes } from "@/lib/routes"
 import "./contact.css"
 
 export function ContactPage() {
   return (
     <div className="site-page contact-page">
-      <PageBackground />
       <a className="skip-link" href="#contact-content">
         Saltar al contenido
       </a>
-      <LandingHeader currentPage="contact" />
+      <PublicHeader currentPage="contact" />
 
       <main className="contact-main" id="contact-content" tabIndex={-1}>
         <section
@@ -28,15 +24,20 @@ export function ContactPage() {
           <div className="contact-intro">
             <h1 id="contact-title">Contacto</h1>
             <p className="contact-description">
-              Comunícate con el equipo de Reclutamiento por WhatsApp o correo
-              para resolver dudas sobre vacantes, horarios o rutas de
-              transporte.
+              Comunícate con Reclutamiento por WhatsApp o correo para resolver
+              dudas sobre vacantes, horarios o rutas de transporte.
             </p>
-            <div className="contact-shortcuts">
-              <a className="public-primary-cta" href={routes.vacancies}>
+            <div className="public-action-row">
+              <a
+                className={buttonVariants({ variant: "default" })}
+                href={routes.vacancies}
+              >
                 Ver vacantes
               </a>
-              <a className="public-outline-cta" href={routes.transport}>
+              <a
+                className={buttonVariants({ variant: "brandOutline" })}
+                href={routes.transport}
+              >
                 Ver rutas de transporte
               </a>
             </div>
@@ -53,7 +54,7 @@ export function ContactPage() {
         </section>
       </main>
 
-      <PublicFooter />
+      <PublicFooter hideContact />
     </div>
   )
 }

@@ -22,7 +22,7 @@ export const seoPages: Record<string, SeoPage> = {
     indexable: true,
   },
   [routes.vacancies]: {
-    title: "Vacantes",
+    title: "Vacantes · ViñoPlastic",
     description:
       "Consulta las vacantes publicadas de ViñoPlastic: puestos, sueldo bruto, turnos, horarios y prestaciones. Pide información a nuestro equipo de Reclutamiento.",
     heading: "Vacantes disponibles",
@@ -30,7 +30,7 @@ export const seoPages: Record<string, SeoPage> = {
     indexable: true,
   },
   [routes.about]: {
-    title: "Empresa",
+    title: "Empresa · ViñoPlastic",
     description:
       "Conoce ViñoPlastic, sus procesos de inyección de plástico, servicios, productos y valores. Encuentra nuestra ubicación en el Parque Industrial Querétaro.",
     heading: "Conócenos",
@@ -38,7 +38,7 @@ export const seoPages: Record<string, SeoPage> = {
     indexable: true,
   },
   [routes.contact]: {
-    title: "Contacto",
+    title: "Contacto · ViñoPlastic",
     description:
       "Contacta al Departamento de Reclutamiento de ViñoPlastic por WhatsApp o correo. Consulta nuestra dirección en el Parque Industrial Querétaro.",
     heading: "Contacto",
@@ -46,7 +46,7 @@ export const seoPages: Record<string, SeoPage> = {
     indexable: true,
   },
   [routes.transport]: {
-    title: "Transporte",
+    title: "Transporte · ViñoPlastic",
     description:
       "Consulta las rutas de transporte de ViñoPlastic, sus paradas y horarios por turno en Querétaro y San José Iturbide. Confirma disponibilidad con Reclutamiento.",
     heading: "Rutas de transporte",
@@ -54,7 +54,7 @@ export const seoPages: Record<string, SeoPage> = {
     indexable: true,
   },
   [routes.auth]: {
-    title: "Iniciar sesión",
+    title: "Iniciar sesión · ViñoPlastic",
     description:
       "Acceso al panel de administración de ViñoPlastic para cuentas autorizadas.",
     heading: "Iniciar sesión",
@@ -62,14 +62,14 @@ export const seoPages: Record<string, SeoPage> = {
     indexable: false,
   },
   [routes.dashboard]: {
-    title: "Gestión",
+    title: "Gestión · ViñoPlastic",
     description: "Gestión de vacantes de ViñoPlastic para cuentas autorizadas.",
     heading: "Gestión de vacantes",
     label: "Administración",
     indexable: false,
   },
   [routes.analytics]: {
-    title: "Visitas",
+    title: "Visitas · ViñoPlastic",
     description:
       "Estadísticas del sitio de ViñoPlastic para cuentas autorizadas.",
     heading: "Visitas al sitio",
@@ -81,7 +81,7 @@ export const seoPages: Record<string, SeoPage> = {
 export function getSeoPage(path: string, hasError = false): SeoPage {
   if (hasError)
     return {
-      title: "Error",
+      title: "Error · ViñoPlastic",
       description:
         "Vuelve a intentarlo para consultar la información de ViñoPlastic.",
       heading: "No pudimos abrir esta página",
@@ -90,7 +90,7 @@ export function getSeoPage(path: string, hasError = false): SeoPage {
     }
   return (
     seoPages[path] ?? {
-      title: "No encontrada",
+      title: "Página no encontrada · ViñoPlastic",
       description:
         "La dirección que buscas no existe. Visita el inicio para consultar las vacantes de ViñoPlastic.",
       heading: "Página no encontrada",
@@ -219,3 +219,46 @@ export function getStructuredData(path: string, hasError = false) {
 export const seoPublicPaths = publicSiteRoutes.filter(
   (path) => seoPages[path]?.indexable
 )
+
+export function getVacancyJobPostingData(vacancy: {
+  id: string
+  title: string
+  description: string
+  deadline: string
+  employmentType: string
+  location: string
+  area: string
+}) {
+  const vacancyUrl = new URL(
+    `${routes.vacancies}?vacancy=${encodeURIComponent(vacancy.id)}`,
+    siteOrigin
+  ).href
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "JobPosting",
+    title: vacancy.title,
+    description: vacancy.description.trim() || vacancy.title,
+    validThrough: vacancy.deadline,
+    employmentType: vacancy.employmentType,
+    occupationalCategory: vacancy.area,
+    url: vacancyUrl,
+    hiringOrganization: {
+      "@type": "Organization",
+      name: "ViñoPlastic",
+      sameAs: `${siteOrigin}/`,
+      logo: `${siteOrigin}/icon-512.png`,
+    },
+    jobLocation: {
+      "@type": "Place",
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: `${companyLocation.street}, ${companyLocation.industrialPark}`,
+        addressLocality: companyLocation.locality,
+        addressRegion: companyLocation.state,
+        postalCode: companyLocation.postalCode,
+        addressCountry: "MX",
+      },
+    },
+  }
+}

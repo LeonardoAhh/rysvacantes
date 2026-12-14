@@ -1,25 +1,77 @@
 <!doctype html>
-<html lang="es">
+<html lang="es-MX">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- Valores replicados manualmente desde packages/ui/src/styles/tokens.css para modo sin conexión -->
     <meta name="theme-color" content="#ffffff" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>Sin conexión - ViñoPlastic</title>
+    <title>Sin conexión · ViñoPlastic</title>
     <style>
-      :root { color-scheme: light; font-family: system-ui, sans-serif; }
+      @font-face {
+        font-family: "Sofia Sans";
+        font-style: normal;
+        font-weight: 400 700;
+        font-display: swap;
+        src: url("/fonts/SofiaSans-Latin.woff2") format("woff2");
+      }
+      :root {
+        color-scheme: light;
+        /* --font-family */
+        font-family: "Sofia Sans", -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      }
       * { box-sizing: border-box; }
-      body { display: grid; min-height: 100dvh; margin: 0; place-items: center; background: #fff; color: #141414; padding: 24px; }
-      main { width: min(100%, 28rem); }
-      h1 { margin: 0 0 12px; font-size: clamp(2rem, 7vw, 3rem); line-height: 1.1; }
-      p { margin: 0 0 24px; color: #707070; line-height: 1.5; }
-      a { display: inline-flex; min-height: 44px; align-items: center; border-radius: 999px; background: #141414; color: #fff; padding: 0 20px; text-decoration: none; }
+      body {
+        display: grid;
+        min-height: 100dvh;
+        margin: 0;
+        place-items: center;
+        /* --color-canvas, --color-ink, --space-5 */
+        background: #ffffff;
+        color: #141414;
+        padding: 1.5rem;
+      }
+      main {
+        /* --container-narrow */
+        width: min(100%, 28rem);
+      }
+      h1 {
+        /* --space-3, --text-xl, --line-height-heading, --letter-spacing-heading, --weight-bold */
+        margin: 0 0 0.75rem;
+        font-size: 1.625rem;
+        font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: -0.01em;
+      }
+      p {
+        /* --space-5, --color-text-muted (9.74:1 sobre blanco), --line-height-body */
+        margin: 0 0 1.5rem;
+        color: #444444;
+        font-size: 1rem;
+        line-height: 1.5;
+      }
+      a {
+        /* --size-touch (48px), --radius-control (8px), --color-brand, --color-on-brand, --space-5 */
+        display: inline-flex;
+        min-height: 3rem;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0.5rem;
+        background: #103672;
+        color: #ffffff;
+        padding: 0 1.5rem;
+        font-size: 1rem;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      a:hover { background: #0b2a5e; }
+      a:focus-visible { outline: 2px solid #103672; outline-offset: 2px; }
     </style>
   </head>
   <body>
     <main>
       <h1>Sin conexión</h1>
-      <p>Revisa tu conexión para consultar las vacantes o entrar al panel.</p>
+      <p>Revisa tu conexión a internet para consultar las vacantes o entrar al panel.</p>
       <a href="/">Reintentar</a>
     </main>
   </body>

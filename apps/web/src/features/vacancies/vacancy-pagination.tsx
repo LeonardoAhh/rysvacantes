@@ -1,5 +1,5 @@
 import { Button } from "@workspace/ui/components/button"
-import { vacancyPageSize } from "./vacancy-repository"
+import { publicVacancyPageSize } from "./public-vacancy-api"
 import "./vacancy-pagination.css"
 
 type VacancyPaginationProps = {
@@ -15,7 +15,7 @@ export function VacancyPagination({
   onPageChange,
   busy = false,
 }: VacancyPaginationProps) {
-  const pages = Math.ceil(total / vacancyPageSize)
+  const pages = Math.ceil(total / publicVacancyPageSize)
   if (pages <= 1) return null
 
   return (
@@ -26,7 +26,7 @@ export function VacancyPagination({
       inert={busy}
     >
       <Button
-        disabled={page === 0}
+        disabled={busy || page === 0}
         onClick={() => onPageChange(page - 1)}
         size="lg"
         type="button"
@@ -38,7 +38,7 @@ export function VacancyPagination({
         Página {page + 1} de {pages}
       </span>
       <Button
-        disabled={page >= pages - 1}
+        disabled={busy || page >= pages - 1}
         onClick={() => onPageChange(page + 1)}
         size="lg"
         type="button"

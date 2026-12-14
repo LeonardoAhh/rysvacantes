@@ -28,7 +28,7 @@
   place-items: center;
   border: var(--border-width) solid var(--color-hairline);
   border-radius: var(--radius-control);
-  background: var(--color-canvas);
+  background: var(--color-card);
   padding: var(--space-3);
 }
 

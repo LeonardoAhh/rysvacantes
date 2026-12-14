@@ -1,0 +1,35 @@
+.error-state {
+  display: grid;
+  gap: var(--space-4);
+  border: var(--border-width) solid var(--color-error);
+  border-radius: var(--radius-card);
+  padding: var(--card-padding);
+  background: var(--color-error-tint);
+  color: var(--color-error);
+}
+
+.error-state-header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.error-state-header svg {
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+  flex-shrink: 0;
+}
+
+.error-state-header p {
+  margin: 0;
+  max-width: var(--measure);
+  font-size: var(--text-base);
+  line-height: var(--line-height-body);
+}
+
+.error-state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}

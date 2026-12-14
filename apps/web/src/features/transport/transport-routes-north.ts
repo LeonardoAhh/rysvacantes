@@ -3,6 +3,7 @@ import { stop, type TransportRoute } from "./transport-types"
 export const northTransportRoutes: readonly TransportRoute[] = [
   {
     id: "r1",
+    code: "R1",
     name: "Pie de la Cuesta",
     stops: [
       stop("Pie de la Cuesta", "Tránsito, frente al Oxxo", "04:40", "12:40", "20:40"),
@@ -24,6 +25,7 @@ export const northTransportRoutes: readonly TransportRoute[] = [
   },
   {
     id: "r2",
+    code: "R2",
     name: "San José Iturbide 1",
     stops: [
       stop("San José Iturbide", "Parada en la escuela 5 de Mayo", "04:40", "12:40", "20:10"),
@@ -36,7 +38,7 @@ export const northTransportRoutes: readonly TransportRoute[] = [
       stop("San José Iturbide", "Parada en el Modelorama, sobre carretera", "05:08", "13:08", "20:38"),
       stop("Puerto Carroza", "Parada de autobuses, sobre carretera", "05:18", "13:18", "20:48"),
       stop("Ojo de Agua", "Parada entrada a la comunidad, sobre carretera", "05:23", "13:23", "20:53"),
-      stop("Rincón de Ojo de Agua", "P. entronque, entrando a la comunidad, parada de autobuses sobre carretera", "05:30", "13:30", "21:00"),
+      stop("Rincón de Ojo de Agua", "Parada entronque, entrando a la comunidad, parada de autobuses sobre carretera", "05:30", "13:30", "21:00"),
       stop("Rincón de Ojo de Agua", "Parada en el entronque", "05:35", "13:35", "21:05"),
       stop("La Luz", "Parada en el puente peatonal", null, null, "21:10"),
       stop("La Luz", "Parada en la iglesia", null, null, "21:15"),
@@ -49,17 +51,18 @@ export const northTransportRoutes: readonly TransportRoute[] = [
   },
   {
     id: "r3",
+    code: "R3",
     name: "San José Iturbide 2",
     stops: [
       stop("La Luz", "Parada en el puente peatonal", "04:55", "12:55", null),
       stop("La Luz", "Parada en la iglesia", "04:57", "12:57", null),
       stop("La Luz", "Parada en la curva de la recicladora", "05:04", "13:04", null),
       stop("La Barreta", "Tienda, en la entrada", "05:13", "13:13", null),
-      stop("La Monja", "Sobre carr. en el puente peatonal", "05:22", "13:22", null),
+      stop("La Monja", "Sobre carretera en el puente peatonal", "05:22", "13:22", null),
       stop("La Monja", "En la terracería de la curva, en la casita con barda de piedra con 2 postes de luz", "05:23", "13:23", null),
-      stop("Buenavista", "Parada sobre carr. a San Miguel, en Materiales Beltrán", "05:29", "13:29", null),
-      stop("Buenavista", "Parada frente al barco de Chilos", "05:31", "13:31", null),
-      stop("Buenavista", "Parada de autobuses de la secundaria", "05:32", "13:32", null),
+      stop("Buenavista", "Parada sobre carretera a San Miguel, en Materiales Beltrán", "05:29", "13:29", null),
+      stop("Buenavista", "Parada frente al barco de mariscos Chilos", "05:31", "13:31", null),
+      stop("Buenavista", "Parada de autobuses, secundaria", "05:32", "13:32", null),
       stop("ViñoPlastic", "Planta", "05:50", "13:50", null),
     ],
   },

@@ -4,7 +4,7 @@
   gap: var(--space-4);
   border: var(--border-width) solid var(--color-hairline);
   border-radius: var(--radius-card);
-  background: var(--color-canvas);
+  background: var(--color-card);
   padding: var(--space-5);
 }
 

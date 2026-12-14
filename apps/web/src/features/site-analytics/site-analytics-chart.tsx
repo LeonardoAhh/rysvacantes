@@ -146,7 +146,7 @@ function MetricLinePanel({
             activeDot={{
               r: 5,
               fill: "var(--color-value)",
-              stroke: "var(--color-canvas)",
+              stroke: "var(--color-card)",
               strokeWidth: 2,
             }}
             animationDuration={320}

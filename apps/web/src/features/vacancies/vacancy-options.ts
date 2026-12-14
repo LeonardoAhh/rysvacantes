@@ -1,3 +1,5 @@
+import { normalizeText } from "@/lib/text"
+
 export const vacancyOptions = {
   shift: ["Turno 1", "Turno 2", "Turno 3", "Turno 4", "Mixto", "Rolados"],
   area: [
@@ -24,7 +26,7 @@ export const vacancyOptions = {
     "Ingeniería",
     "Recién egresado",
   ],
-  workSchedule: ["6:00 - 14:00", "14:00 - 22:00", "22:00 - 6:00", "8:00 -18:00"],
+  workSchedule: ["6:00 - 14:00", "14:00 - 22:00", "22:00 - 6:00", "8:00 - 18:00"],
   workDays: ["Lun - Sab", "Mie - Dom", "Vie - Mar"],
   restDays: ["Dom", "Lun - Mar", "Mie - Jue"],
 } as const
@@ -38,12 +40,7 @@ export function isVacancyOptionField(
 }
 
 function optionKey(value: string) {
-  return value
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .trim()
-    .replace(/\s+/g, " ")
-    .toLowerCase()
+  return normalizeText(value)
 }
 
 const aliases: Partial<Record<VacancyOptionField, Record<string, string>>> = {

@@ -1,10 +1,18 @@
 import { ArrowUpRight, BusFront, MapPin, Phone } from "lucide-react"
 import { motion, useReducedMotion } from "motion/react"
+import { buttonVariants } from "@workspace/ui/components/button"
 import {
   transportRoutes,
   transportShifts,
 } from "@/features/transport/transport-routes"
 import { companyLocation } from "@/lib/company-location"
+import {
+  instantTransition,
+  motionDistance,
+  motionDuration,
+  motionEase,
+  motionStagger,
+} from "@/lib/motion"
 import { recruitmentPhones } from "@/lib/recruitment-contact"
 import { routes } from "@/lib/routes"
 import "./hero-section.css"
@@ -12,8 +20,6 @@ import "./hero-section.css"
 const routeCount = transportRoutes.length
 const shiftCount = transportShifts.length
 const phoneCount = recruitmentPhones.length
-
-const panelEase = [0.22, 1, 0.36, 1] as const
 
 const plantLinks = [
   {
@@ -32,7 +38,7 @@ const plantLinks = [
     href: routes.contact,
     icon: Phone,
     title: "Atención directa",
-    detail: `${phoneCount} líneas activas por teléfono y WhatsApp.`,
+    detail: `${phoneCount} líneas activas por WhatsApp.`,
   },
 ] as const
 
@@ -49,14 +55,18 @@ export function HeroSection() {
           Trabaja en <span className="hero-brand">ViñoPlastic</span>
         </h1>
         <p className="hero-description">
-          Consulta las vacantes disponibles en Querétaro con sueldo, horario,
-          turno y requisitos antes de comunicarte con Reclutamiento.
+          Consulta las vacantes disponibles en {companyLocation.state} con
+          sueldo, horario, turno y requisitos antes de comunicarte con
+          Reclutamiento.
         </p>
-        <div className="hero-actions">
-          <a className="public-primary-cta" href={routes.vacancies}>
+        <div className="public-action-row">
+          <a className={buttonVariants({ variant: "default" })} href={routes.vacancies}>
             Ver vacantes
           </a>
-          <a className="public-outline-cta" href={routes.transport}>
+          <a
+            className={buttonVariants({ variant: "brandOutline" })}
+            href={routes.transport}
+          >
             Ver rutas de transporte
           </a>
         </div>
@@ -66,11 +76,11 @@ export function HeroSection() {
         animate={{ opacity: 1, y: 0 }}
         aria-labelledby="hero-plant-title"
         className="hero-plant-card"
-        initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+        initial={reducedMotion ? false : { opacity: 0, y: motionDistance.md }}
         transition={
           reducedMotion
-            ? { duration: 0 }
-            : { duration: 0.24, ease: panelEase }
+            ? instantTransition
+            : { duration: motionDuration.base, ease: motionEase.emphasized }
         }
       >
         <div className="hero-plant-banner">
@@ -91,7 +101,7 @@ export function HeroSection() {
               </dd>
             </div>
             <div className="hero-plant-metric">
-              <dt>WhatsApp y teléfono</dt>
+              <dt>WhatsApp</dt>
               <dd className="tabular-nums">{phoneCount} líneas</dd>
             </div>
           </dl>
@@ -102,15 +112,17 @@ export function HeroSection() {
             <motion.li
               animate={{ opacity: 1, y: 0 }}
               className="hero-plant-item"
-              initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+              initial={
+                reducedMotion ? false : { opacity: 0, y: motionDistance.sm }
+              }
               key={href}
               transition={
                 reducedMotion
-                  ? { duration: 0 }
+                  ? instantTransition
                   : {
-                      delay: 0.05 * (index + 1),
-                      duration: 0.2,
-                      ease: panelEase,
+                      delay: motionStagger * (index + 1),
+                      duration: motionDuration.fast,
+                      ease: motionEase.emphasized,
                     }
               }
             >

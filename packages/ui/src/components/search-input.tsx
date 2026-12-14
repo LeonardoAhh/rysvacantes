@@ -38,7 +38,7 @@ function SearchInput({
     >
       <Search
         aria-hidden="true"
-        className="pointer-events-none absolute start-3 size-4 text-muted-foreground"
+        className="pointer-events-none absolute start-3 size-(--size-icon-sm) text-muted-foreground"
       />
       <Input
         autoComplete="off"
@@ -62,7 +62,7 @@ function SearchInput({
           }}
           type="button"
         >
-          <X aria-hidden="true" className="size-4" />
+          <X aria-hidden="true" className="size-(--size-icon-sm)" />
         </button>
       )}
     </div>

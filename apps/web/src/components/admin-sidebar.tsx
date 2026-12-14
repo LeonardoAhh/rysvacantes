@@ -6,7 +6,13 @@ import {
   Menu,
   X,
 } from "lucide-react"
-import { BrandMark } from "@/components/brand-mark"
+import { AnimatePresence, motion, useReducedMotion } from "motion/react"
+import {
+  instantTransition,
+  motionDistance,
+  motionDuration,
+  motionEase,
+} from "@/lib/motion"
 import { SignOutButton } from "@/features/auth/sign-out-button"
 import { routes } from "@/lib/routes"
 import "./admin-sidebar.css"
@@ -87,13 +93,13 @@ function AdminBrand({ className }: { className: string }) {
       className={className}
       href={routes.dashboard}
     >
-      <BrandMark className="admin-sidebar-brand-mark" />
       <span>ViñoPlastic</span>
     </a>
   )
 }
 
 export function AdminSidebar({ activePath }: { activePath: AdminPath }) {
+  const reducedMotion = useReducedMotion()
   const [menuOpen, setMenuOpen] = useState(false)
   const menuToggleRef = useRef<HTMLButtonElement>(null)
   const ToggleIcon = menuOpen ? X : Menu
@@ -121,19 +127,39 @@ export function AdminSidebar({ activePath }: { activePath: AdminPath }) {
           <ToggleIcon aria-hidden="true" />
           <span>{menuOpen ? "Cerrar" : "Menú"}</span>
         </button>
-        <div
-          className="admin-mobile-navigation"
-          hidden={!menuOpen}
-          id="admin-mobile-navigation"
-        >
-          <AdminNavigation
-            activePath={activePath}
-            onNavigate={() => setMenuOpen(false)}
-          />
-          <div className="admin-sidebar-footer">
-            <SignOutButton />
-          </div>
-        </div>
+        <AnimatePresence initial={false}>
+          {menuOpen && (
+            <motion.div
+              animate={{ opacity: 1, y: 0 }}
+              className="admin-mobile-navigation"
+              exit={
+                reducedMotion
+                  ? undefined
+                  : { opacity: 0, y: -motionDistance.sm }
+              }
+              id="admin-mobile-navigation"
+              initial={
+                reducedMotion ? false : { opacity: 0, y: -motionDistance.sm }
+              }
+              transition={
+                reducedMotion
+                  ? instantTransition
+                  : {
+                      duration: motionDuration.fast,
+                      ease: motionEase.emphasized,
+                    }
+              }
+            >
+              <AdminNavigation
+                activePath={activePath}
+                onNavigate={() => setMenuOpen(false)}
+              />
+              <div className="admin-sidebar-footer">
+                <SignOutButton />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </header>
 
       <aside aria-label="Panel de administración" className="admin-sidebar">

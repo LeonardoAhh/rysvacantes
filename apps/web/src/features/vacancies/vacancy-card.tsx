@@ -6,9 +6,17 @@ import {
   Pencil,
   RotateCcw,
 } from "lucide-react"
+import { motion, useReducedMotion } from "motion/react"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { getBusinessDate } from "@/lib/business-date"
+import {
+  instantTransition,
+  motionDistance,
+  motionDuration,
+  motionEase,
+  motionStagger,
+} from "@/lib/motion"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,6 +32,7 @@ import "./vacancy-card.css"
 
 type VacancyCardProps = {
   vacancy: Vacancy
+  index: number
   editingEnabled: boolean
   onEdit: (vacancy: Vacancy) => void
   onDelete: (vacancy: Vacancy) => void
@@ -37,10 +46,12 @@ function formatDeadline(deadline: string) {
 
 export function VacancyCard({
   vacancy,
+  index,
   editingEnabled,
   onEdit,
   onDelete,
 }: VacancyCardProps) {
+  const reducedMotion = useReducedMotion()
   const isExpired =
     !vacancy.deletedAt &&
     vacancy.status === "published" &&
@@ -62,11 +73,23 @@ export function VacancyCard({
       : vacancyStatusLabels[vacancy.status]
 
   return (
-    <li className="vacancy-card">
+    <motion.li
+      animate={{ opacity: 1, y: 0 }}
+      className="vacancy-card"
+      initial={reducedMotion ? false : { opacity: 0, y: motionDistance.sm }}
+      transition={
+        reducedMotion
+          ? instantTransition
+          : {
+              duration: motionDuration.base,
+              delay: Math.min(index, 5) * motionStagger,
+              ease: motionEase.emphasized,
+            }
+      }
+    >
       <div className="vacancy-card-main">
         <div className="vacancy-card-title">
           <h3>{vacancy.title}</h3>
-          {vacancy.isDemo && <Badge variant="secondary">Ejemplo</Badge>}
           {!hasCompleteVacancyDetails(vacancy) && (
             <Badge variant="warning">Datos pendientes</Badge>
           )}
@@ -112,16 +135,12 @@ export function VacancyCard({
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" side="top">
             {!vacancy.deletedAt && (
-              <DropdownMenuItem
-                className="min-h-12"
-                onClick={() => onEdit(vacancy)}
-              >
+              <DropdownMenuItem onClick={() => onEdit(vacancy)}>
                 <Pencil aria-hidden="true" />
                 Editar
               </DropdownMenuItem>
             )}
             <DropdownMenuItem
-              className="min-h-12"
               onClick={() => onDelete(vacancy)}
               variant={vacancy.deletedAt ? "default" : "destructive"}
             >
@@ -135,6 +154,6 @@ export function VacancyCard({
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-    </li>
+    </motion.li>
   )
 }

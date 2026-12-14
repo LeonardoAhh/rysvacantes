@@ -4,11 +4,11 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--space-3);
-  margin-top: var(--space-5);
+  margin-top: var(--page-content-gap);
   border: var(--border-width) solid var(--color-hairline);
   border-radius: var(--radius-card);
   background: var(--color-surface);
-  padding: var(--space-4) var(--space-5);
+  padding: var(--card-padding);
 }
 
 .legacy-import p {

@@ -1,12 +1,9 @@
 .route-skeleton {
-  position: relative;
   min-height: 100dvh;
   background: var(--color-canvas);
 }
 
 .route-skeleton-header {
-  position: relative;
-  z-index: 1;
   display: flex;
   min-height: var(--space-8);
   align-items: center;
@@ -16,19 +13,17 @@
 }
 
 .route-skeleton-brand {
-  width: clamp(7rem, 18vw, 11rem);
+  width: var(--container-filter-compact);
   height: var(--space-6);
 }
 
 .route-skeleton-action {
   width: var(--space-8);
-  height: var(--space-7);
+  height: var(--size-touch);
   border-radius: var(--radius-control);
 }
 
 .route-skeleton-content {
-  position: relative;
-  z-index: 1;
   display: grid;
   justify-items: start;
   gap: var(--space-5);
@@ -36,23 +31,22 @@
 }
 
 .route-skeleton-title {
-  width: min(75vw, 28rem);
-  height: var(--space-7);
+  width: min(75vw, var(--container-narrow));
+  height: var(--size-touch);
 }
 
 .route-skeleton-copy {
-  width: min(65vw, 24rem);
+  width: min(65vw, var(--container-narrow));
   height: var(--space-4);
 }
 
 .route-skeleton-panel {
   width: 100%;
-  height: 14rem;
+  height: var(--media-map-height);
   border-radius: var(--radius-card);
 }
 
 .route-status-page {
-  position: relative;
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
@@ -60,29 +54,17 @@
 }
 
 .not-found-page {
-  position: relative;
-  z-index: 1;
   display: grid;
   min-height: 0;
   flex: 1;
   align-content: center;
   justify-items: start;
   gap: var(--space-4);
+  padding-block: var(--page-section-space);
 }
 
-.not-found-page h1,
 .not-found-page p {
   margin: 0;
-}
-
-.not-found-page h1 {
-  font-family: var(--font-heading-family);
-  font-size: var(--text-xl);
-  font-weight: var(--weight-bold);
-  line-height: var(--line-height-heading);
-}
-
-.not-found-page p {
   color: var(--color-text-muted);
 }
 
@@ -91,12 +73,16 @@
   font-weight: var(--weight-bold);
 }
 
-.seo-initial-content {
-  padding-block: var(--page-section-space);
+.route-status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
 }
 
-.seo-initial-content h1 {
-  font-size: var(--text-xl);
+.seo-initial-content {
+  padding-block: var(--page-section-space);
 }
 
 .seo-initial-content p {
@@ -113,7 +99,7 @@
 
 .seo-initial-content a {
   display: inline-flex;
-  min-height: var(--space-7);
+  min-height: var(--size-touch);
   align-items: center;
   color: var(--color-brand);
 }

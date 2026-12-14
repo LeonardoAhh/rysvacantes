@@ -1,0 +1,254 @@
+[data-slot="sheet-content"].public-vacancy-sheet {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, var(--container-form));
+  max-height: calc(100dvh - var(--space-4));
+  margin-inline: auto;
+  overflow: hidden;
+  border: var(--border-width) solid var(--color-border-strong);
+  border-bottom: 0;
+  border-radius: var(--radius-modal) var(--radius-modal) 0 0;
+  background: var(--color-card);
+  color: var(--color-ink);
+  box-shadow: none;
+  transition-property: opacity, transform;
+}
+
+.public-vacancy-sheet-drag-zone {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: center;
+  padding: var(--space-2) 0 var(--space-1);
+  cursor: grab;
+  touch-action: none;
+}
+
+.public-vacancy-sheet-drag-zone:active {
+  cursor: grabbing;
+}
+
+.public-vacancy-sheet-handle {
+  width: var(--space-7);
+  height: var(--space-1);
+  border-radius: var(--radius-control);
+  background: var(--color-border-strong);
+}
+
+.public-vacancy-sheet-header {
+  flex: 0 0 auto;
+  gap: var(--space-2);
+  border-bottom: var(--border-width) solid var(--color-hairline);
+  padding: var(--space-2) var(--page-gutter) var(--space-3);
+}
+
+.public-vacancy-sheet-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.public-vacancy-sheet-heading-copy {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.public-vacancy-sheet-heading-copy [data-slot="sheet-title"] {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  color: var(--color-ink);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  line-height: var(--line-height-subheading);
+  overflow-wrap: anywhere;
+}
+
+.public-vacancy-sheet-meta {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--line-height-label);
+}
+
+.public-vacancy-sheet-heading [data-slot="button"] {
+  flex: 0 0 auto;
+}
+
+.public-vacancy-sheet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-4) var(--page-gutter) var(--space-5);
+}
+
+.public-vacancy-sheet-sections {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.public-vacancy-section {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.public-vacancy-section + .public-vacancy-section {
+  border-top: var(--border-width) solid var(--color-hairline);
+  padding-top: var(--space-5);
+}
+
+.public-vacancy-section h3 {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  line-height: var(--line-height-subheading);
+}
+
+.public-vacancy-description-text,
+.public-vacancy-benefits p,
+.public-vacancy-sheet-status p {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-base);
+  line-height: var(--line-height-body);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.public-vacancy-sheet-status {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+}
+
+.public-vacancy-sheet-loading {
+  display: grid;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+}
+
+.public-vacancy-sheet-sk-line {
+  width: 100%;
+  height: var(--space-4);
+}
+
+.public-vacancy-sheet-sk-short {
+  width: 66%;
+}
+
+.public-vacancy-sheet-sk-block {
+  width: 100%;
+  height: var(--space-8);
+}
+
+.public-vacancy-requirements .public-vacancy-details > div {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+}
+
+.public-vacancy-requirements .public-vacancy-details dd {
+  text-align: left;
+}
+
+.public-vacancy-skills h4 {
+  margin: 0 0 var(--space-2);
+  color: var(--color-ink);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+
+.public-vacancy-skills ul,
+.public-vacancy-benefits ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-ink);
+  font-size: var(--text-base);
+  line-height: var(--line-height-body);
+  overflow-wrap: anywhere;
+}
+
+.public-vacancy-benefits ul {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.public-vacancy-benefits li {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.public-vacancy-benefits li svg {
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+  flex: 0 0 auto;
+  margin-top: var(--space-1);
+  color: var(--color-brand);
+}
+
+.public-vacancy-sheet-footer {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  gap: var(--space-2);
+  border-top: var(--border-width) solid var(--color-hairline);
+  padding: var(--space-3) var(--page-gutter)
+    calc(var(--space-3) + env(safe-area-inset-bottom));
+  background: var(--color-card);
+}
+
+.public-vacancy-sheet-contact {
+  width: 100%;
+}
+
+.public-vacancy-sheet-contacts {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.public-vacancy-sheet-contacts-hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--line-height-label);
+}
+
+@media (min-width: 37.5rem) {
+  .public-vacancy-sheet-header {
+    padding: var(--space-4) var(--space-5);
+  }
+
+  .public-vacancy-sheet-body {
+    padding: var(--space-5);
+  }
+
+  .public-vacancy-sheet-footer {
+    padding: var(--space-4) var(--space-5)
+      calc(var(--space-4) + env(safe-area-inset-bottom));
+  }
+
+  .public-vacancy-benefits ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .public-vacancy-sheet-whatsapp-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="sheet-content"].public-vacancy-sheet {
+    animation: none;
+    transition: none;
+  }
+}

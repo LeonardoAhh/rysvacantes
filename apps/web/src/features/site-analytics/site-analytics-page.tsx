@@ -2,7 +2,6 @@ import { useCallback, useEffect, useId, useRef, useState } from "react"
 import { AlertCircle } from "lucide-react"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
-import { PageBackground } from "@workspace/ui/components/page-background"
 import {
   Select,
   SelectContent,
@@ -116,7 +115,6 @@ export function SiteAnalyticsPage() {
 
   return (
     <div className="site-analytics-page">
-      <PageBackground />
       <a className="skip-link" href="#analytics-content">
         Saltar al contenido
       </a>

@@ -1,3 +1,5 @@
+import { isPending } from "@/lib/text"
+
 export const legalBenefitsLabel = "Prestaciones de ley"
 
 export type BenefitSelection = {
@@ -69,7 +71,7 @@ export function serializeBenefitSelection(selection: BenefitSelection): string {
 export function getPublicBenefits(value: string): string[] {
   return getVacancyBenefits(
     serializeBenefitSelection(parseBenefitSelection(value))
-  ).filter((item) => item.toLocaleLowerCase("es-MX") !== "por definir")
+  ).filter((item) => !isPending(item))
 }
 
 export function isValidSavingsRate(rate: string): boolean {

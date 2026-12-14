@@ -3,23 +3,25 @@ import { stop, type TransportRoute } from "./transport-types"
 export const westTransportRoutes: readonly TransportRoute[] = [
   {
     id: "r4",
+    code: "R4",
     name: "Santa Rosa",
     stops: [
       stop("Santa Rosa", "En el puente de la Cruz", "04:55", "12:55", "20:55"),
       stop("Santa Rosa", "En el puente de las Rosas", "04:57", "12:57", "20:57"),
       stop("Santa Rosa", "C. Independencia, parada de camiones Primaria Emiliano Zapata", "05:02", "13:02", "21:02"),
       stop("Montenegro", "Lonchería Lili", "05:07", "13:07", "21:07"),
-      stop("Hda Santa Rosa", "Farmacia GDL", "05:12", "13:12", "21:12"),
-      stop("Hda Santa Rosa", "Enfrente al Water House", "05:15", "13:15", "21:15"),
-      stop("Fracc. Montenegro", "Parada de camiones Huizache", "05:22", "13:22", "21:22"),
-      stop("Fracc. Montenegro", "Parada en la calle Yuca y Blvd. Montenegro", "05:23", "13:23", "21:23"),
-      stop("Pto Aguirre", "Parada en la tortillería", "05:33", "13:33", "21:33"),
-      stop("Pto Aguirre", "Parada en el mezquite", "05:35", "13:35", "21:35"),
+      stop("Hacienda Santa Rosa", "Farmacia Guadalajara", "05:12", "13:12", "21:12"),
+      stop("Hacienda Santa Rosa", "Frente al Water House", "05:15", "13:15", "21:15"),
+      stop("Fraccionamiento Montenegro", "Parada de camiones Huizache", "05:22", "13:22", "21:22"),
+      stop("Fraccionamiento Montenegro", "Parada en la calle Yuca y Blvd. Montenegro", "05:23", "13:23", "21:23"),
+      stop("Puerto Aguirre", "Parada en la tortillería", "05:33", "13:33", "21:33"),
+      stop("Puerto Aguirre", "Parada en el mezquite", "05:35", "13:35", "21:35"),
       stop("ViñoPlastic", "Planta", "05:50", "13:50", "21:50"),
     ],
   },
   {
     id: "r5",
+    code: "R5",
     name: "Av. de la Luz",
     stops: [
       stop("Av. de la Luz", "Esq. Matlazincas, en la Farmacia Guadalajara", "04:48", "12:48", "20:48"),
@@ -37,6 +39,7 @@ export const westTransportRoutes: readonly TransportRoute[] = [
   },
   {
     id: "r6",
+    code: "R6",
     name: "Paseo Querétaro",
     stops: [
       stop("Peñaflor", "Bodega Aurrera Peñaflor", "04:35", "12:35", "20:35"),

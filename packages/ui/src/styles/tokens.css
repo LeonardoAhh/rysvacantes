@@ -1,9 +1,9 @@
 @font-face {
-  font-family: "Familjen Grotesk";
+  font-family: "Sofia Sans";
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
-  src: url("/fonts/FamiljenGrotesk-Latin.woff2") format("woff2");
+  src: url("/fonts/SofiaSans-Latin.woff2") format("woff2");
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
     U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
@@ -11,38 +11,44 @@
 }
 
 @font-face {
-  font-family: "Familjen Grotesk";
+  font-family: "Sofia Sans";
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
-  src: url("/fonts/FamiljenGrotesk-LatinExt.woff2") format("woff2");
+  src: url("/fonts/SofiaSans-LatinExt.woff2") format("woff2");
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
     U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
-    U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF;
+    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 :root {
   color-scheme: light;
 
   /* 5 familias de color cerradas: Neutro, Marca, Error, Éxito y Aviso. */
-  --color-canvas: #ffffff;
-  --color-surface: #f3f3f3;
-  --color-field: #ffffff;
-  --color-ink: #141414;
+  /* Tema claro de planta (cp): lienzo frío, tarjetas casi blancas, bordes con toque azul y tinta grafito azulada. */
+  --color-canvas: #f6f8f9;
+  --color-card: #fcfdfd;
+  --color-white: #ffffff;
+  --color-surface: #e5e5e6;
+  --color-field: var(--color-card);
+  --color-ink: #0f141a;
   --color-text-muted: #444444;
   --color-border-strong: #707070;
-  --color-hairline: #d9d9d9;
+  --color-hairline: #d0dae2;
+  --color-backdrop: rgba(20, 20, 20, 0.6);
   --color-backdrop-surface: #727272;
-  --color-inverse-bg: #141414;
-  --color-on-inverse: #ffffff;
+  --color-inverse-bg: var(--color-ink);
+  --color-on-inverse: var(--color-white);
   --color-on-inverse-muted: #e0e0e0;
 
   --color-brand: #103672;
   --color-brand-hover: #0b2a5e;
   --color-brand-active: #081f47;
   --color-brand-tint: #e8eef8;
-  --color-on-brand: #ffffff;
+  --color-on-brand: var(--color-white);
+  --color-brand-logo-cyan: #00aeef;
+  --color-brand-logo-red: #e31e24;
 
   --color-error: #7f1d1d;
   --color-error-tint: #fdecec;
@@ -51,12 +57,12 @@
   --color-warning: #5c3b00;
   --color-warning-tint: #fff4d6;
 
-  --color-focus: var(--color-text-muted);
-  --color-focus-on-dark: #ffffff;
+  --color-focus: var(--color-brand);
+  --color-focus-on-dark: var(--color-white);
 
-  /* Familia tipográfica única, 5 tamaños y 3 pesos cerrados. */
+  /* Familia tipográfica única (Sofia Sans), 5 tamaños y 3 pesos cerrados. */
   --font-family:
-    "Familjen Grotesk", -apple-system, "Segoe UI", "Helvetica Neue", Arial,
+    "Sofia Sans", -apple-system, "Segoe UI", "Helvetica Neue", Arial,
     sans-serif;
   --font-body-family: var(--font-family);
   --font-heading-family: var(--font-family);
@@ -64,18 +70,19 @@
   --text-sm: 0.875rem;
   --text-base: 1rem;
   --text-lg: 1.25rem;
-  --text-xl: 1.75rem;
-  --text-display: clamp(2.5rem, 3vw + 1.75rem, 3.5rem);
+  --text-xl: 1.625rem;
+  --text-display: clamp(2rem, 2.2vw + 1.4rem, 2.75rem);
 
-  --line-height-display: 1.08;
-  --line-height-heading: 1.18;
+  --line-height-display: 1.12;
+  --line-height-heading: 1.2;
   --line-height-subheading: 1.3;
   --line-height-body: 1.5;
-  --line-height-label: 1.45;
+  --line-height-label: 1.4;
 
-  --letter-spacing-display: -0.025em;
-  --letter-spacing-heading: -0.015em;
-  --letter-spacing-normal: 0;
+  --letter-spacing-display: -0.015em;
+  --letter-spacing-heading: -0.01em;
+  --letter-spacing-subheading: -0.005em;
+  --letter-spacing-body: 0;
 
   --weight-regular: 400;
   --weight-semibold: 600;
@@ -90,65 +97,110 @@
   --space-6: 2rem;
   --space-7: 3rem;
   --space-8: 4rem;
-  --space-9: 6rem;
 
+  /* Medidas y contenedores. */
+  --size-touch: var(--space-7);
+  --size-icon-sm: 1.125rem;
+  --measure-narrow: 44ch;
+  --measure: 56ch;
+  --measure-wide: 68ch;
   --container-max: 75rem;
   --container-narrow: 28rem;
+  --container-auth: var(--container-narrow);
   --container-form: 40rem;
   --container-wide: 48rem;
-  --container-search: 19rem;
+  --container-menu: 12rem;
   --container-filter: 12rem;
   --container-filter-compact: 10rem;
   --container-empty-copy: 28rem;
+  --media-map-height: 20rem;
+  --grid-split: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  --grid-filters: minmax(0, 1.4fr) minmax(0, 1fr);
   --admin-sidebar-width: 13rem;
   --page-gutter: var(--space-4);
-  --page-section-space: var(--space-6);
-  --page-content-gap: var(--space-5);
+  --page-top-space: var(--space-4);
+  --page-bottom-space: var(--space-6);
+  --page-section-space: var(--space-5);
+  --page-content-gap: var(--space-4);
+  --card-padding: var(--space-4);
+  /* Card en reposo, nivel 1: la tarjeta se despega del lienzo tintado; filo de luz arriba y sombra corta de contacto. */
+  --card-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.8), 0 1px 2px rgb(15 20 26 / 0.06),
+    0 2px 8px -2px rgb(15 20 26 / 0.06);
+  /* Tarjetas que se pueden pulsar, al pasar el mouse: se elevan un nivel más (como en cp). */
+  --card-shadow-hover:
+    inset 0 1px 0 rgb(255 255 255 / 0.9), 0 4px 8px rgb(15 20 26 / 0.06),
+    0 18px 34px -10px rgb(15 20 26 / 0.14);
 
-  /* Radios, bordes y movimiento sin bucles. */
+  /* Radios, bordes, capas y movimiento sin bucles. */
   --radius-badge: 0.375rem;
   --radius-control: 0.5rem;
-  --radius-input: var(--radius-control);
   --radius-card: 0.75rem;
-  --radius-menu: var(--radius-card);
   --radius-modal: 1rem;
-  --radius: var(--radius-card);
 
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
   --border-width: 1px;
   --outline-width: 2px;
-  --duration-fast: 160ms;
-  --easing-standard: ease-out;
-  --shadow-soft: none;
-  --shadow-card: none;
 
-  /* Tokens semánticos para primitivas @workspace/ui y pantallas. */
-  --brand-primary: var(--color-brand);
-  --brand-primary-foreground: var(--color-on-brand);
-  --brand-secondary: var(--color-surface);
-  --neutral-background: var(--color-canvas);
-  --surface-default: var(--color-canvas);
-  --surface-soft: var(--color-surface);
-  --surface-field: var(--color-field);
-  --surface-brand-subtle: var(--color-brand-tint);
-  --surface-success-subtle: var(--color-success-tint);
-  --surface-warning-subtle: var(--color-warning-tint);
-  --surface-error-subtle: var(--color-error-tint);
-  --text-primary: var(--color-ink);
-  --text-secondary: var(--color-text-muted);
-  --border-subtle: var(--color-hairline);
-  --border-default: var(--color-border-strong);
-  --border-error-subtle: var(--color-error);
+  --z-base: 0;
+  --z-sticky: 10;
+  --z-overlay: 50;
+  --z-skip: 100;
+  --z-splash: 200;
+
+  --duration-instant: 80ms;
+  --duration-fast: 160ms;
+  --duration-base: 240ms;
+  --stagger: 50ms;
+  --easing-standard: ease-out;
+  --easing-emphasized: cubic-bezier(0.22, 1, 0.36, 1);
+  --easing-spring: linear(
+    0,
+    0.031,
+    0.107,
+    0.208,
+    0.32,
+    0.432,
+    0.538,
+    0.633,
+    0.717,
+    0.788,
+    0.846,
+    0.893,
+    0.93,
+    0.958,
+    0.979,
+    0.994,
+    1.004,
+    1.01,
+    1.013,
+    1.015,
+    1.015,
+    1.014,
+    1.013,
+    1.011,
+    1.01,
+    1.008,
+    1.006,
+    1.005,
+    1.004,
+    1.003,
+    1
+  );
+  --motion-distance-sm: var(--space-1);
+  --motion-distance-md: var(--space-2);
+
+  /* Tokens semánticos para primitivas @workspace/ui. */
   --status-success: var(--color-success);
   --status-warning: var(--color-warning);
   --status-error: var(--color-error);
 
   --background: var(--color-canvas);
   --foreground: var(--color-ink);
-  --card: var(--color-canvas);
+  --card: var(--color-card);
   --card-foreground: var(--color-ink);
-  --popover: var(--color-canvas);
+  --popover: var(--color-card);
   --popover-foreground: var(--color-ink);
   --primary: var(--color-brand);
   --primary-foreground: var(--color-on-brand);
@@ -178,63 +230,22 @@
   --sidebar-accent-foreground: var(--color-brand);
   --sidebar-border: var(--color-border-strong);
   --sidebar-ring: var(--color-focus);
-
-  /* Compatibilidad temporal mapeada estrictamente a los 5 tamaños, 3 pesos y escala cerrada. */
-  --type-display: var(--text-display);
-  --type-h1: var(--text-xl);
-  --type-h2: var(--text-xl);
-  --type-h3: var(--text-lg);
-  --type-h4: var(--text-lg);
-  --type-lead: var(--text-lg);
-  --type-body: var(--text-base);
-  --type-body-sm: var(--text-sm);
-  --type-label: var(--text-sm);
-  --line-height-h1: var(--line-height-heading);
-  --line-height-h2: var(--line-height-heading);
-  --line-height-h3: var(--line-height-subheading);
-  --line-height-h4: var(--line-height-subheading);
-  --line-height-lead: var(--line-height-body);
-  --line-height-tight: var(--line-height-heading);
-  --line-height-normal: var(--line-height-body);
-  --line-height-relaxed: var(--line-height-body);
-  --font-size-2xs: var(--text-sm);
-  --font-size-xs: var(--text-sm);
-  --font-size-sm: var(--text-sm);
-  --font-size-base: var(--text-base);
-  --font-size-lg: var(--text-lg);
-  --font-size-xl: var(--text-lg);
-  --font-size-2xl: var(--text-xl);
-  --font-size-3xl: var(--text-xl);
-  --font-size-4xl: var(--text-xl);
-  --weight-light: var(--weight-regular);
-  --weight-medium: var(--weight-semibold);
-  --letter-spacing-tight: var(--letter-spacing-heading);
-  --letter-spacing-brand: var(--letter-spacing-display);
-  --letter-spacing-label: var(--letter-spacing-normal);
-  --space-10: var(--space-7);
-  --space-11: var(--space-7);
-  --space-12: var(--space-7);
-  --space-14: var(--space-8);
-  --space-16: var(--space-8);
-  --radius-sm-token: var(--radius-control);
-  --radius-md-token: var(--radius-card);
-  --radius-lg-token: var(--radius-card);
-  --radius-xl-token: var(--radius-card);
-  --radius-2xl-token: var(--radius-card);
-  --radius-pill-token: var(--radius-control);
-  --radius-modal-token: var(--radius-modal);
 }
 
 @media (min-width: 37.5rem) {
   :root {
     --page-gutter: var(--space-5);
+    --page-top-space: var(--space-5);
+    --page-section-space: var(--space-6);
+    --page-content-gap: var(--space-5);
+    --card-padding: var(--space-5);
   }
 }
 
 @media (min-width: 52.5rem) {
   :root {
+    --page-bottom-space: var(--space-7);
     --page-section-space: var(--space-7);
-    --page-content-gap: var(--space-6);
   }
 }
 

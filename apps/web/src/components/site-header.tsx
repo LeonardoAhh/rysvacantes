@@ -1,6 +1,5 @@
 import type { ReactNode } from "react"
 import { buttonVariants } from "@workspace/ui/components/button"
-import { BrandMark } from "./brand-mark"
 import { routes } from "@/lib/routes"
 import "./site-header.css"
 
@@ -28,7 +27,6 @@ export function SiteHeader({
           className="site-header-brand"
           href={routes.home}
         >
-          <BrandMark className="site-header-brand-mark" />
           <span>ViñoPlastic</span>
         </a>
         {actionSlot ??

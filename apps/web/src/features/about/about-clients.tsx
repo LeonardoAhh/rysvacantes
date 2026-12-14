@@ -11,10 +11,10 @@ export function AboutClients() {
             <img
               alt={client.name}
               decoding="async"
-              height={48}
+              height={client.height}
               loading="lazy"
               src={client.image}
-              width={120}
+              width={client.width}
             />
           </li>
         ))}
