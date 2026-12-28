@@ -31,8 +31,7 @@ async function submitActivity(activity: PublicActivity) {
 
 function canRecord(path: string) {
   return (
-    publicSiteRoutes.includes(path) &&
-    window.location.origin === siteOrigin
+    publicSiteRoutes.includes(path) && window.location.origin === siteOrigin
   )
 }
 

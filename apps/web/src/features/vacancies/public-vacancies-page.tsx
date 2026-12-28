@@ -24,14 +24,9 @@ import { ErrorState } from "@/components/error-state"
 import { PublicFooter } from "@/components/public-footer"
 import { PublicHeader } from "@/components/public-header"
 import "@/components/public-page-shell.css"
-import {
-  instantTransition,
-  motionDistance,
-  motionDuration,
-  motionEase,
-} from "@/lib/motion"
+import { crossFade } from "@/lib/motion"
 import { routes, vacanciesListAnchorId } from "@/lib/routes"
-import { getVacancyJobPostingData } from "@/lib/seo"
+import { syncPageSeo, syncVacancySeo } from "@/lib/page-seo"
 import { listPublicAreas, vacancySearchMaxLength } from "./public-vacancy-api"
 import {
   useDebouncedValue,
@@ -75,16 +70,7 @@ export function PublicVacanciesPage() {
   const loading = listing.loading || search !== debouncedSearch
   const showListSkeleton = loading && listing.vacancies.length === 0
   const hasFilters = Boolean(search.trim()) || area !== allAreasValue
-  const swapMotion = reducedMotion
-    ? { initial: false as const, transition: instantTransition }
-    : {
-        initial: { opacity: 0, y: motionDistance.sm },
-        exit: { opacity: 0, y: -motionDistance.sm },
-        transition: {
-          duration: motionDuration.fast,
-          ease: motionEase.standard,
-        },
-      }
+  const swapMotion = crossFade(reducedMotion)
   const listingStateKey = listing.error
     ? "error"
     : showListSkeleton
@@ -110,24 +96,9 @@ export function PublicVacanciesPage() {
   }, [areasRevision])
 
   useEffect(() => {
-    const existing = document.querySelector("script[data-vacancy-seo]")
-    if (!detail.open || !detail.vacancy) {
-      existing?.remove()
-      return
-    }
-    const script =
-      existing instanceof HTMLScriptElement
-        ? existing
-        : document.createElement("script")
-    script.type = "application/ld+json"
-    script.dataset.vacancySeo = "true"
-    script.textContent = JSON.stringify(
-      getVacancyJobPostingData(detail.vacancy)
-    )
-    if (!script.isConnected) document.head.append(script)
-    return () => {
-      script.remove()
-    }
+    if (!detail.open || !detail.vacancy) return
+    syncVacancySeo(detail.vacancy)
+    return () => syncPageSeo(routes.vacancies)
   }, [detail.open, detail.vacancy])
 
   const openWhatsAppDialog = useCallback(
@@ -168,7 +139,7 @@ export function PublicVacanciesPage() {
       <PublicHeader currentPage="vacancies" />
 
       <main
-        className="public-vacancies-main page-container"
+        className="page-main page-container"
         id="vacancies-content"
         tabIndex={-1}
       >
@@ -180,9 +151,9 @@ export function PublicVacanciesPage() {
               Reclutamiento.
             </p>
           </div>
-          <a className="public-vacancies-transport-link" href={routes.transport}>
+          <a className="text-link" href={routes.transport}>
             <BusFront aria-hidden="true" />
-            <span>Ver rutas de transporte</span>
+            <span>Transporte para personal contratado</span>
           </a>
         </header>
 
@@ -201,10 +172,10 @@ export function PublicVacanciesPage() {
               Listado de vacantes
             </h2>
 
-            <div className="public-filter-bar">
-              <div className="public-filter-field">
+            <div className="filter-bar">
+              <div className="filter-field">
                 <label
-                  className="public-filter-label"
+                  className="filter-label"
                   htmlFor="public-vacancies-search"
                 >
                   Buscar puesto
@@ -225,11 +196,8 @@ export function PublicVacanciesPage() {
                 />
               </div>
 
-              <div className="public-filter-field">
-                <label
-                  className="public-filter-label"
-                  htmlFor="public-vacancies-area"
-                >
+              <div className="filter-field">
+                <label className="filter-label" htmlFor="public-vacancies-area">
                   Área
                 </label>
                 <Select
@@ -274,13 +242,13 @@ export function PublicVacanciesPage() {
                 className="public-vacancies-count tabular-nums"
               >
                 {showListSkeleton ? (
-                  <Skeleton className="public-vacancies-count-skeleton" />
+                  <Skeleton className="skeleton-line w-24" />
                 ) : (
                   <AnimatePresence initial={false} mode="wait">
                     <motion.span
-                      animate={{ opacity: 1, y: 0 }}
+                      animate={{ opacity: 1 }}
                       key={listing.total}
-                      style={{ display: "inline-block" }}
+                      className="inline-block"
                       {...swapMotion}
                     >
                       {listing.total}{" "}
@@ -294,7 +262,7 @@ export function PublicVacanciesPage() {
 
           <AnimatePresence initial={false} mode="wait">
             <motion.div
-              animate={{ opacity: 1, y: 0 }}
+              animate={{ opacity: 1 }}
               key={listingStateKey}
               {...swapMotion}
             >
@@ -325,7 +293,7 @@ export function PublicVacanciesPage() {
                   ))}
                 </ul>
               ) : (
-                <Empty className="public-vacancies-empty">
+                <Empty>
                   <EmptyHeader>
                     <EmptyMedia variant="icon">
                       <BriefcaseBusiness aria-hidden="true" />
@@ -351,7 +319,7 @@ export function PublicVacanciesPage() {
                       Limpiar filtros
                     </Button>
                   ) : (
-                    <a className="public-text-link" href={routes.contact}>
+                    <a className="text-link" href={routes.contact}>
                       Hablar con Reclutamiento
                     </a>
                   )}

@@ -1,10 +1,8 @@
 import { ArrowUpRight, BusFront, MapPin, Phone } from "lucide-react"
 import { motion, useReducedMotion } from "motion/react"
 import { buttonVariants } from "@workspace/ui/components/button"
-import {
-  transportRoutes,
-  transportShifts,
-} from "@/features/transport/transport-routes"
+import { useSiteSettings } from "@/features/settings/site-settings-store"
+import { transportShifts } from "@/features/transport/transport-routes"
 import { companyLocation } from "@/lib/company-location"
 import {
   instantTransition,
@@ -13,37 +11,40 @@ import {
   motionEase,
   motionStagger,
 } from "@/lib/motion"
-import { recruitmentPhones } from "@/lib/recruitment-contact"
 import { routes } from "@/lib/routes"
 import "./hero-section.css"
 
-const routeCount = transportRoutes.length
 const shiftCount = transportShifts.length
-const phoneCount = recruitmentPhones.length
 
-const plantLinks = [
-  {
-    href: routes.about,
-    icon: MapPin,
-    title: "Ubicación y empresa",
-    detail: `${companyLocation.street}, ${companyLocation.industrialPark}.`,
-  },
-  {
-    href: routes.transport,
-    icon: BusFront,
-    title: "Rutas de transporte",
-    detail: `${routeCount} rutas activas con horarios para ${shiftCount} turnos.`,
-  },
-  {
-    href: routes.contact,
-    icon: Phone,
-    title: "Atención directa",
-    detail: `${phoneCount} líneas activas por WhatsApp.`,
-  },
-] as const
+const getPlantLinks = (routeCount: number, phoneCount: number) =>
+  [
+    {
+      href: routes.about,
+      icon: MapPin,
+      title: "Ubicación y empresa",
+      detail: `${companyLocation.street}, ${companyLocation.industrialPark}.`,
+    },
+    {
+      href: routes.transport,
+      icon: BusFront,
+      title: "Rutas de transporte",
+      detail: `Para personal contratado: ${routeCount} rutas en ${shiftCount} turnos.`,
+    },
+    {
+      href: routes.contact,
+      icon: Phone,
+      title: "Atención directa",
+      detail: `${phoneCount} líneas activas por WhatsApp.`,
+    },
+  ] as const
 
 export function HeroSection() {
   const reducedMotion = useReducedMotion()
+  const { contact, transport } = useSiteSettings()
+  const plantLinks = getPlantLinks(
+    transport.routes.length,
+    contact.phones.length
+  )
 
   return (
     <section
@@ -60,14 +61,17 @@ export function HeroSection() {
           Reclutamiento.
         </p>
         <div className="public-action-row">
-          <a className={buttonVariants({ variant: "default" })} href={routes.vacancies}>
+          <a
+            className={buttonVariants({ variant: "default" })}
+            href={routes.vacancies}
+          >
             Ver vacantes
           </a>
           <a
             className={buttonVariants({ variant: "brandOutline" })}
-            href={routes.transport}
+            href={routes.interview}
           >
-            Ver rutas de transporte
+            Agendar entrevista
           </a>
         </div>
       </div>
@@ -88,23 +92,8 @@ export function HeroSection() {
             <h2 className="hero-plant-title" id="hero-plant-title">
               Planta {companyLocation.state}
             </h2>
-            <p className="hero-plant-place">
-              {companyLocation.industrialPark} · {companyLocation.locality}
-            </p>
+            <p className="hero-plant-place">{companyLocation.locality}</p>
           </div>
-
-          <dl className="hero-plant-metrics">
-            <div className="hero-plant-metric">
-              <dt>Transporte de personal</dt>
-              <dd className="tabular-nums">
-                {routeCount} rutas · {shiftCount} turnos
-              </dd>
-            </div>
-            <div className="hero-plant-metric">
-              <dt>WhatsApp</dt>
-              <dd className="tabular-nums">{phoneCount} líneas</dd>
-            </div>
-          </dl>
         </div>
 
         <ul className="hero-plant-list">

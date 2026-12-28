@@ -32,7 +32,7 @@ function ContactFieldRow({ label, value, href, external }: ContactField) {
             aria-label={
               external ? `${value} (se abre en otra ventana)` : undefined
             }
-            className="contact-profile-link"
+            className="text-link"
             href={href}
             rel={external ? "noopener noreferrer" : undefined}
             target={external ? "_blank" : undefined}
@@ -63,7 +63,7 @@ export function ContactProfileCard({
   return (
     <article
       aria-labelledby={headingId}
-      className={cn("contact-profile-card", className)}
+      className={cn("surface-card contact-profile-card", className)}
       data-slot="contact-profile-card"
       {...props}
     >

@@ -25,7 +25,11 @@ export function AboutIntroduction() {
         </h1>
         <nav aria-label="Secciones de Empresa" className="about-anchors">
           {aboutCopy.anchors.map((anchor) => (
-            <a className="about-anchor-link" href={anchor.href} key={anchor.href}>
+            <a
+              className="about-anchor-link"
+              href={anchor.href}
+              key={anchor.href}
+            >
               {anchor.label}
             </a>
           ))}
@@ -112,11 +116,11 @@ export function AboutPurpose() {
           {aboutCopy.purpose.title}
         </h2>
         <div className="about-purpose-grid">
-          <article className="about-card">
+          <article className="surface-card about-card">
             <h3>Misión</h3>
             <p>{aboutCopy.purpose.mission}</p>
           </article>
-          <article className="about-card">
+          <article className="surface-card about-card">
             <h3>Visión</h3>
             <p>{aboutCopy.purpose.vision}</p>
           </article>
@@ -173,7 +177,7 @@ export function AboutQuality() {
           </h2>
           <p>{aboutCopy.quality.description}</p>
         </div>
-        <div className="about-card about-quality-card">
+        <div className="surface-card about-card about-quality-card">
           <h3>{aboutCopy.quality.cardTitle}</h3>
           <ul>
             {qualityBenefits.map((benefit) => (

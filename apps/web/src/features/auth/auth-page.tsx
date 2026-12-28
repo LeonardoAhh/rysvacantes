@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react"
 import { AlertCircle } from "lucide-react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
+import { Alert, AlertDescription } from "@workspace/ui/components/alert"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
@@ -13,7 +14,7 @@ import {
   motionEase,
 } from "@/lib/motion"
 import { useNavigate } from "@/lib/navigation-context"
-import { authReturnQueryParam, routes } from "@/lib/routes"
+import { adminRoutes, authReturnQueryParam, routes } from "@/lib/routes"
 import { supabase } from "@/lib/supabase"
 import { emailForUsername } from "./auth-credentials"
 import { useAuthUser } from "./use-auth-user"
@@ -27,11 +28,11 @@ export function AuthPage() {
   const [password, setPassword] = useState("")
   const [submitting, setSubmitting] = useState(false)
   const [feedback, setFeedback] = useState("")
-  const afterAuthPath =
-    new URLSearchParams(window.location.search).get(authReturnQueryParam) ===
-    routes.analytics
-      ? routes.analytics
-      : routes.dashboard
+  const returnPath =
+    new URLSearchParams(window.location.search).get(authReturnQueryParam) ?? ""
+  const afterAuthPath = adminRoutes.includes(returnPath)
+    ? returnPath
+    : routes.dashboard
   const notice =
     feedback ||
     (auth.status === "unavailable"
@@ -89,11 +90,18 @@ export function AuthPage() {
         Saltar al contenido
       </a>
       <SiteHeader
-        action={{ href: routes.home, label: "Volver al sitio", variant: "link" }}
+        action={{
+          href: routes.home,
+          label: "Volver al sitio",
+          variant: "link",
+        }}
       />
 
       <main className="auth-page" id="auth-content" tabIndex={-1}>
-        <section aria-labelledby="auth-title" className="auth-card">
+        <section
+          aria-labelledby="auth-title"
+          className="surface-card auth-card"
+        >
           <h1 id="auth-title">Iniciar sesión</h1>
           <p className="auth-subtitle">
             Acceso para el equipo que gestiona las vacantes.
@@ -151,18 +159,16 @@ export function AuthPage() {
             {notice && (
               <motion.div
                 animate={{ opacity: 1, y: 0 }}
-                className="auth-notice"
+                className="auth-notice-wrap"
                 exit={
                   reducedMotion
                     ? undefined
                     : { opacity: 0, y: -motionDistance.sm }
                 }
-                id="auth-feedback"
                 initial={
                   reducedMotion ? false : { opacity: 0, y: -motionDistance.sm }
                 }
                 key={notice}
-                role="alert"
                 transition={
                   reducedMotion
                     ? instantTransition
@@ -172,8 +178,10 @@ export function AuthPage() {
                       }
                 }
               >
-                <AlertCircle aria-hidden="true" />
-                <p>{notice}</p>
+                <Alert id="auth-feedback" variant="destructive">
+                  <AlertCircle aria-hidden="true" />
+                  <AlertDescription>{notice}</AlertDescription>
+                </Alert>
               </motion.div>
             )}
           </AnimatePresence>

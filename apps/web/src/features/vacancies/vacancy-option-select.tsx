@@ -7,7 +7,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select"
-import { vacancyOptions, type VacancyOptionField } from "./vacancy-options"
+import { useSiteSettings } from "@/features/settings/site-settings-store"
+import { getVacancyOptions, type VacancyOptionField } from "./vacancy-options"
 import { vacancyTextFields } from "./vacancy-form-validation"
 import { getVacancyFieldId } from "./vacancy-form-steps"
 
@@ -29,7 +30,8 @@ export function VacancyOptionSelect({
   onBlur: () => void
 }) {
   const id = getVacancyFieldId(field)
-  const options: readonly string[] = vacancyOptions[field]
+  useSiteSettings() // re-render when the catalogs load or change
+  const options = getVacancyOptions(field)
   const hasLegacyValue = value !== "" && !options.includes(value)
   const description =
     [describedBy, error ? `${id}-error` : undefined]
@@ -47,7 +49,6 @@ export function VacancyOptionSelect({
         aria-describedby={description}
         aria-invalid={Boolean(error)}
         aria-required={!optional}
-        className="vacancy-select-trigger"
         id={id}
         onBlur={onBlur}
       >

@@ -3,45 +3,15 @@
   background: var(--color-canvas);
 }
 
-.route-skeleton-header {
-  display: flex;
-  min-height: var(--space-8);
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  border-bottom: var(--border-width) solid var(--color-hairline);
-}
-
-.route-skeleton-brand {
-  width: var(--container-filter-compact);
-  height: var(--space-6);
-}
-
-.route-skeleton-action {
-  width: var(--space-8);
-  height: var(--size-touch);
-  border-radius: var(--radius-control);
-}
-
 .route-skeleton-content {
   display: grid;
-  justify-items: start;
-  gap: var(--space-5);
-  padding-block: var(--page-section-space);
-}
-
-.route-skeleton-title {
-  width: min(75vw, var(--container-narrow));
-  height: var(--size-touch);
-}
-
-.route-skeleton-copy {
-  width: min(65vw, var(--container-narrow));
-  height: var(--space-4);
+  align-content: start;
+  gap: var(--space-2);
 }
 
 .route-skeleton-panel {
   width: 100%;
+  margin-top: var(--page-content-gap);
   height: var(--media-map-height);
   border-radius: var(--radius-card);
 }

@@ -97,10 +97,7 @@ function MetricLinePanel({
 
   if (!summary && pending) {
     return (
-      <Skeleton
-        aria-hidden="true"
-        className="site-analytics-trend-skeleton"
-      />
+      <Skeleton aria-hidden="true" className="site-analytics-trend-skeleton" />
     )
   }
 
@@ -204,7 +201,7 @@ export function SiteAnalyticsChart({
   return (
     <section
       aria-labelledby="site-analytics-chart-title"
-      className="site-analytics-chart"
+      className="surface-card site-analytics-chart"
     >
       <Tabs
         onValueChange={(value) => {

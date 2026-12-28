@@ -1,7 +1,9 @@
+import { useState } from "react"
 import { Check } from "lucide-react"
 import { Checkbox } from "@workspace/ui/components/checkbox"
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
+import { Textarea } from "@workspace/ui/components/textarea"
 import {
   legalBenefitsLabel,
   parseBenefitSelection,
@@ -24,6 +26,8 @@ export function VacancyBenefitsField({
   onBlur,
 }: VacancyBenefitsFieldProps) {
   const selection = parseBenefitSelection(value)
+  const [showOther] = useState(() => selection.other.length > 0)
+  const [otherText, setOtherText] = useState(() => selection.other.join("\n"))
 
   function updateSelection(next: Partial<BenefitSelection>) {
     onChange(serializeBenefitSelection({ ...selection, ...next }))
@@ -100,6 +104,38 @@ export function VacancyBenefitsField({
             />
             <span aria-hidden="true">%</span>
           </div>
+        </div>
+      )}
+      {showOther && (
+        <div className="vacancy-form-field">
+          <Label htmlFor="vacancy-other-benefits">
+            Otras prestaciones guardadas (una por renglón)
+          </Label>
+          <Textarea
+            aria-invalid={Boolean(error)}
+            id="vacancy-other-benefits"
+            onBlur={() => {
+              const cleaned = otherText
+                .split(/\r?\n/)
+                .map((line) => line.replace(/\s+/g, " ").trim())
+                .filter(Boolean)
+              setOtherText(cleaned.join("\n"))
+              updateSelection({ other: cleaned })
+              onBlur()
+            }}
+            onChange={(event) => {
+              const raw = event.target.value
+              setOtherText(raw)
+              updateSelection({
+                other: raw
+                  .split(/\r?\n/)
+                  .map((line) => line.replace(/\s+/g, " ").trim())
+                  .filter(Boolean),
+              })
+            }}
+            rows={3}
+            value={otherText}
+          />
         </div>
       )}
       <VacancyFieldError field="vacancy-benefits" message={error} />

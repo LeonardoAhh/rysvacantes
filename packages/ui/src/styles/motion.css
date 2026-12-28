@@ -1,0 +1,190 @@
+/*
+ * Movement ported from the Recruitment workspace ("Planta"): content leaves the nozzle sideways and
+ * cards are extruded left to right. Every animation plays once, on entry or on a user action, and
+ * reduced motion turns them all off (bottom of this file).
+ */
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateX(calc(-1 * var(--space-3)));
+  }
+}
+
+@keyframes fade-enter {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Sweep that reveals the card without moving layout; the negative inset leaves room for focus rings. */
+@keyframes card-enter {
+  from {
+    opacity: 0.4;
+    clip-path: inset(
+      calc(-1 * var(--space-5)) 100% calc(-1 * var(--space-5))
+        calc(-1 * var(--space-5))
+    );
+  }
+  to {
+    clip-path: inset(calc(-1 * var(--space-5)));
+  }
+}
+
+/* Inline notices (field errors): fade in and rise 4 px, without shaking. */
+@keyframes rise-enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-1));
+  }
+}
+
+/* Surfaces that replace content (error states). */
+@keyframes surface-enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-2));
+  }
+}
+
+/* Check marks are traced left to right. */
+@keyframes check-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+/* Only main moves: a transformed ancestor would carry the fixed header and bottom bar with it. */
+.page-enter main {
+  animation: page-enter var(--duration-layout) var(--easing-emphasized)
+    backwards;
+}
+
+/* Back and forward show a page already seen: fade only, no slide or cascade. */
+.page-enter[data-return] main {
+  animation-name: fade-enter;
+}
+
+/* Cascade by position (--card-order, set by lists), up to the fifth card. */
+.surface-card {
+  animation: card-enter var(--duration-layout) var(--easing-emphasized)
+    backwards;
+  animation-delay: calc(var(--stagger) * (min(var(--card-order, 0), 4) + 1));
+}
+
+.page-enter[data-return] .surface-card,
+.surface-card:has([data-slot="skeleton"]) {
+  animation: none;
+}
+
+:is([data-slot="field-error"], .motion-rise) {
+  animation: rise-enter var(--duration-fast) var(--easing-emphasized);
+}
+
+/* Content that replaces its skeleton: a plain cross-fade, no movement. */
+.motion-fade {
+  animation: fade-enter var(--duration-base) var(--easing-emphasized) backwards;
+}
+
+/* A placeholder never extrudes or fades on its own: only the content that replaces it enters.
+   (Skeleton cards above; the entering main already fades in its skeletons.) */
+.page-enter main [data-slot="skeleton"] {
+  animation: none;
+}
+
+.motion-surface {
+  animation: surface-enter var(--duration-base) var(--easing-emphasized)
+    backwards;
+}
+
+[data-slot="checkbox-indicator"] svg {
+  animation: check-draw var(--duration-base) var(--easing-emphasized) backwards;
+}
+
+.motion-confirm {
+  animation: check-draw var(--duration-base) var(--easing-emphasized)
+    var(--duration-fast) backwards;
+}
+
+/* Menus, selects and popovers come out of their trigger's side. */
+:is(
+  [data-slot="select-content"],
+  [data-slot="dropdown-menu-content"],
+  [data-slot="dropdown-menu-sub-content"],
+  [data-slot="popover-content"]
+) {
+  transition-property: opacity, scale, translate;
+
+  &:is([data-starting-style], [data-ending-style]) {
+    scale: 0.98;
+  }
+
+  &[data-side="bottom"][data-starting-style] {
+    translate: 0 calc(-1 * var(--space-1));
+  }
+
+  &[data-side="top"][data-starting-style] {
+    translate: 0 var(--space-1);
+  }
+
+  &[data-side="left"][data-starting-style] {
+    translate: var(--space-1) 0;
+  }
+
+  &[data-side="right"][data-starting-style] {
+    translate: calc(-1 * var(--space-1)) 0;
+  }
+}
+
+/*
+ * Scroll hint (named apart from tw-animate-css's scroll-fade utilities): a short fade at the bottom of an inner scroll area says there is more below and
+ * clears on reaching the end. If the area does not scroll its timeline is inactive: no mask.
+ */
+@property --scroll-hint {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes scroll-hint {
+  from {
+    --scroll-hint: var(--space-3);
+  }
+  to {
+    --scroll-hint: 0px;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroll-hint {
+    mask-image: linear-gradient(
+      to bottom,
+      var(--color-ink) calc(100% - var(--scroll-hint)),
+      transparent
+    );
+    animation: scroll-hint linear both;
+    animation-timeline: scroll(self block);
+    animation-range: calc(100% - var(--space-6)) 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter main,
+  .surface-card,
+  :is([data-slot="field-error"], .motion-rise),
+  .motion-surface,
+  .motion-fade,
+  [data-slot="checkbox-indicator"] svg,
+  .motion-confirm {
+    animation: none;
+  }
+
+  :is(
+    [data-slot="select-content"],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="popover-content"]
+  ) {
+    transition: none;
+  }
+}

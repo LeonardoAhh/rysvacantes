@@ -1,18 +1,20 @@
-import { useId, useRef, useState } from "react"
+import { useId, useState } from "react"
 import {
   BarChart3,
   BriefcaseBusiness,
+  CalendarCheck,
+  Settings,
   Globe,
   Menu,
-  X,
 } from "lucide-react"
-import { AnimatePresence, motion, useReducedMotion } from "motion/react"
+import { Button } from "@workspace/ui/components/button"
 import {
-  instantTransition,
-  motionDistance,
-  motionDuration,
-  motionEase,
-} from "@/lib/motion"
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@workspace/ui/components/sheet"
 import { SignOutButton } from "@/features/auth/sign-out-button"
 import { routes } from "@/lib/routes"
 import "./admin-sidebar.css"
@@ -24,9 +26,19 @@ const adminLinks = [
     icon: BriefcaseBusiness,
   },
   {
+    href: routes.appointments,
+    label: "Citas",
+    icon: CalendarCheck,
+  },
+  {
     href: routes.analytics,
     label: "Visitas",
     icon: BarChart3,
+  },
+  {
+    href: routes.settings,
+    label: "Configuración",
+    icon: Settings,
   },
 ] as const
 
@@ -48,7 +60,7 @@ function AdminNavigation({
   return (
     <nav
       aria-label="Navegación de administración"
-      className="admin-sidebar-nav"
+      className="admin-sidebar-nav scroll-hint"
       id={id}
     >
       <section aria-labelledby={panelTitleId} className="admin-sidebar-group">
@@ -99,67 +111,41 @@ function AdminBrand({ className }: { className: string }) {
 }
 
 export function AdminSidebar({ activePath }: { activePath: AdminPath }) {
-  const reducedMotion = useReducedMotion()
   const [menuOpen, setMenuOpen] = useState(false)
-  const menuToggleRef = useRef<HTMLButtonElement>(null)
-  const ToggleIcon = menuOpen ? X : Menu
 
   return (
     <>
-      <header
-        className="admin-mobile-header"
-        onKeyDown={(event) => {
-          if (event.key === "Escape" && menuOpen) {
-            setMenuOpen(false)
-            menuToggleRef.current?.focus()
-          }
-        }}
-      >
+      <header className="admin-mobile-header">
         <AdminBrand className="admin-sidebar-brand" />
-        <button
-          aria-controls="admin-mobile-navigation"
-          aria-expanded={menuOpen}
-          className="admin-menu-toggle"
-          onClick={() => setMenuOpen((open) => !open)}
-          ref={menuToggleRef}
-          type="button"
-        >
-          <ToggleIcon aria-hidden="true" />
-          <span>{menuOpen ? "Cerrar" : "Menú"}</span>
-        </button>
-        <AnimatePresence initial={false}>
-          {menuOpen && (
-            <motion.div
-              animate={{ opacity: 1, y: 0 }}
-              className="admin-mobile-navigation"
-              exit={
-                reducedMotion
-                  ? undefined
-                  : { opacity: 0, y: -motionDistance.sm }
-              }
-              id="admin-mobile-navigation"
-              initial={
-                reducedMotion ? false : { opacity: 0, y: -motionDistance.sm }
-              }
-              transition={
-                reducedMotion
-                  ? instantTransition
-                  : {
-                      duration: motionDuration.fast,
-                      ease: motionEase.emphasized,
-                    }
-              }
-            >
+        <Sheet onOpenChange={setMenuOpen} open={menuOpen}>
+          <SheetTrigger
+            render={
+              <Button
+                aria-expanded={menuOpen}
+                className="admin-menu-toggle"
+                type="button"
+                variant="outline"
+              />
+            }
+          >
+            <Menu aria-hidden="true" />
+            <span>Menú</span>
+          </SheetTrigger>
+          <SheetContent className="admin-mobile-sheet" side="right">
+            <SheetHeader className="admin-mobile-sheet-header">
+              <SheetTitle>Panel de administración</SheetTitle>
+            </SheetHeader>
+            <div className="admin-mobile-sheet-body scroll-hint">
               <AdminNavigation
                 activePath={activePath}
                 onNavigate={() => setMenuOpen(false)}
               />
-              <div className="admin-sidebar-footer">
-                <SignOutButton />
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+            </div>
+            <div className="admin-sidebar-footer admin-mobile-sheet-footer">
+              <SignOutButton />
+            </div>
+          </SheetContent>
+        </Sheet>
       </header>
 
       <aside aria-label="Panel de administración" className="admin-sidebar">

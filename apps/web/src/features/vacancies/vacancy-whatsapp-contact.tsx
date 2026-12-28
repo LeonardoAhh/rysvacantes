@@ -1,3 +1,4 @@
+import { useSiteSettings } from "@/features/settings/site-settings-store"
 import {
   Dialog,
   DialogContent,
@@ -6,10 +7,7 @@ import {
   DialogTitle,
 } from "@workspace/ui/components/dialog"
 import { WhatsAppLink } from "@/components/whatsapp-link"
-import {
-  getVacancyWhatsAppMessage,
-  recruitmentPhones,
-} from "@/lib/recruitment-contact"
+import { getVacancyWhatsAppMessage } from "@/lib/recruitment-contact"
 import { vacancyWhatsAppCopy } from "./vacancy-whatsapp-copy"
 import type { Vacancy } from "./vacancy-types"
 import "./vacancy-whatsapp-contact.css"
@@ -27,6 +25,7 @@ export function VacancyWhatsAppDialog({
   open,
   vacancy,
 }: VacancyWhatsAppDialogProps) {
+  const { contact } = useSiteSettings()
   return (
     <Dialog
       onOpenChange={onOpenChange}
@@ -42,7 +41,7 @@ export function VacancyWhatsAppDialog({
         </DialogHeader>
         {vacancy && (
           <ul className="vacancy-whatsapp-options">
-            {recruitmentPhones.map(({ label, number, whatsapp }) => (
+            {contact.phones.map(({ label, number, whatsapp }) => (
               <li key={whatsapp}>
                 <WhatsAppLink
                   label={label}

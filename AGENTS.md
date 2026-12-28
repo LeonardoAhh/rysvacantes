@@ -35,7 +35,7 @@ Para cualquier tarea de diseño, interfaz, copy, responsive, accesibilidad o hig
 
 1. **Sistema cerrado de tokens (sin inventar):**
    - **Máximo 5 familias de color:** Neutro, Marca (`#103672`), Error (`#7f1d1d`), Éxito (`#0f4526`) y Aviso (`#5c3b00`). Prohibido usar `color-mix()` o literales `#`, `rgb()`, `hsl()` fuera de `tokens.css`.
-   - **Máximo 5 tamaños de fuente (Sofia Sans):** `--text-sm` (14 px), `--text-base` (16 px), `--text-lg` (20 px), `--text-xl` (26 px) y `--text-display` (`clamp(2rem, 2.2vw + 1.4rem, 2.75rem)`).
+   - **Máximo 5 tamaños de fuente (Sofia Sans):** `--text-sm` (13 px), `--text-base` (15 px), `--text-lg` (18 px), `--text-xl` (22 px) y `--text-display` (`clamp(1.75rem, 1.8vw + 1.25rem, 2.25rem)`). Campos editables táctiles fijan mínimo `16 px` (`1rem`) contra auto-zoom en iOS.
    - **Máximo 3 pesos de fuente:** `--weight-regular` (`400`), `--weight-semibold` (`600`) y `--weight-bold` (`700`).
    - **Escala única de espacio y padding (base 4 px):** `--space-1` a `--space-9` (4, 8, 12, 16, 24, 32, 48, 64, 96 px). Prohibido inventar paddings o gaps fuera de esa escala.
 2. **Cero monolitos y límite estricto de tamaño:**

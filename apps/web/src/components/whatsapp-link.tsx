@@ -1,5 +1,8 @@
 import { WhatsAppIcon } from "@/components/profile/whatsapp-icon"
-import { getWhatsAppUrl, type RecruitmentPhone } from "@/lib/recruitment-contact"
+import {
+  getWhatsAppUrl,
+  type RecruitmentPhone,
+} from "@/lib/recruitment-contact"
 import { cn } from "@/lib/utils"
 import "./whatsapp-link.css"
 

@@ -3,10 +3,6 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-content: space-between;
   gap: var(--space-3) var(--space-2);
-  border: var(--border-width) solid var(--color-hairline);
-  border-radius: var(--radius-card);
-  background: var(--color-card);
-  padding: var(--card-padding);
   transition: border-color var(--duration-fast) var(--easing-standard);
 }
 
@@ -23,11 +19,7 @@
 }
 
 .vacancy-card-title h3 {
-  margin: 0;
   color: var(--color-ink);
-  font-size: var(--text-lg);
-  font-weight: var(--weight-bold);
-  line-height: var(--line-height-subheading);
   overflow-wrap: anywhere;
 }
 
@@ -60,15 +52,13 @@
   font-size: var(--text-sm);
 }
 
-.vacancy-card-meta span,
-.vacancy-deadline {
+.vacancy-card-meta span {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
 }
 
-.vacancy-card-meta svg,
-.vacancy-deadline svg {
+.vacancy-card-meta svg {
   width: var(--size-icon-sm);
   height: var(--size-icon-sm);
   flex: 0 0 auto;
@@ -82,11 +72,6 @@
   align-self: end;
   flex-wrap: wrap;
   gap: var(--space-2);
-}
-
-.vacancy-deadline {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
 }
 
 .vacancy-card-actions {

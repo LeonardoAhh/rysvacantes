@@ -2,15 +2,11 @@
   display: grid;
   gap: var(--space-4);
   border-top: var(--border-width) solid var(--color-hairline);
-  padding-top: var(--space-5);
+  padding-top: var(--space-4);
 }
 
 .about-clients h3 {
-  margin: 0;
   color: var(--color-ink);
-  font-size: var(--text-lg);
-  font-weight: var(--weight-bold);
-  line-height: var(--line-height-subheading);
 }
 
 .about-clients-grid {
@@ -27,7 +23,7 @@
   min-height: var(--space-8);
   place-items: center;
   border: var(--border-width) solid var(--color-hairline);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-field);
   background: var(--color-card);
   padding: var(--space-3);
 }

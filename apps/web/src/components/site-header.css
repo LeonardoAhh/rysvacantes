@@ -31,18 +31,12 @@
 }
 
 .site-header-action-button {
-  min-height: var(--size-touch);
-  flex: 0 0 auto;
-  border-radius: var(--radius-control);
   padding-inline: var(--space-4);
-  background: var(--color-brand);
-  color: var(--color-on-brand);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
   text-decoration: none;
 }
 
-.site-header-action-link {
+.site-header-action-link,
+.public-mobile-about-link {
   display: inline-flex;
   min-height: var(--size-touch);
   align-items: center;
@@ -51,6 +45,13 @@
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
   text-decoration: none;
+}
+
+.public-mobile-about-link[aria-current="page"] {
+  color: var(--color-brand);
+  font-weight: var(--weight-bold);
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
 }
 
 .public-header-actions {
@@ -63,87 +64,83 @@
   display: none;
 }
 
-.public-mobile-nav {
-  display: block;
-}
-
-.public-mobile-menu-trigger {
-  min-height: var(--size-touch);
-  gap: var(--space-2);
-  border: 0;
-  border-radius: var(--radius-control);
-  background: transparent;
-  padding-inline: var(--space-2);
-  color: var(--color-ink);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-}
-
-.public-mobile-menu-trigger[aria-expanded="true"],
-.public-mobile-menu-trigger:active {
-  background: transparent;
-  color: var(--color-brand);
-}
-
-.public-navigation-menu[data-slot="popover-content"] {
-  width: var(--container-menu);
-  max-width: calc(100vw - 2 * var(--page-gutter));
-  border-color: var(--color-border-strong);
-  border-radius: var(--radius-card);
-  padding: var(--space-2);
-}
-
-.public-navigation-menu nav {
+.public-mobile-bottom-nav {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--z-sticky);
   display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* Tight gutters so "Transporte" fits whole at 320 px. */
   gap: var(--space-1);
+  border-top: var(--border-width) solid var(--color-hairline);
+  background: var(--color-canvas);
+  padding: var(--space-2) max(var(--space-1), env(safe-area-inset-right))
+    calc(var(--space-2) + env(safe-area-inset-bottom))
+    max(var(--space-1), env(safe-area-inset-left));
 }
 
-.public-navigation-menu nav a {
+.public-mobile-bottom-link {
   display: flex;
+  min-width: 0;
   min-height: var(--size-touch);
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  border-radius: var(--radius-control);
-  padding-inline: var(--space-4);
+  justify-content: center;
+  gap: var(--space-1);
+  border-radius: var(--radius-field);
+  padding-inline: 0;
   color: var(--color-text-muted);
-  font-size: var(--text-base);
+  font-size: var(--text-sm);
   font-weight: var(--weight-regular);
+  line-height: var(--line-height-label);
   text-decoration: none;
+  transition:
+    background-color var(--duration-fast) var(--easing-standard),
+    color var(--duration-fast) var(--easing-standard);
 }
 
-.public-navigation-menu nav a:active {
+.public-mobile-bottom-link svg {
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+  flex: 0 0 auto;
+}
+
+.public-mobile-bottom-link span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.public-mobile-bottom-link:active {
   background: var(--color-surface);
   color: var(--color-ink);
 }
 
-.public-navigation-menu nav a[aria-current="page"] {
+/* Same weight as the rest: the tint and colour mark the page without widening the label. */
+.public-mobile-bottom-link[aria-current="page"] {
   background: var(--color-brand-tint);
   color: var(--color-brand);
-  font-weight: var(--weight-bold);
-  text-decoration: underline;
-  text-underline-offset: var(--space-1);
 }
 
 @media (hover: hover) {
-  .site-header-action-button:hover {
-    background: var(--color-brand-hover);
-    color: var(--color-on-brand);
-  }
-
-  .site-header-action-link:hover {
+  .site-header-action-link:hover,
+  .public-mobile-about-link:hover {
     color: var(--color-brand);
     text-decoration: underline;
     text-underline-offset: var(--space-1);
   }
 
-  .public-mobile-menu-trigger:hover {
-    background: transparent;
-    color: var(--color-brand);
-  }
-
-  .public-navigation-menu nav a:hover {
+  .public-mobile-bottom-link:hover {
     background: var(--color-surface);
     color: var(--color-ink);
+  }
+
+  .public-mobile-bottom-link[aria-current="page"]:hover {
+    background: var(--color-brand-tint);
+    color: var(--color-brand);
   }
 }
 
@@ -154,13 +151,13 @@
 
   .site-header-action-button {
     padding-inline: var(--space-5);
-    font-size: var(--text-base);
   }
 }
 
 @media (min-width: 52.5rem) {
   .site-header {
-    padding-block: calc(var(--space-3) + env(safe-area-inset-top)) var(--space-3);
+    padding-block: calc(var(--space-3) + env(safe-area-inset-top))
+      var(--space-3);
   }
 
   .site-header-inner {
@@ -196,7 +193,8 @@
     text-underline-offset: var(--space-2);
   }
 
-  .public-mobile-nav {
+  .public-mobile-about-link,
+  .public-mobile-bottom-nav {
     display: none;
   }
 }
@@ -208,9 +206,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .public-navigation-menu[data-slot="popover-content"],
+  .public-mobile-bottom-link,
   .public-desktop-nav a {
-    animation: none;
     transition: none;
   }
 }

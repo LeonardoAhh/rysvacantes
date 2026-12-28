@@ -60,7 +60,7 @@ export function AboutLocation() {
               <span>{companyLocation.industrialPark}</span>
               <a
                 aria-label="Abrir ubicación en Google Maps (se abre en otra ventana)"
-                className="public-text-link"
+                className="text-link"
                 href={companyMapUrl}
                 rel="noopener noreferrer"
                 target="_blank"

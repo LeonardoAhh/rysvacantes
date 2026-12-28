@@ -30,10 +30,7 @@ type WizardStepViewportProps = {
   direction: -1 | 0 | 1
   className?: string
   contentClassName?: string
-  contentProps?: Omit<
-    ComponentPropsWithoutRef<"div">,
-    "children" | "className"
-  >
+  contentProps?: Omit<ComponentPropsWithoutRef<"div">, "children" | "className">
   scrollRef?: RefObject<HTMLDivElement | null>
   children: ReactNode
 }
@@ -89,7 +86,7 @@ export function WizardStepViewport({
   return (
     <motion.div
       animate={height !== null ? { height } : undefined}
-      className={cn("wizard-step-viewport", className)}
+      className={cn("wizard-step-viewport scroll-hint", className)}
       data-resizing={resizing ? "true" : undefined}
       initial={false}
       onAnimationComplete={() => setResizing(false)}

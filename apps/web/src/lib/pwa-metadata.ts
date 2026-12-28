@@ -1,8 +1,7 @@
-import { routes } from "./routes"
+import { adminRoutes, routes } from "./routes"
 
 export function syncPwaMetadata(path: string) {
-  const isAdmin =
-    path === routes.auth || path === routes.dashboard || path === routes.analytics
+  const isAdmin = path === routes.auth || adminRoutes.includes(path)
   const manifestHref = isAdmin ? "/admin.webmanifest" : "/app.webmanifest"
   const faviconHref = isAdmin ? "/admin-icon.svg" : "/favicon.svg"
   const appleIconHref = isAdmin
@@ -10,7 +9,9 @@ export function syncPwaMetadata(path: string) {
     : "/apple-touch-icon.png"
   const appleTitle = isAdmin ? "Viño Admin" : "ViñoPlastic"
 
-  const manifest = document.querySelector<HTMLLinkElement>('link[rel="manifest"]')
+  const manifest = document.querySelector<HTMLLinkElement>(
+    'link[rel="manifest"]'
+  )
   if (manifest && manifest.getAttribute("href") !== manifestHref) {
     manifest.href = manifestHref
   }

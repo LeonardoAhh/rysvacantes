@@ -30,7 +30,11 @@ import {
 } from "@/lib/motion"
 import { routes } from "@/lib/routes"
 import { normalizeText } from "@/lib/text"
-import { transportRoutes, transportShifts } from "./transport-routes"
+import {
+  getSiteSettings,
+  useSiteSettings,
+} from "@/features/settings/site-settings-store"
+import { transportShifts, type TransportRoute } from "./transport-routes"
 import { TransportRouteCard } from "./transport-route-card"
 import "./transport-page.css"
 
@@ -47,7 +51,9 @@ function parseShiftParam(value: string | null): number | null {
 
 function getHashRouteId() {
   const raw = window.location.hash.replace(/^#/, "").trim()
-  return transportRoutes.some((route) => route.id === raw) ? raw : null
+  return getSiteSettings().transport.routes.some((route) => route.id === raw)
+    ? raw
+    : null
 }
 
 function readInitialTransportState() {
@@ -58,8 +64,12 @@ function readInitialTransportState() {
   return { query, shift, hashRouteId }
 }
 
-function filterRoutes(normalizedQuery: string, shift: number | null) {
-  return transportRoutes
+function filterRoutes(
+  routes: readonly TransportRoute[],
+  normalizedQuery: string,
+  shift: number | null
+) {
+  return routes
     .map((route) => ({
       ...route,
       visibleStops: route.stops
@@ -78,6 +88,7 @@ function filterRoutes(normalizedQuery: string, shift: number | null) {
 
 export function TransportPage() {
   const reducedMotion = useReducedMotion()
+  const transportRoutes = useSiteSettings().transport.routes
   const initial = useMemo(() => readInitialTransportState(), [])
   const [query, setQuery] = useState(initial.query)
   const [shift, setShift] = useState<number | null>(initial.shift)
@@ -85,7 +96,11 @@ export function TransportPage() {
     if (initial.hashRouteId) return [initial.hashRouteId]
     const initialNormalized = normalizeText(initial.query)
     if (initialNormalized || initial.shift !== null) {
-      const first = filterRoutes(initialNormalized, initial.shift)[0]
+      const first = filterRoutes(
+        getSiteSettings().transport.routes,
+        initialNormalized,
+        initial.shift
+      )[0]
       return first ? [first.id] : []
     }
     return []
@@ -93,17 +108,14 @@ export function TransportPage() {
 
   const normalizedQuery = normalizeText(query)
   const matchingRoutes = useMemo(
-    () => filterRoutes(normalizedQuery, shift),
-    [normalizedQuery, shift]
+    () => filterRoutes(transportRoutes, normalizedQuery, shift),
+    [transportRoutes, normalizedQuery, shift]
   )
 
   const hasActiveFilter = Boolean(normalizedQuery || shift !== null)
   const totalVisibleStops = useMemo(
     () =>
-      matchingRoutes.reduce(
-        (sum, route) => sum + route.visibleStops.length,
-        0
-      ),
+      matchingRoutes.reduce((sum, route) => sum + route.visibleStops.length, 0),
     [matchingRoutes]
   )
 
@@ -138,7 +150,11 @@ export function TransportPage() {
     setShift(nextShift)
     const nextNormalized = normalizeText(nextQuery)
     if (nextNormalized || nextShift !== null) {
-      const nextMatches = filterRoutes(nextNormalized, nextShift)
+      const nextMatches = filterRoutes(
+        transportRoutes,
+        nextNormalized,
+        nextShift
+      )
       setOpenRouteIds(nextMatches[0] ? [nextMatches[0].id] : [])
     } else {
       setOpenRouteIds([])
@@ -183,37 +199,39 @@ export function TransportPage() {
       <PublicHeader currentPage="transport" />
 
       <main
-        className="transport-main page-container"
+        className="page-main page-container"
         id="transport-content"
         tabIndex={-1}
       >
         <header className="transport-intro">
           <h1>Rutas de transporte</h1>
-          <p>Consulta las paradas y horarios de cada ruta por turno.</p>
+          <p>
+            Solo para personal contratado. Consulta las paradas y horarios de
+            cada ruta por turno.
+          </p>
         </header>
 
         <section
           aria-label="Filtrar rutas y paradas"
-          className="public-filter-bar transport-search-panel"
+          className="filter-bar transport-search-panel"
+          id="transport-filters"
         >
-          <div className="public-filter-field">
-            <label className="public-filter-label" htmlFor="transport-search">
+          <div className="filter-field">
+            <label className="filter-label" htmlFor="transport-search">
               Buscar colonia o referencia
             </label>
             <SearchInput
               id="transport-search"
               maxLength={transportSearchMaxLength}
-              onChange={(event) =>
-                applyFilterUpdate(event.target.value, shift)
-              }
+              onChange={(event) => applyFilterUpdate(event.target.value, shift)}
               onClear={() => applyFilterUpdate("", shift)}
               placeholder="Ej. Pie de la Cuesta, Santa Rosa, Oxxo"
               value={query}
             />
           </div>
 
-          <div className="public-filter-field">
-            <label className="public-filter-label" htmlFor="transport-shift">
+          <div className="filter-field">
+            <label className="filter-label" htmlFor="transport-shift">
               Turno
             </label>
             <Select
@@ -262,7 +280,7 @@ export function TransportPage() {
                 reducedMotion ? false : { opacity: 0, y: motionDistance.sm }
               }
               key={resultSummary}
-              style={{ display: "inline-block" }}
+              className="inline-block"
               transition={
                 reducedMotion
                   ? instantTransition
@@ -314,6 +332,11 @@ export function TransportPage() {
                   />
                 )
               })}
+              {matchingRoutes.length >= 4 && (
+                <a className="text-link" href="#transport-filters">
+                  Volver a filtros
+                </a>
+              )}
             </motion.div>
           ) : (
             <motion.div
@@ -336,12 +359,14 @@ export function TransportPage() {
                     }
               }
             >
-              <Empty className="transport-empty">
+              <Empty className="transport-empty-width">
                 <EmptyHeader>
                   <EmptyMedia variant="icon">
                     <BusFront aria-hidden="true" />
                   </EmptyMedia>
-                  <EmptyTitle>No encontramos paradas con esos filtros</EmptyTitle>
+                  <EmptyTitle>
+                    No encontramos paradas con esos filtros
+                  </EmptyTitle>
                   <EmptyDescription>
                     Prueba con otra colonia, referencia o turno.
                   </EmptyDescription>
@@ -359,11 +384,11 @@ export function TransportPage() {
           )}
         </AnimatePresence>
 
-        <aside className="public-callout transport-note">
+        <aside className="surface-panel transport-note">
           <p>
             Confirma con Reclutamiento cualquier duda sobre tu parada o turno.
           </p>
-          <a className="public-text-link" href={routes.contact}>
+          <a className="text-link" href={routes.contact}>
             Hablar con Reclutamiento
           </a>
         </aside>

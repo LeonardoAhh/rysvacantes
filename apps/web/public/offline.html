@@ -4,7 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <!-- Valores replicados manualmente desde packages/ui/src/styles/tokens.css para modo sin conexión -->
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f3ec" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141413" />
     <meta name="robots" content="noindex, nofollow" />
     <title>Sin conexión · ViñoPlastic</title>
     <style>
@@ -15,10 +16,27 @@
         font-display: swap;
         src: url("/fonts/SofiaSans-Latin.woff2") format("woff2");
       }
+      /* Standalone page (no app CSS while offline): mirror of tokens.css, light and dark. */
       :root {
-        color-scheme: light;
+        color-scheme: light dark;
+        --canvas: #f5f3ec;
+        --ink: #141413;
+        --muted: #3d3c38;
+        --brand: #103672;
+        --brand-hover: #0b2a5e;
+        --on-brand: #ffffff;
         /* --font-family */
         font-family: "Sofia Sans", -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --canvas: #141413;
+          --ink: #ece9df;
+          --muted: #cbc8bc;
+          --brand: #a9c4f5;
+          --brand-hover: #c3d6f8;
+          --on-brand: #0b1f45;
+        }
       }
       * { box-sizing: border-box; }
       body {
@@ -27,8 +45,8 @@
         margin: 0;
         place-items: center;
         /* --color-canvas, --color-ink, --space-5 */
-        background: #ffffff;
-        color: #141414;
+        background: var(--canvas);
+        color: var(--ink);
         padding: 1.5rem;
       }
       main {
@@ -44,28 +62,28 @@
         letter-spacing: -0.01em;
       }
       p {
-        /* --space-5, --color-text-muted (9.74:1 sobre blanco), --line-height-body */
+        /* --space-5, --color-text-muted (9.94:1 claro, 11:1 oscuro), --line-height-body */
         margin: 0 0 1.5rem;
-        color: #444444;
+        color: var(--muted);
         font-size: 1rem;
         line-height: 1.5;
       }
       a {
-        /* --size-touch (48px), --radius-control (8px), --color-brand, --color-on-brand, --space-5 */
+        /* --size-touch (48px), --radius-control (10px), --color-brand, --color-on-brand, --space-5 */
         display: inline-flex;
         min-height: 3rem;
         align-items: center;
         justify-content: center;
-        border-radius: 0.5rem;
-        background: #103672;
-        color: #ffffff;
+        border-radius: 0.625rem;
+        background: var(--brand);
+        color: var(--on-brand);
         padding: 0 1.5rem;
         font-size: 1rem;
         font-weight: 600;
         text-decoration: none;
       }
-      a:hover { background: #0b2a5e; }
-      a:focus-visible { outline: 2px solid #103672; outline-offset: 2px; }
+      a:hover { background: var(--brand-hover); }
+      a:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
     </style>
   </head>
   <body>

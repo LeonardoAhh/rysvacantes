@@ -17,7 +17,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--page-content-gap);
-  padding-block: var(--page-top-space) var(--page-section-space);
+  padding-top: var(--page-top-space);
 }
 
 .about-intro-copy {
@@ -38,7 +38,7 @@
   min-height: var(--size-touch);
   align-items: center;
   border: var(--border-width) solid var(--color-hairline);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-field);
   background: var(--color-surface);
   padding-inline: var(--space-3);
   color: var(--color-brand);
@@ -64,8 +64,8 @@
 
 .about-lead {
   color: var(--color-ink);
-  font-size: var(--text-lg);
-  font-weight: var(--weight-regular);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
   line-height: var(--line-height-body);
 }
 
@@ -78,10 +78,10 @@
 .about-hero-image,
 .about-service-image {
   width: 100%;
-  max-width: 31.25rem;
+  max-width: var(--container-narrow);
   overflow: hidden;
   border: var(--border-width) solid var(--color-hairline);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-media);
   background: var(--color-surface);
 }
 
@@ -102,7 +102,7 @@
 }
 
 .about-section {
-  scroll-margin-top: var(--space-8);
+  scroll-margin-top: var(--header-offset);
   padding-block: var(--page-section-space);
 }
 
@@ -171,10 +171,6 @@
   display: grid;
   align-content: start;
   gap: var(--space-3);
-  border: var(--border-width) solid var(--color-hairline);
-  border-radius: var(--radius-card);
-  background: var(--color-card);
-  padding: var(--card-padding);
 }
 
 .about-card p {
@@ -198,7 +194,7 @@
 .about-values li,
 .about-sector-list li {
   border: var(--border-width) solid var(--color-hairline);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-field);
   background: var(--color-card);
   padding: var(--space-2) var(--space-4);
   color: var(--color-ink);

@@ -29,6 +29,22 @@ const loaders: Record<string, RouteLoader> = {
     import("@/features/vacancies/dashboard-page").then(
       (module) => module.DashboardPage
     ),
+  [routes.interview]: () =>
+    import("@/features/interviews/interview-page").then(
+      (module) => module.InterviewPage
+    ),
+  [routes.privacy]: () =>
+    import("@/features/interviews/privacy-page").then(
+      (module) => module.PrivacyPage
+    ),
+  [routes.appointments]: () =>
+    import("@/features/interviews/appointments-page").then(
+      (module) => module.AppointmentsPage
+    ),
+  [routes.settings]: () =>
+    import("@/features/settings/settings-page").then(
+      (module) => module.SettingsPage
+    ),
   [routes.analytics]: () =>
     import("@/features/site-analytics/site-analytics-page").then(
       (module) => module.SiteAnalyticsPage

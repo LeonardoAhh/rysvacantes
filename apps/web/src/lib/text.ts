@@ -51,7 +51,8 @@ export function splitByNormalizedQuery(
       : text.length
 
   const parts: { text: string; match: boolean }[] = []
-  if (matchStart > 0) parts.push({ text: text.slice(0, matchStart), match: false })
+  if (matchStart > 0)
+    parts.push({ text: text.slice(0, matchStart), match: false })
   parts.push({ text: text.slice(matchStart, matchEnd), match: true })
   if (matchEnd < text.length)
     parts.push({ text: text.slice(matchEnd), match: false })

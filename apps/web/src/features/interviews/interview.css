@@ -1,0 +1,285 @@
+.interview-main {
+  padding-block: var(--page-top-space) var(--page-bottom-space);
+}
+
+.interview-layout {
+  display: grid;
+  gap: var(--page-content-gap);
+  max-width: var(--container-form);
+}
+
+.interview-intro {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.interview-intro p,
+.interview-result-summary,
+.interview-result-note,
+.hiring-documents-body p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-base);
+  line-height: var(--line-height-body);
+}
+
+.interview-form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.interview-field,
+.interview-slots {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.interview-slots {
+  gap: var(--space-4);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.interview-fieldset {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.interview-fieldset legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+
+.interview-chip-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.interview-chip {
+  display: grid;
+  min-height: var(--size-touch);
+  place-content: center;
+  justify-items: center;
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-field);
+  padding: var(--space-2);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: var(--text-base);
+  line-height: var(--line-height-label);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--easing-standard),
+    border-color var(--duration-fast) var(--easing-standard);
+}
+
+.interview-chip strong {
+  font-weight: var(--weight-semibold);
+}
+
+.interview-day-chip span {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.interview-chip:has(:checked) {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+}
+
+.interview-chip:has(:checked) span {
+  color: var(--color-on-brand);
+}
+
+.interview-chip:has(:focus-visible) {
+  outline: var(--outline-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.interview-consent {
+  display: flex;
+  min-height: var(--size-touch);
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.interview-consent label {
+  font-weight: var(--weight-regular);
+}
+
+.interview-field-error {
+  margin: 0;
+  color: var(--color-error);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.interview-submit {
+  width: 100%;
+}
+
+/* Skeleton sizes copy the form: a field label (Label is line-height 1) and a day chip (weekday + date lines, padding, border). */
+.interview-skeleton-label {
+  width: var(--container-filter-compact);
+  max-width: 60%;
+  height: var(--text-sm);
+}
+
+.interview-skeleton-day {
+  height: calc(
+    (var(--text-sm) + var(--text-base)) * var(--line-height-label) +
+      var(--space-2) * 2 + var(--border-width) * 2
+  );
+}
+
+.interview-result {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.interview-result-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-success);
+}
+
+.interview-result-heading svg {
+  flex: none;
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+}
+
+.interview-result-heading h2 {
+  color: var(--color-ink);
+  font-size: var(--text-lg);
+  line-height: var(--line-height-subheading);
+}
+
+.interview-pass-image,
+.interview-pass-skeleton {
+  width: 100%;
+  max-width: var(--container-narrow);
+  justify-self: center;
+}
+
+.interview-pass-skeleton {
+  aspect-ratio: 3 / 5;
+  border-radius: var(--radius-modal);
+}
+
+.interview-result-note {
+  font-size: var(--text-sm);
+}
+
+.hiring-documents {
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-card);
+  background: var(--elevation-1-bg);
+}
+
+.hiring-documents summary {
+  display: flex;
+  min-height: var(--size-touch);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  border-radius: var(--radius-card);
+  padding: var(--space-3) var(--card-padding);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  list-style: none;
+  cursor: pointer;
+}
+
+.hiring-documents summary::-webkit-details-marker {
+  display: none;
+}
+
+.hiring-documents summary svg {
+  flex: none;
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+  transition: transform var(--duration-fast) var(--easing-standard);
+}
+
+.hiring-documents[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.hiring-documents-body {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0 var(--card-padding) var(--card-padding);
+}
+
+.hiring-documents-body h3 {
+  margin-top: var(--space-2);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+
+/* Checklist as ruled rows, not bullets. */
+.hiring-documents-body ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  font-size: var(--text-base);
+  line-height: var(--line-height-body);
+  list-style: none;
+}
+
+.hiring-documents-body li {
+  border-top: var(--border-width) solid var(--color-hairline);
+  padding-block: var(--space-2);
+}
+
+.privacy-notice {
+  display: grid;
+  gap: var(--space-3);
+  max-width: var(--measure-wide);
+}
+
+.privacy-notice h2 {
+  margin-top: var(--space-4);
+  font-size: var(--text-lg);
+  line-height: var(--line-height-subheading);
+}
+
+.privacy-notice p,
+.privacy-notice ul {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: var(--line-height-body);
+}
+
+.privacy-notice ul {
+  display: grid;
+  gap: var(--space-2);
+  padding-left: var(--space-5);
+}
+
+@media (min-width: 37.5rem) {
+  .interview-chip-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .interview-submit {
+    width: auto;
+    justify-self: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .interview-chip,
+  .hiring-documents summary svg {
+    transition: none;
+  }
+}

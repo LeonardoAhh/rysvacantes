@@ -1,7 +1,3 @@
-.public-vacancies-main {
-  padding-block: var(--page-top-space) var(--page-bottom-space);
-}
-
 .public-vacancies-intro {
   display: grid;
   gap: var(--space-3);
@@ -20,47 +16,23 @@
   line-height: var(--line-height-body);
 }
 
-.public-vacancies-transport-link {
-  display: inline-flex;
-  min-height: var(--size-touch);
-  width: fit-content;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--color-brand);
-  font-size: var(--text-base);
-  font-weight: var(--weight-semibold);
-  text-decoration: underline;
-  text-underline-offset: var(--space-1);
-}
-
-.public-vacancies-transport-link svg {
-  width: var(--size-icon-sm);
-  height: var(--size-icon-sm);
-  flex: 0 0 auto;
-}
-
 .public-vacancies-listing {
-  margin-top: var(--space-4);
+  margin-top: var(--space-3);
   border-top: var(--border-width) solid var(--color-hairline);
-  padding-top: var(--space-4);
-  scroll-margin-top: var(--space-8);
+  padding-top: var(--space-3);
+  scroll-margin-top: var(--header-offset);
 }
 
 .public-vacancies-toolbar {
   display: grid;
   gap: var(--space-3);
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-3);
 }
 
 .public-vacancies-count {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
-}
-
-.public-vacancies-count-skeleton {
-  width: var(--space-8);
-  height: var(--space-4);
 }
 
 .public-vacancies-field-note {
@@ -86,15 +58,7 @@
 }
 
 .public-vacancies-grid[data-busy] {
-  opacity: 0.55;
-}
-
-.public-vacancies-empty {
-  gap: var(--space-4);
-  border: var(--border-width) solid var(--color-hairline);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
-  padding: var(--card-padding);
+  opacity: var(--opacity-busy);
 }
 
 @media (min-width: 52.5rem) {
@@ -102,10 +66,6 @@
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
     gap: var(--space-5);
-  }
-
-  .public-vacancies-description {
-    font-size: var(--text-lg);
   }
 
   .public-vacancies-grid {

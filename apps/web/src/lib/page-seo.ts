@@ -1,4 +1,9 @@
-import { getSeoMeta, getStructuredData } from "./seo"
+import {
+  getSeoMeta,
+  getStructuredData,
+  getVacancyJobPostingData,
+  getVacancyUrl,
+} from "./seo"
 
 export function syncPageSeo(path: string, hasError = false) {
   const { page, meta, canonical } = getSeoMeta(path, hasError)
@@ -38,4 +43,33 @@ export function syncPageSeo(path: string, hasError = false) {
     script.textContent = JSON.stringify(data)
     document.head.append(script)
   }
+}
+
+// An open vacancy is its own indexable page: Google ignores a JobPosting whose canonical points elsewhere.
+export function syncVacancySeo(
+  vacancy: Parameters<typeof getVacancyJobPostingData>[0]
+) {
+  const title = `${vacancy.title} · Vacantes · ViñoPlastic`
+  const url = getVacancyUrl(vacancy.id)
+  const description = `Vacante de ${vacancy.title} en ViñoPlastic, ${vacancy.location}. Consulta sueldo, horario y prestaciones, y contacta a Reclutamiento.`
+  document.title = title
+  const values: Record<string, string> = {
+    'link[rel="canonical"]': url,
+    'meta[name="description"]': description,
+    'meta[property="og:url"]': url,
+    'meta[property="og:title"]': title,
+    'meta[property="og:description"]': description,
+    'meta[name="twitter:title"]': title,
+    'meta[name="twitter:description"]': description,
+  }
+  for (const [selector, value] of Object.entries(values)) {
+    const element = document.querySelector(selector)
+    if (element instanceof HTMLLinkElement) element.href = value
+    else if (element instanceof HTMLMetaElement) element.content = value
+  }
+  const script = document.createElement("script")
+  script.type = "application/ld+json"
+  script.dataset.siteSeo = "true"
+  script.textContent = JSON.stringify(getVacancyJobPostingData(vacancy))
+  document.head.append(script)
 }

@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { ChevronDown } from "lucide-react"
+import { Button } from "@workspace/ui/components/button"
 import { MotionReveal } from "@/components/motion-reveal"
 import { cn } from "@/lib/utils"
 import "./responsible-hiring-notice.css"
@@ -30,39 +31,48 @@ export function ResponsibleHiringNotice() {
       aria-labelledby="responsible-hiring-title"
       className="responsible-hiring-notice page-container"
     >
-      <MotionReveal className="responsible-hiring-surface">
-        <h2 id="responsible-hiring-title">Reclutamiento libre y seguro</h2>
-        <p className="responsible-hiring-description">
-          Prevenimos el trabajo forzado, el trabajo infantil y la trata de
-          personas con una selección responsable.
-        </p>
-        <div className={cn("responsible-hiring-disclosure", open && "is-open")}>
-          <button
+      <MotionReveal
+        className={cn(
+          "surface-panel responsible-hiring-box",
+          open && "is-open"
+        )}
+      >
+        <div className="responsible-hiring-header">
+          <div className="responsible-hiring-copy">
+            <h2 id="responsible-hiring-title">Reclutamiento libre y seguro</h2>
+            <p className="responsible-hiring-description">
+              Prevenimos el trabajo forzado, el trabajo infantil y la trata de
+              personas con una selección responsable.
+            </p>
+          </div>
+          <Button
             aria-controls="responsible-hiring-commitments"
             aria-expanded={open}
             className="responsible-hiring-trigger"
             onClick={() => setOpen((current) => !current)}
+            size="lg"
             type="button"
+            variant="outline"
           >
             <span>{open ? "Ocultar compromisos" : "Ver compromisos"}</span>
             <ChevronDown aria-hidden="true" />
-          </button>
-          <div
-            aria-hidden={!open}
-            className="responsible-hiring-panel"
-            id="responsible-hiring-commitments"
-            inert={!open}
-          >
-            <div className="responsible-hiring-panel-inner">
-              <ul className="responsible-hiring-commitments">
-                {commitments.map(({ title, description }) => (
-                  <li key={title}>
-                    <h3>{title}</h3>
-                    <p>{description}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
+          </Button>
+        </div>
+        <div
+          aria-hidden={!open}
+          className="responsible-hiring-panel"
+          id="responsible-hiring-commitments"
+          inert={!open}
+        >
+          <div className="responsible-hiring-panel-inner">
+            <ul className="responsible-hiring-commitments">
+              {commitments.map(({ title, description }) => (
+                <li key={title}>
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </MotionReveal>

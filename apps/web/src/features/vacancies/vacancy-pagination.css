@@ -1,15 +1,31 @@
 .vacancy-pagination {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: var(--space-2);
   margin-top: var(--page-content-gap);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
+  text-align: center;
+}
+
+.vacancy-pagination [data-slot="button"] {
+  padding-inline: var(--space-3);
 }
 
 .vacancy-pagination[data-busy] {
-  opacity: 0.6;
+  opacity: var(--opacity-busy);
+}
+
+@media (min-width: 37.5rem) {
+  .vacancy-pagination {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-3);
+  }
+
+  .vacancy-pagination [data-slot="button"] {
+    padding-inline: var(--space-5);
+  }
 }

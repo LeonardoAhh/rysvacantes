@@ -1,22 +1,17 @@
 import {
   Archive,
-  CalendarDays,
+  CircleCheck,
+  CirclePause,
+  Copy,
   Ellipsis,
+  Eye,
   MapPin,
   Pencil,
   RotateCcw,
 } from "lucide-react"
-import { motion, useReducedMotion } from "motion/react"
+import type { CSSProperties } from "react"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
-import { getBusinessDate } from "@/lib/business-date"
-import {
-  instantTransition,
-  motionDistance,
-  motionDuration,
-  motionEase,
-  motionStagger,
-} from "@/lib/motion"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -27,21 +22,32 @@ import {
   hasCompleteVacancyDetails,
   vacancyStatusLabels,
   type Vacancy,
+  type VacancyStatus,
 } from "./vacancy-types"
 import "./vacancy-card.css"
+
+const statusActions: Record<VacancyStatus, readonly VacancyStatus[]> = {
+  draft: ["published"],
+  published: ["paused", "filled"],
+  paused: ["published", "filled"],
+  filled: ["published"],
+}
+
+const statusActionCopy = {
+  draft: { label: "Pasar a borrador", Icon: Pencil },
+  published: { label: "Publicar", Icon: Eye },
+  paused: { label: "Pausar", Icon: CirclePause },
+  filled: { label: "Marcar como cubierta", Icon: CircleCheck },
+} satisfies Record<VacancyStatus, { label: string; Icon: typeof Eye }>
 
 type VacancyCardProps = {
   vacancy: Vacancy
   index: number
   editingEnabled: boolean
   onEdit: (vacancy: Vacancy) => void
+  onDuplicate: (vacancy: Vacancy) => void
+  onStatusChange: (vacancy: Vacancy, status: VacancyStatus) => void
   onDelete: (vacancy: Vacancy) => void
-}
-
-function formatDeadline(deadline: string) {
-  return new Intl.DateTimeFormat("es-MX", { dateStyle: "medium" }).format(
-    new Date(`${deadline}T00:00:00`)
-  )
 }
 
 export function VacancyCard({
@@ -49,43 +55,27 @@ export function VacancyCard({
   index,
   editingEnabled,
   onEdit,
+  onDuplicate,
+  onStatusChange,
   onDelete,
 }: VacancyCardProps) {
-  const reducedMotion = useReducedMotion()
-  const isExpired =
-    !vacancy.deletedAt &&
-    vacancy.status === "published" &&
-    vacancy.deadline < getBusinessDate()
-  const statusVariant =
-    vacancy.deletedAt || isExpired
-      ? "secondary"
-      : vacancy.status === "published"
-        ? "success"
-        : vacancy.status === "draft"
-          ? "warning"
-          : vacancy.status === "filled"
-            ? "brand"
-            : "secondary"
+  const statusVariant = vacancy.deletedAt
+    ? "secondary"
+    : vacancy.status === "published"
+      ? "success"
+      : vacancy.status === "draft"
+        ? "warning"
+        : vacancy.status === "filled"
+          ? "brand"
+          : "secondary"
   const statusLabel = vacancy.deletedAt
     ? "Archivada"
-    : isExpired
-      ? "Vencida"
-      : vacancyStatusLabels[vacancy.status]
+    : vacancyStatusLabels[vacancy.status]
 
   return (
-    <motion.li
-      animate={{ opacity: 1, y: 0 }}
-      className="vacancy-card"
-      initial={reducedMotion ? false : { opacity: 0, y: motionDistance.sm }}
-      transition={
-        reducedMotion
-          ? instantTransition
-          : {
-              duration: motionDuration.base,
-              delay: Math.min(index, 5) * motionStagger,
-              ease: motionEase.emphasized,
-            }
-      }
+    <li
+      className="surface-card vacancy-card"
+      style={{ "--card-order": index } as CSSProperties}
     >
       <div className="vacancy-card-main">
         <div className="vacancy-card-title">
@@ -112,10 +102,6 @@ export function VacancyCard({
 
       <div className="vacancy-card-status">
         <Badge variant={statusVariant}>{statusLabel}</Badge>
-        <span className="vacancy-deadline tabular-nums">
-          <CalendarDays aria-hidden="true" />
-          Límite: {formatDeadline(vacancy.deadline)}
-        </span>
       </div>
 
       <div className="vacancy-card-actions">
@@ -135,10 +121,28 @@ export function VacancyCard({
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" side="top">
             {!vacancy.deletedAt && (
-              <DropdownMenuItem onClick={() => onEdit(vacancy)}>
-                <Pencil aria-hidden="true" />
-                Editar
-              </DropdownMenuItem>
+              <>
+                <DropdownMenuItem onClick={() => onEdit(vacancy)}>
+                  <Pencil aria-hidden="true" />
+                  Editar
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onDuplicate(vacancy)}>
+                  <Copy aria-hidden="true" />
+                  Duplicar
+                </DropdownMenuItem>
+                {statusActions[vacancy.status].map((status) => {
+                  const { label, Icon } = statusActionCopy[status]
+                  return (
+                    <DropdownMenuItem
+                      key={status}
+                      onClick={() => onStatusChange(vacancy, status)}
+                    >
+                      <Icon aria-hidden="true" />
+                      {label}
+                    </DropdownMenuItem>
+                  )
+                })}
+              </>
             )}
             <DropdownMenuItem
               onClick={() => onDelete(vacancy)}
@@ -154,6 +158,6 @@ export function VacancyCard({
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-    </motion.li>
+    </li>
   )
 }

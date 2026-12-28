@@ -4,17 +4,20 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
 const badgeVariants = cva(
-  "group/badge inline-flex min-h-7 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-xs border border-transparent px-2 py-1 text-sm font-semibold leading-none whitespace-nowrap transition-colors aria-invalid:border-destructive [&>svg]:pointer-events-none [&>svg]:size-(--size-icon-sm)",
+  "group/badge inline-flex min-h-6 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-xs border px-2 py-1 text-sm leading-none font-semibold whitespace-nowrap transition-colors aria-invalid:border-destructive [&>svg]:pointer-events-none [&>svg]:size-(--size-icon-sm)",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground",
+        default: "border-transparent bg-primary text-primary-foreground",
         brand: "border-primary bg-(--color-brand-tint) text-primary",
         secondary: "border-(--color-hairline) bg-muted text-foreground",
         outline: "border-border bg-background text-foreground",
-        success: "bg-(--color-success-tint) text-(--color-success)",
-        warning: "bg-(--color-warning-tint) text-(--color-warning)",
-        destructive: "bg-(--color-error-tint) text-(--color-error)",
+        success:
+          "border-transparent bg-(--color-success-tint) text-(--color-success)",
+        warning:
+          "border-transparent bg-(--color-warning-tint) text-(--color-warning)",
+        destructive:
+          "border-transparent bg-(--color-error-tint) text-(--color-error)",
       },
     },
     defaultVariants: {

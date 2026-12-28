@@ -3,11 +3,12 @@
   min-height: var(--size-touch);
   align-items: center;
   gap: var(--space-3);
-  border: var(--border-width) solid var(--color-success);
+  /* Elevation 3: ink band. */
+  border: var(--border-width) solid transparent;
   border-radius: var(--radius-control);
-  background: var(--color-success-tint);
+  background: var(--elevation-3-bg);
   padding: var(--space-3) var(--space-4);
-  color: var(--color-success);
+  color: var(--elevation-3-fg);
   font-size: var(--text-base);
   font-weight: var(--weight-semibold);
   text-decoration: none;
@@ -18,14 +19,12 @@
 
 @media (hover: hover) {
   .whatsapp-link:hover {
-    background: var(--color-canvas);
-    color: var(--color-success);
+    background: var(--elevation-3-hover);
   }
 }
 
 .whatsapp-link:active {
-  background: var(--color-canvas);
-  color: var(--color-success);
+  background: var(--elevation-3-hover);
   transform: scale(0.99);
 }
 
@@ -42,6 +41,7 @@
 }
 
 .whatsapp-link-label {
+  color: var(--color-on-inverse-muted);
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
   line-height: var(--line-height-label);

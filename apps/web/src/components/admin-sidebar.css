@@ -17,7 +17,7 @@
   min-width: 0;
   min-height: var(--size-touch);
   align-items: center;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-field);
   color: var(--color-ink);
   font-family: var(--font-heading-family);
   font-size: var(--text-lg);
@@ -39,70 +39,51 @@
   border-bottom: var(--border-width) solid var(--color-hairline);
   background: var(--color-canvas);
   padding: calc(var(--space-2) + env(safe-area-inset-top))
-    max(var(--page-gutter), env(safe-area-inset-right))
-    var(--space-2)
+    max(var(--page-gutter), env(safe-area-inset-right)) var(--space-2)
     max(var(--page-gutter), env(safe-area-inset-left));
 }
 
 .admin-menu-toggle {
-  display: inline-flex;
-  min-height: var(--size-touch);
-  flex: 0 0 auto;
-  align-items: center;
-  gap: var(--space-2);
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-control);
-  background: var(--color-canvas);
   padding-inline: var(--space-3);
-  color: var(--color-ink);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  transition:
-    background-color var(--duration-fast) var(--easing-standard),
-    border-color var(--duration-fast) var(--easing-standard),
-    color var(--duration-fast) var(--easing-standard);
 }
 
-.admin-menu-toggle:active {
-  border-color: var(--color-brand);
-  background: var(--color-brand-tint);
-  color: var(--color-brand);
+[data-slot="sheet-content"].admin-mobile-sheet {
+  width: min(85vw, var(--container-panel));
+  padding-top: env(safe-area-inset-top);
 }
 
-.admin-menu-toggle[aria-expanded="true"] {
-  border-color: var(--color-brand);
-  background: var(--color-brand);
-  color: var(--color-on-brand);
+.admin-mobile-sheet-header {
+  border-bottom: var(--border-width) solid var(--color-hairline);
+  padding-inline-end: var(--space-8);
 }
 
-.admin-menu-toggle svg {
-  width: var(--size-icon-sm);
-  height: var(--size-icon-sm);
-  flex: 0 0 auto;
-}
-
-.admin-mobile-navigation {
-  position: absolute;
-  inset: 100% 0 auto;
-  display: grid;
-  max-height: calc(100dvh - var(--space-8));
-  gap: var(--space-4);
+.admin-mobile-sheet-body {
+  min-height: 0;
+  flex: 1 1 auto;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-bottom: var(--border-width) solid var(--color-border-strong);
-  background: var(--color-canvas);
-  padding: var(--space-4)
-    max(var(--page-gutter), env(safe-area-inset-right))
-    calc(var(--space-4) + env(safe-area-inset-bottom))
-    max(var(--page-gutter), env(safe-area-inset-left));
+  padding: var(--space-4);
 }
 
-.admin-mobile-navigation[hidden] {
-  display: none;
+.admin-mobile-sheet-footer {
+  padding: var(--space-3) var(--space-4)
+    calc(var(--space-4) + env(safe-area-inset-bottom));
 }
 
 .admin-sidebar {
   display: none;
+}
+
+.admin-shell-skeleton-content {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+}
+
+.admin-shell-skeleton-panel {
+  height: calc(var(--space-9) * 2);
+  margin-top: var(--page-content-gap);
+  border-radius: var(--radius-card);
 }
 
 .admin-sidebar-nav {
@@ -131,7 +112,7 @@
   min-height: var(--size-touch);
   align-items: center;
   gap: var(--space-3);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-field);
   padding: var(--space-2) var(--space-3);
   color: var(--color-ink);
   font-size: var(--text-base);
@@ -195,15 +176,10 @@
 }
 
 @media (hover: hover) {
-  .admin-menu-toggle:hover,
   .admin-sidebar-link:hover,
   .admin-sidebar-footer .dashboard-sign-out [data-slot="button"]:hover {
     background: var(--color-brand-tint);
     color: var(--color-brand);
-  }
-
-  .admin-menu-toggle:hover {
-    border-color: var(--color-brand);
   }
 
   .admin-sidebar-link[aria-current="page"]:hover {
@@ -221,12 +197,7 @@
     align-items: start;
   }
 
-  .admin-content {
-    padding: var(--page-top-space) var(--page-gutter) var(--page-bottom-space);
-  }
-
-  .admin-mobile-header,
-  .admin-mobile-navigation {
+  .admin-mobile-header {
     display: none;
   }
 
@@ -265,7 +236,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .admin-menu-toggle,
   .admin-sidebar-link {
     transition: none;
   }

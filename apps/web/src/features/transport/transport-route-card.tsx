@@ -10,7 +10,7 @@ import {
   motionDuration,
   motionEase,
 } from "@/lib/motion"
-import { recruitmentPhones } from "@/lib/recruitment-contact"
+import { useSiteSettings } from "@/features/settings/site-settings-store"
 import { splitByNormalizedQuery } from "@/lib/text"
 import { cn } from "@/lib/utils"
 import {
@@ -26,13 +26,7 @@ type VisibleStop = {
   index: number
 }
 
-function HighlightedText({
-  text,
-  query,
-}: {
-  text: string
-  query: string
-}) {
+function HighlightedText({ text, query }: { text: string; query: string }) {
   if (!query) return <>{text}</>
   const parts = splitByNormalizedQuery(text, query)
   return (
@@ -137,6 +131,7 @@ export function TransportRouteCard({
   onToggle,
 }: TransportRouteCardProps) {
   const reducedMotion = useReducedMotion()
+  const { contact } = useSiteSettings()
   const [showContacts, setShowContacts] = useState(false)
   const count = route.visibleStops.length
   const stopNoun = count === 1 ? "parada" : "paradas"
@@ -190,16 +185,19 @@ export function TransportRouteCard({
       <AnimatePresence initial={false}>
         {isOpen && (
           <motion.div
-            animate={{ opacity: 1, height: "auto" }}
+            animate={{ opacity: 1, y: 0 }}
             className="transport-route-panel"
-            exit={reducedMotion ? undefined : { opacity: 0, height: 0 }}
+            exit={
+              reducedMotion ? undefined : { opacity: 0, y: -motionDistance.sm }
+            }
             id={`${route.id}-stops`}
-            initial={reducedMotion ? false : { opacity: 0, height: 0 }}
-            style={{ overflow: "clip" }}
+            initial={
+              reducedMotion ? false : { opacity: 0, y: -motionDistance.sm }
+            }
             transition={
               reducedMotion
                 ? instantTransition
-                : { duration: motionDuration.base, ease: motionEase.emphasized }
+                : { duration: motionDuration.fast, ease: motionEase.emphasized }
             }
           >
             <div
@@ -274,7 +272,7 @@ export function TransportRouteCard({
                       por WhatsApp:
                     </p>
                     <ul className="transport-route-whatsapp-list">
-                      {recruitmentPhones.map(({ label, number, whatsapp }) => (
+                      {contact.phones.map(({ label, number, whatsapp }) => (
                         <li key={whatsapp}>
                           <WhatsAppLink
                             label={label}

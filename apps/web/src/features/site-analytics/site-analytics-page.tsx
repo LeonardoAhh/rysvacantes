@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react"
-import { AlertCircle } from "lucide-react"
 import { Badge } from "@workspace/ui/components/badge"
-import { Button } from "@workspace/ui/components/button"
 import {
   Select,
   SelectContent,
@@ -13,6 +11,7 @@ import {
 } from "@workspace/ui/components/select"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { AdminSidebar } from "@/components/admin-sidebar"
+import { ErrorState } from "@/components/error-state"
 import { useAdminDataCache } from "@/features/auth/admin-data-cache"
 import { routes } from "@/lib/routes"
 import {
@@ -143,11 +142,8 @@ export function SiteAnalyticsPage() {
               </Badge>
             </div>
 
-            <div className="site-analytics-period-field">
-              <label
-                className="site-analytics-period-label"
-                htmlFor={periodSelectId}
-              >
+            <div className="filter-field site-analytics-period-field">
+              <label className="filter-label" htmlFor={periodSelectId}>
                 Periodo
               </label>
               <Select
@@ -186,27 +182,17 @@ export function SiteAnalyticsPage() {
           )}
 
           {currentError && (
-            <div className="site-analytics-error" role="alert">
-              <div className="site-analytics-error-copy">
-                <AlertCircle aria-hidden="true" />
-                <p>{currentError}</p>
-              </div>
-              <Button
-                onClick={() => void load(true)}
-                size="lg"
-                type="button"
-                variant="outline"
-              >
-                Reintentar
-              </Button>
-            </div>
+            <ErrorState
+              message={currentError}
+              onRetry={() => void load(true)}
+            />
           )}
 
           <section
             aria-label="Resumen del periodo"
             className="site-analytics-summary"
           >
-            <article className="site-analytics-stat">
+            <article className="surface-card site-analytics-stat">
               <span className="site-analytics-stat-label">
                 Vistas del periodo
               </span>
@@ -217,7 +203,7 @@ export function SiteAnalyticsPage() {
               ) : pending ? (
                 <Skeleton
                   aria-hidden="true"
-                  className="site-analytics-number-skeleton"
+                  className="skeleton-line skeleton-text-xl w-20"
                 />
               ) : (
                 <strong>Sin datos</strong>
@@ -237,7 +223,7 @@ export function SiteAnalyticsPage() {
               </div>
             </article>
 
-            <article className="site-analytics-stat">
+            <article className="surface-card site-analytics-stat">
               <span className="site-analytics-stat-label">
                 Visitantes aprox.
               </span>
@@ -248,7 +234,7 @@ export function SiteAnalyticsPage() {
               ) : pending ? (
                 <Skeleton
                   aria-hidden="true"
-                  className="site-analytics-number-skeleton"
+                  className="skeleton-line skeleton-text-xl w-20"
                 />
               ) : (
                 <strong>Sin datos</strong>
@@ -258,7 +244,7 @@ export function SiteAnalyticsPage() {
               </p>
             </article>
 
-            <article className="site-analytics-stat">
+            <article className="surface-card site-analytics-stat">
               <span className="site-analytics-stat-label">Interacciones</span>
               {totalInteractions !== undefined ? (
                 <strong className="tabular-nums">
@@ -267,7 +253,7 @@ export function SiteAnalyticsPage() {
               ) : pending ? (
                 <Skeleton
                   aria-hidden="true"
-                  className="site-analytics-number-skeleton"
+                  className="skeleton-line skeleton-text-xl w-20"
                 />
               ) : (
                 <strong>Sin datos</strong>

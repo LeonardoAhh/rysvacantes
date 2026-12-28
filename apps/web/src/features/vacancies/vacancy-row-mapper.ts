@@ -60,6 +60,7 @@ export function fromVacancyRow(row: VacancyRow): Vacancy {
     benefits: row.benefits,
     status: row.status,
     deadline: row.deadline,
+    createdAt: row.created_at,
     isDemo: false,
   }
 }

@@ -1,13 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
-import { getBusinessDate } from "@/lib/business-date"
 import {
   instantTransition,
   motionDistance,
   motionDuration,
   motionEase,
 } from "@/lib/motion"
-import { isPending } from "@/lib/text"
 import { Button } from "@workspace/ui/components/button"
 import { Spinner } from "@workspace/ui/components/spinner"
 import {
@@ -19,122 +17,63 @@ import {
 } from "@workspace/ui/components/dialog"
 import { WizardStepViewport } from "@/components/wizard-step-viewport"
 import { VacancyDetailsFields } from "./vacancy-details-fields"
-import {
-  legalBenefitsLabel,
-  parseBenefitSelection,
-  serializeBenefitSelection,
-} from "./vacancy-benefits"
 import { VacancyGeneralFields } from "./vacancy-general-fields"
 import { VacancyRequirementsFields } from "./vacancy-requirements-fields"
 import {
   getFieldStep,
-  getVacancyFieldId,
+  focusVacancyField,
+  vacancyFieldOrder,
   vacancyFormSteps,
   type VacancyFormStep,
 } from "./vacancy-form-steps"
 import {
+  getInitialVacancyForm,
   normalizeVacancyField,
+  normalizeVacancyFields,
   normalizeVacancyForm,
-  vacancyFieldOrder,
   validateVacancyForm,
   type VacancyFormErrors,
   type VacancyTextField,
 } from "./vacancy-form-validation"
-import type { Vacancy, VacancyFormValues } from "./vacancy-types"
-import { splitVacancyShiftFromTitle } from "./vacancy-shift"
 import {
-  vacancyOptions,
-  normalizeVacancyOption,
-  formatVacancySalary,
-  type VacancyOptionField,
+  isVacancyStatus,
+  type Vacancy,
+  type VacancyFormValues,
+  type VacancyStatus,
+} from "./vacancy-types"
+import { VacancyDiscardDialog } from "./vacancy-discard-dialog"
+import { VacancyFormPreview } from "./vacancy-form-preview"
+import {
+  restDaysForWorkDays,
+  suggestedScheduleForShift,
 } from "./vacancy-options"
 import "./vacancy-form-dialog.css"
 
 type VacancyFormDialogProps = {
   open: boolean
+  /** The vacancy being edited; null creates a new one. */
   vacancy: Vacancy | null
+  /** Prefills a new vacancy as a draft copy of this one. */
+  duplicateOf?: Vacancy | null
   onClose: () => void
   onSave: (values: VacancyFormValues, requestId: string) => Promise<void>
-}
-
-const emptyForm: VacancyFormValues = {
-  title: "",
-  shift: "",
-  area: "",
-  location: "",
-  modality: "",
-  employmentType: vacancyOptions.employmentType[0],
-  description: "",
-  education: "",
-  experience: "",
-  requirements: "",
-  workSchedule: "",
-  workDays: "",
-  restDays: "",
-  salary: "",
-  salaryPeriod: null,
-  benefits: legalBenefitsLabel,
-  status: "draft",
-  deadline: "",
-}
-
-function getInitialForm(vacancy: Vacancy | null): VacancyFormValues {
-  if (!vacancy) return emptyForm
-
-  const editableDetail = (value: string) =>
-    vacancy.isDemo && isPending(value) ? "" : value
-  const position = splitVacancyShiftFromTitle(vacancy.title, vacancy.shift)
-
-  const values = {
-    title: position.title,
-    shift: position.shift,
-    area: vacancy.area,
-    location: vacancy.location,
-    modality: vacancy.modality,
-    employmentType: vacancy.employmentType,
-    description: vacancy.isDemo ? "" : vacancy.description,
-    education: vacancy.education,
-    experience: vacancy.experience,
-    requirements: vacancy.requirements,
-    workSchedule: editableDetail(vacancy.workSchedule),
-    workDays: editableDetail(vacancy.workDays),
-    restDays: editableDetail(vacancy.restDays),
-    salary: editableDetail(vacancy.salary),
-    salaryPeriod: vacancy.salaryPeriod,
-    benefits: serializeBenefitSelection(
-      parseBenefitSelection(editableDetail(vacancy.benefits))
-    ),
-    status: vacancy.status,
-    deadline: vacancy.deadline,
-  } satisfies VacancyFormValues
-  for (const field of Object.keys(vacancyOptions) as VacancyOptionField[]) {
-    values[field] = normalizeVacancyOption(field, values[field])
-  }
-  values.salary = formatVacancySalary(values.salary)
-  return values
-}
-
-function focusVacancyField(field: keyof VacancyFormValues) {
-  const fieldElement = document.getElementById(getVacancyFieldId(field))
-  const focusableSelector =
-    'input:not(:disabled), textarea:not(:disabled), select:not(:disabled), button:not(:disabled), [tabindex]:not([tabindex="-1"])'
-  const focusTarget =
-    fieldElement instanceof HTMLElement &&
-    fieldElement.matches(focusableSelector)
-      ? fieldElement
-      : fieldElement?.querySelector<HTMLElement>(focusableSelector)
-
-  focusTarget?.focus()
 }
 
 export function VacancyFormDialog({
   open,
   vacancy,
+  duplicateOf = null,
   onClose,
   onSave,
 }: VacancyFormDialogProps) {
   const reducedMotion = useReducedMotion()
-  const [values, setValues] = useState(() => getInitialForm(vacancy))
+  const [initialValues] = useState(() =>
+    duplicateOf
+      ? { ...getInitialVacancyForm(duplicateOf), status: "draft" as const }
+      : getInitialVacancyForm(vacancy)
+  )
+  const [values, setValues] = useState(initialValues)
+  const [confirmDiscard, setConfirmDiscard] = useState(false)
   const [requestId] = useState(() => crypto.randomUUID())
   const [step, setStep] = useState<VacancyFormStep>(0)
   const [stepDirection, setStepDirection] = useState<-1 | 0 | 1>(0)
@@ -144,30 +83,34 @@ export function VacancyFormDialog({
   const [attemptedSteps, setAttemptedSteps] = useState<
     ReadonlySet<VacancyFormStep>
   >(() => new Set())
-  const [saving, setSaving] = useState(false)
+  const [savingAs, setSavingAs] = useState<VacancyStatus | null>(null)
+  const saving = savingAs !== null
   const [saveError, setSaveError] = useState("")
   const stepHeadingRef = useRef<HTMLHeadingElement>(null)
   const stepFieldsRef = useRef<HTMLDivElement>(null)
   const pendingFocusField = useRef<keyof VacancyFormValues | null>(null)
   const previousStep = useRef(step)
   const isEditing = vacancy !== null
-  const today = getBusinessDate()
-  const minimumDeadline =
-    vacancy && vacancy.deadline < today ? vacancy.deadline : today
-  const errors = validateVacancyForm(values, minimumDeadline)
-  const visibleErrors = Object.fromEntries(
+  const isLastStep = step === vacancyFormSteps.length - 1
+  const dirty = JSON.stringify(values) !== JSON.stringify(initialValues)
+  // Editing a live vacancy only saves; anything else can publish or stay hidden.
+  const keepsPublished = vacancy?.status === "published"
+  const draftStatus: VacancyStatus = vacancy?.status ?? "draft"
+  const currentStepFields: readonly (keyof VacancyFormValues)[] =
     vacancyFormSteps[step].fields
+  const stepErrors = validateVacancyForm(values, currentStepFields)
+  const visibleErrors = Object.fromEntries(
+    currentStepFields
       .filter(
-        (field) => (touched[field] || attemptedSteps.has(step)) && errors[field]
+        (field) =>
+          (touched[field] || attemptedSteps.has(step)) && stepErrors[field]
       )
-      .map((field) => [field, errors[field]])
+      .map((field) => [field, stepErrors[field]])
   ) as VacancyFormErrors
 
   useEffect(() => {
     stepFieldsRef.current?.scrollTo({ top: 0 })
-    if (previousStep.current === step) {
-      return
-    }
+    if (previousStep.current === step) return
     previousStep.current = step
     const pendingField = pendingFocusField.current
     pendingFocusField.current = null
@@ -180,6 +123,19 @@ export function VacancyFormDialog({
     }
   }, [step])
 
+  useEffect(() => {
+    if (!open || !dirty) return
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault()
+    window.addEventListener("beforeunload", warn)
+    return () => window.removeEventListener("beforeunload", warn)
+  }, [open, dirty])
+
+  function requestClose() {
+    if (saving) return
+    if (dirty) setConfirmDiscard(true)
+    else onClose()
+  }
+
   function goToStep(nextStep: VacancyFormStep) {
     setStepDirection(nextStep === step ? 0 : nextStep > step ? 1 : -1)
     setStep(nextStep)
@@ -189,7 +145,24 @@ export function VacancyFormDialog({
     field: Key,
     value: VacancyFormValues[Key]
   ) {
-    setValues((current) => ({ ...current, [field]: value }))
+    setValues((current) => {
+      const next = { ...current, [field]: value }
+      if (field === "workDays" && typeof value === "string") {
+        const derivedRest = restDaysForWorkDays(value)
+        if (derivedRest) next.restDays = derivedRest
+      }
+      if (field === "shift" && typeof value === "string") {
+        const suggested = suggestedScheduleForShift(value)
+        const previousSuggested = suggestedScheduleForShift(current.shift)
+        if (
+          suggested &&
+          (!current.workSchedule || current.workSchedule === previousSuggested)
+        ) {
+          next.workSchedule = suggested
+        }
+      }
+      return next
+    })
   }
 
   function handleBlur(field: VacancyTextField) {
@@ -203,12 +176,22 @@ export function VacancyFormDialog({
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (saving) return
-    const normalizedValues = normalizeVacancyForm(values)
-    const nextErrors = validateVacancyForm(normalizedValues, minimumDeadline)
+
+    const chosenStatus = (event.nativeEvent as SubmitEvent).submitter?.dataset
+      .status
+    const status =
+      chosenStatus && isVacancyStatus(chosenStatus) ? chosenStatus : "published"
+    const normalizedValues = isLastStep
+      ? { ...normalizeVacancyForm(values), status }
+      : normalizeVacancyFields(values, currentStepFields)
+    const nextErrors = validateVacancyForm(
+      normalizedValues,
+      isLastStep ? vacancyFieldOrder : currentStepFields
+    )
     setValues(normalizedValues)
     setAttemptedSteps((current) => new Set(current).add(step))
 
-    const currentStepError = vacancyFormSteps[step].fields.find(
+    const currentStepError = currentStepFields.find(
       (field) => nextErrors[field]
     )
     if (currentStepError) {
@@ -216,7 +199,7 @@ export function VacancyFormDialog({
       return
     }
 
-    if (step < vacancyFormSteps.length - 1) {
+    if (!isLastStep) {
       goToStep((step + 1) as VacancyFormStep)
       return
     }
@@ -236,7 +219,7 @@ export function VacancyFormDialog({
       return
     }
 
-    setSaving(true)
+    setSavingAs(status)
     setSaveError("")
     try {
       await onSave(normalizedValues, requestId)
@@ -247,13 +230,13 @@ export function VacancyFormDialog({
           : "No se pudo guardar la vacante. Inténtalo de nuevo."
       )
     } finally {
-      setSaving(false)
+      setSavingAs(null)
     }
   }
 
   return (
     <Dialog
-      onOpenChange={(nextOpen) => !nextOpen && !saving && onClose()}
+      onOpenChange={(nextOpen) => !nextOpen && requestClose()}
       open={open}
     >
       <DialogContent
@@ -271,25 +254,14 @@ export function VacancyFormDialog({
             tabIndex={-1}
           >
             <span className="sr-only">
-              {isEditing ? "Editar vacante: " : "Nueva vacante: "}
+              {isEditing
+                ? "Editar vacante: "
+                : duplicateOf
+                  ? "Duplicar vacante: "
+                  : "Nueva vacante: "}
             </span>
             {vacancyFormSteps[step].title}
           </DialogTitle>
-          <ol
-            aria-label={`Paso ${step + 1} de ${vacancyFormSteps.length}: progreso del formulario`}
-            className="vacancy-step-progress"
-          >
-            {vacancyFormSteps.map((item, index) => (
-              <li
-                aria-current={index === step ? "step" : undefined}
-                aria-label={`Paso ${index + 1}: ${item.title}`}
-                className={
-                  index <= step ? "vacancy-step-progress-active" : undefined
-                }
-                key={item.title}
-              />
-            ))}
-          </ol>
         </DialogHeader>
 
         <form className="vacancy-form" noValidate onSubmit={handleSubmit}>
@@ -304,16 +276,18 @@ export function VacancyFormDialog({
             scrollRef={stepFieldsRef}
             stepKey={step}
           >
-            {step < 2 ? (
+            {step === 0 ? (
               <VacancyGeneralFields
                 errors={visibleErrors}
-                minimumDeadline={minimumDeadline}
                 onBlur={handleBlur}
                 onChange={updateField}
-                onDeadlineBlur={() =>
-                  setTouched((current) => ({ ...current, deadline: true }))
-                }
-                section={step === 0 ? "identity" : "conditions"}
+                values={values}
+              />
+            ) : step === 1 ? (
+              <VacancyDetailsFields
+                errors={visibleErrors}
+                onBlur={handleBlur}
+                onChange={updateField}
                 values={values}
               />
             ) : step === 2 ? (
@@ -324,13 +298,7 @@ export function VacancyFormDialog({
                 values={values}
               />
             ) : (
-              <VacancyDetailsFields
-                errors={visibleErrors}
-                onBlur={handleBlur}
-                onChange={updateField}
-                section={step === 3 ? "work" : "compensation"}
-                values={values}
-              />
+              <VacancyFormPreview values={values} />
             )}
           </WizardStepViewport>
 
@@ -377,23 +345,45 @@ export function VacancyFormDialog({
                   Anterior
                 </Button>
               )}
+              {isLastStep && !keepsPublished && (
+                <Button
+                  aria-busy={savingAs === draftStatus}
+                  data-status={draftStatus}
+                  disabled={saving}
+                  size="lg"
+                  type="submit"
+                  variant="outline"
+                >
+                  {savingAs === draftStatus && <Spinner aria-hidden="true" />}
+                  {isEditing ? "Guardar sin publicar" : "Guardar borrador"}
+                </Button>
+              )}
               <Button
-                aria-busy={saving}
+                aria-busy={savingAs === "published"}
+                data-status="published"
                 disabled={saving}
                 size="lg"
                 type="submit"
               >
-                {saving && <Spinner aria-hidden="true" />}
-                {step === vacancyFormSteps.length - 1
-                  ? isEditing
+                {savingAs === "published" && <Spinner aria-hidden="true" />}
+                {!isLastStep
+                  ? "Siguiente"
+                  : keepsPublished
                     ? "Guardar cambios"
-                    : "Crear vacante"
-                  : "Siguiente"}
+                    : "Publicar vacante"}
               </Button>
             </div>
           </DialogFooter>
         </form>
       </DialogContent>
+      <VacancyDiscardDialog
+        onCancel={() => setConfirmDiscard(false)}
+        onDiscard={() => {
+          setConfirmDiscard(false)
+          onClose()
+        }}
+        open={confirmDiscard}
+      />
     </Dialog>
   )
 }

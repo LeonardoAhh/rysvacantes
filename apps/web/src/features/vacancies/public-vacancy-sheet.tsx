@@ -1,14 +1,14 @@
+import { useSiteSettings } from "@/features/settings/site-settings-store"
 import { useRef, useState, type PointerEvent } from "react"
-import { Check, X } from "lucide-react"
+import { X } from "lucide-react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
-import { Button } from "@workspace/ui/components/button"
+import { Button, buttonVariants } from "@workspace/ui/components/button"
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
 } from "@workspace/ui/components/sheet"
-import { Skeleton } from "@workspace/ui/components/skeleton"
 import { WhatsAppLink } from "@/components/whatsapp-link"
 import {
   instantTransition,
@@ -16,18 +16,16 @@ import {
   motionDuration,
   motionEase,
 } from "@/lib/motion"
-import {
-  getVacancyWhatsAppMessage,
-  recruitmentPhones,
-} from "@/lib/recruitment-contact"
-import { pendingLabel } from "@/lib/text"
-import { getPublicBenefits } from "./vacancy-benefits"
-import {
-  formatVacancyPay,
-  isMeaningfulVacancyDetail,
-  type Vacancy,
-} from "./vacancy-types"
+import { getVacancyWhatsAppMessage } from "@/lib/recruitment-contact"
+import { routes, vacancyQueryParam } from "@/lib/routes"
+import { formatVacancyPay, type Vacancy } from "./vacancy-types"
 import { vacancyWhatsAppCopy } from "./vacancy-whatsapp-copy"
+import { PublicVacancySheetTabs } from "./public-vacancy-sheet-tabs"
+import {
+  PublicVacancySheetFooterSkeleton,
+  PublicVacancySheetMetaSkeleton,
+  PublicVacancySheetSkeleton,
+} from "./public-vacancy-sheet-skeleton"
 import "./public-vacancy-sheet.css"
 
 type PublicVacancySheetProps = {
@@ -50,6 +48,7 @@ export function PublicVacancySheet({
   onOpenChangeComplete,
 }: PublicVacancySheetProps) {
   const reducedMotion = useReducedMotion()
+  const { contact } = useSiteSettings()
   const [contactsForId, setContactsForId] = useState<string | null>(null)
   const [dragOffset, setDragOffset] = useState(0)
   const dragStartYRef = useRef<number | null>(null)
@@ -57,6 +56,9 @@ export function PublicVacancySheet({
 
   function handleDragStart(event: PointerEvent<HTMLDivElement>) {
     if (event.button !== 0) return
+    if (event.target instanceof Element && event.target.closest("button, a")) {
+      return
+    }
     dragStartYRef.current = event.clientY
     event.currentTarget.setPointerCapture(event.pointerId)
   }
@@ -74,19 +76,6 @@ export function PublicVacancySheet({
     setDragOffset(0)
     if (shouldClose) onOpenChange(false)
   }
-
-  const benefits = vacancy ? getPublicBenefits(vacancy.benefits) : []
-  const requirements = vacancy
-    ? vacancy.requirements
-        .split(/\r?\n/)
-        .map((line) => line.trim())
-        .filter(isMeaningfulVacancyDetail)
-    : []
-  const hasRequirements = vacancy
-    ? [vacancy.education, vacancy.experience, vacancy.requirements].some(
-        isMeaningfulVacancyDetail
-      )
-    : false
 
   return (
     <Sheet
@@ -112,185 +101,99 @@ export function PublicVacancySheet({
         }
       >
         <div
-          aria-hidden="true"
-          className="public-vacancy-sheet-drag-zone"
+          className="public-vacancy-sheet-drag-surface"
           onPointerCancel={handleDragEnd}
           onPointerDown={handleDragStart}
           onPointerMove={handleDragMove}
           onPointerUp={handleDragEnd}
         >
-          <span className="public-vacancy-sheet-handle" />
-        </div>
-        <SheetHeader className="public-vacancy-sheet-header">
-          <div className="public-vacancy-sheet-heading">
-            <div className="public-vacancy-sheet-heading-copy">
-              <SheetTitle>
+          <div aria-hidden="true" className="public-vacancy-sheet-drag-zone">
+            <span className="public-vacancy-sheet-handle" />
+          </div>
+          <SheetHeader className="public-vacancy-sheet-header">
+            <div className="public-vacancy-sheet-heading">
+              <SheetTitle className="public-vacancy-sheet-title">
                 {vacancy
                   ? vacancy.title
                   : loading
                     ? "Cargando vacante"
                     : "Vacante no disponible"}
               </SheetTitle>
-              {vacancy && (
-                <p className="public-vacancy-sheet-meta tabular-nums">
-                  {vacancy.area}
-                  {vacancy.shift ? ` · ${vacancy.shift}` : ""} ·{" "}
+              <Button
+                aria-label="Cerrar detalles de la vacante"
+                onClick={() => onOpenChange(false)}
+                size="icon-lg"
+                type="button"
+                variant="ghost"
+              >
+                <X aria-hidden="true" />
+              </Button>
+            </div>
+            {!vacancy && loading && <PublicVacancySheetMetaSkeleton />}
+            {vacancy && (
+              <div className="public-vacancy-sheet-meta tabular-nums">
+                <span className="public-vacancy-sheet-pay">
                   {formatVacancyPay(vacancy)}
-                </p>
-              )}
-            </div>
-            <Button
-              aria-label="Cerrar detalles de la vacante"
-              onClick={() => onOpenChange(false)}
-              size="icon-lg"
-              type="button"
-              variant="ghost"
-            >
-              <X aria-hidden="true" />
-            </Button>
-          </div>
-        </SheetHeader>
+                </span>
+                <span className="public-vacancy-sheet-context">
+                  {vacancy.area}
+                  {vacancy.shift ? ` · ${vacancy.shift}` : ""}
+                </span>
+              </div>
+            )}
+          </SheetHeader>
+        </div>
 
-        <div className="public-vacancy-sheet-body">
-          {loading && !vacancy ? (
-            <div className="public-vacancy-sheet-loading" role="status">
-              <span className="sr-only">Cargando detalles de la vacante</span>
-              <Skeleton className="public-vacancy-sheet-sk-line" />
-              <Skeleton className="public-vacancy-sheet-sk-line public-vacancy-sheet-sk-short" />
-              <Skeleton className="public-vacancy-sheet-sk-block" />
-            </div>
-          ) : error && !vacancy ? (
-            <div className="public-vacancy-sheet-status" role="alert">
-              <p>{error}</p>
-              {onRetry && (
+        {vacancy ? (
+          <PublicVacancySheetTabs key={vacancy.id} vacancy={vacancy} />
+        ) : loading ? (
+          <PublicVacancySheetSkeleton />
+        ) : (
+          <div className="public-vacancy-sheet-body scroll-hint">
+            {error ? (
+              <div className="public-vacancy-sheet-status" role="alert">
+                <p>{error}</p>
+                {onRetry && (
+                  <Button
+                    onClick={onRetry}
+                    size="lg"
+                    type="button"
+                    variant="outline"
+                  >
+                    Reintentar
+                  </Button>
+                )}
+              </div>
+            ) : (
+              <div className="public-vacancy-sheet-status" role="status">
+                <p>
+                  Esta vacante ya no está publicada o la dirección no es válida.
+                </p>
                 <Button
-                  onClick={onRetry}
+                  onClick={() => onOpenChange(false)}
                   size="lg"
                   type="button"
                   variant="outline"
                 >
-                  Reintentar
+                  Ver vacantes disponibles
                 </Button>
-              )}
-            </div>
-          ) : !vacancy ? (
-            <div className="public-vacancy-sheet-status" role="status">
-              <p>
-                Esta vacante ya no está publicada o la dirección no es válida.
-              </p>
-              <Button
-                onClick={() => onOpenChange(false)}
-                size="lg"
-                type="button"
-                variant="outline"
-              >
-                Ver vacantes disponibles
-              </Button>
-            </div>
-          ) : (
-            <div className="public-vacancy-sheet-sections">
-              <section className="public-vacancy-section">
-                <h3>Puesto</h3>
-                <p className="public-vacancy-description-text">
-                  {vacancy.description.trim() || pendingLabel}
-                </p>
-                <dl className="public-vacancy-details">
-                  <div>
-                    <dt>Ubicación</dt>
-                    <dd>{vacancy.location}</dd>
-                  </div>
-                  <div>
-                    <dt>Modalidad</dt>
-                    <dd>{vacancy.modality}</dd>
-                  </div>
-                  <div>
-                    <dt>Tipo de empleo</dt>
-                    <dd>{vacancy.employmentType}</dd>
-                  </div>
-                  <div className="public-vacancy-salary">
-                    <dt>Sueldo bruto</dt>
-                    <dd className="tabular-nums">
-                      {formatVacancyPay(vacancy)}
-                    </dd>
-                  </div>
-                </dl>
-              </section>
+              </div>
+            )}
+          </div>
+        )}
 
-              {hasRequirements && (
-                <section className="public-vacancy-section public-vacancy-requirements">
-                  <h3>Requisitos</h3>
-                  <dl className="public-vacancy-details">
-                    {isMeaningfulVacancyDetail(vacancy.education) && (
-                      <div>
-                        <dt>Escolaridad</dt>
-                        <dd>{vacancy.education}</dd>
-                      </div>
-                    )}
-                    {isMeaningfulVacancyDetail(vacancy.experience) && (
-                      <div>
-                        <dt>Experiencia</dt>
-                        <dd>{vacancy.experience}</dd>
-                      </div>
-                    )}
-                  </dl>
-                  {requirements.length > 0 && (
-                    <div className="public-vacancy-skills">
-                      <h4>Conocimientos y habilidades</h4>
-                      <ul>
-                        {requirements.map((requirement, index) => (
-                          <li key={`${requirement}-${index}`}>{requirement}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </section>
-              )}
-
-              <section className="public-vacancy-section">
-                <h3>Jornada</h3>
-                <dl className="public-vacancy-details">
-                  <div>
-                    <dt>Turno</dt>
-                    <dd>{vacancy.shift.trim() || pendingLabel}</dd>
-                  </div>
-                  <div>
-                    <dt>Horario laboral</dt>
-                    <dd className="tabular-nums">
-                      {vacancy.workSchedule.trim() || pendingLabel}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Días de trabajo</dt>
-                    <dd>{vacancy.workDays.trim() || pendingLabel}</dd>
-                  </div>
-                  <div>
-                    <dt>Días de descanso</dt>
-                    <dd>{vacancy.restDays.trim() || pendingLabel}</dd>
-                  </div>
-                </dl>
-              </section>
-
-              <section className="public-vacancy-section public-vacancy-benefits">
-                <h3>Prestaciones</h3>
-                {benefits.length > 0 ? (
-                  <ul>
-                    {benefits.map((benefit, index) => (
-                      <li key={`${benefit}-${index}`}>
-                        <Check aria-hidden="true" />
-                        <span>{benefit}</span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p>{pendingLabel}</p>
-                )}
-              </section>
-            </div>
-          )}
-        </div>
-
+        {!vacancy && loading && <PublicVacancySheetFooterSkeleton />}
         {vacancy && (
           <footer className="public-vacancy-sheet-footer">
+            <a
+              className={buttonVariants({
+                size: "lg",
+                className: "public-vacancy-sheet-contact",
+              })}
+              href={`${routes.interview}?${vacancyQueryParam}=${encodeURIComponent(vacancy.id)}`}
+            >
+              Agendar entrevista
+            </a>
             <AnimatePresence initial={false} mode="wait">
               {showContacts ? (
                 <motion.div
@@ -318,7 +221,7 @@ export function PublicVacancySheet({
                     {vacancyWhatsAppCopy.dialogDescription}
                   </p>
                   <ul className="vacancy-whatsapp-options public-vacancy-sheet-whatsapp-list">
-                    {recruitmentPhones.map(({ label, number, whatsapp }) => (
+                    {contact.phones.map(({ label, number, whatsapp }) => (
                       <li key={whatsapp}>
                         <WhatsAppLink
                           label={label}
@@ -351,6 +254,7 @@ export function PublicVacancySheet({
                     onClick={() => setContactsForId(vacancy.id)}
                     size="lg"
                     type="button"
+                    variant="brandOutline"
                   >
                     {vacancyWhatsAppCopy.triggerLabel}
                   </Button>

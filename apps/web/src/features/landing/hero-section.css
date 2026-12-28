@@ -30,25 +30,24 @@
   margin: 0;
   max-width: var(--measure-narrow);
   color: var(--color-text-muted);
-  font-size: var(--text-lg);
+  font-size: var(--text-base);
   font-weight: var(--weight-regular);
   line-height: var(--line-height-body);
 }
 
 .hero-plant-card {
-  display: grid;
+  display: none;
   min-width: 0;
   overflow: hidden;
-  border: var(--border-width) solid var(--color-hairline);
+  border: var(--border-width) solid transparent;
   border-radius: var(--radius-card);
-  background: var(--color-card);
+  background: var(--elevation-1-bg);
 }
 
 .hero-plant-banner {
   display: grid;
-  gap: var(--space-4);
   background: var(--color-brand);
-  padding: var(--space-5);
+  padding: var(--card-padding);
   color: var(--color-on-brand);
 }
 
@@ -67,37 +66,7 @@
 
 .hero-plant-place {
   margin: 0;
-  color: var(--color-on-inverse-muted);
-  font-size: var(--text-sm);
-  line-height: var(--line-height-label);
-}
-
-.hero-plant-metrics {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
-  margin: 0;
-  border-top: var(--border-width) solid var(--color-brand-hover);
-  padding-top: var(--space-4);
-}
-
-.hero-plant-metric {
-  display: grid;
-  gap: var(--space-1);
-  min-width: 0;
-}
-
-.hero-plant-metric dd {
-  order: -1;
-  margin: 0;
-  color: var(--color-on-brand);
-  font-size: var(--text-base);
-  font-weight: var(--weight-bold);
-  line-height: var(--line-height-subheading);
-}
-
-.hero-plant-metric dt {
-  color: var(--color-on-inverse-muted);
+  color: var(--color-on-brand-muted);
   font-size: var(--text-sm);
   line-height: var(--line-height-label);
 }
@@ -205,8 +174,8 @@
     gap: var(--space-6);
   }
 
-  .hero-copy {
-    gap: var(--space-4);
+  .hero-plant-card {
+    display: grid;
   }
 }
 

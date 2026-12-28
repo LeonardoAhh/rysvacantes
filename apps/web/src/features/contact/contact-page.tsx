@@ -4,11 +4,12 @@ import { PublicHeader } from "@/components/public-header"
 import { ContactProfileCard } from "@/components/profile/contact-profile-card"
 import "@/components/public-page-shell.css"
 import { companyAddress, companyMapUrl } from "@/lib/company-location"
-import { recruitmentEmail, recruitmentPhones } from "@/lib/recruitment-contact"
+import { useSiteSettings } from "@/features/settings/site-settings-store"
 import { routes } from "@/lib/routes"
 import "./contact.css"
 
 export function ContactPage() {
+  const { contact } = useSiteSettings()
   return (
     <div className="site-page contact-page">
       <a className="skip-link" href="#contact-content">
@@ -38,23 +39,23 @@ export function ContactPage() {
                 className={buttonVariants({ variant: "brandOutline" })}
                 href={routes.transport}
               >
-                Ver rutas de transporte
+                Transporte para personal contratado
               </a>
             </div>
           </div>
 
           <ContactProfileCard
-            email={recruitmentEmail}
+            email={contact.email}
             location={companyAddress}
             locationHref={companyMapUrl}
             name="Departamento de Reclutamiento"
-            phones={recruitmentPhones}
+            phones={contact.phones}
             title="Atención directa para personas candidatas"
           />
         </section>
       </main>
 
-      <PublicFooter hideContact />
+      <PublicFooter />
     </div>
   )
 }

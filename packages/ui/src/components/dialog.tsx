@@ -1,5 +1,3 @@
-"use client"
-
 import * as React from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { cn } from "cn"
@@ -31,7 +29,7 @@ function DialogOverlay({
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-(--color-backdrop) transition-opacity duration-(--duration-fast) ease-out data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none",
+        "fixed inset-0 isolate z-50 bg-(--color-backdrop) transition-opacity duration-(--duration-fast) ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none",
         className
       )}
       {...props}
@@ -55,7 +53,7 @@ function DialogContent({
         data-slot="dialog-content"
         initialFocus={initialFocus}
         className={cn(
-          "fixed left-1/2 top-1/2 z-50 grid w-[calc(100%-2rem)] max-w-md max-h-[calc(100dvh-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-modal border border-border bg-card p-6 text-base text-card-foreground outline-none transition-[opacity,scale] duration-(--duration-base) ease-(--easing-emphasized) data-starting-style:opacity-0 data-starting-style:scale-95 data-ending-style:opacity-0 data-ending-style:scale-95 motion-reduce:transition-none",
+          "fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2*var(--page-gutter))] w-[calc(100%-2*var(--page-gutter))] max-w-md -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-modal border border-border bg-card p-(--card-padding) text-base text-card-foreground transition-[opacity,scale,translate] duration-(--duration-base) ease-(--easing-emphasized) data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:translate-y-[calc(-50%+var(--space-2))] data-starting-style:scale-[0.98] data-starting-style:opacity-0 motion-reduce:transition-none",
           className
         )}
         {...props}
@@ -123,7 +121,7 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
     <DialogPrimitive.Title
       data-slot="dialog-title"
       className={cn(
-        "font-heading text-lg font-bold leading-tight text-foreground",
+        "font-heading text-lg leading-tight font-bold text-foreground",
         className
       )}
       {...props}

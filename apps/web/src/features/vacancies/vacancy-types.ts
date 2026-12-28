@@ -1,4 +1,5 @@
 import { isPending, pendingLabel } from "@/lib/text"
+import { formatSalaryText } from "./vacancy-text-format"
 
 export const vacancyStatuses = [
   "draft",
@@ -45,12 +46,13 @@ export type Vacancy = Readonly<{
   benefits: string
   status: VacancyStatus
   deadline: string
+  createdAt: string
   isDemo: boolean
 }>
 
 export type VacancyFormValues = Omit<
   Vacancy,
-  "id" | "isDemo" | "version" | "deletedAt"
+  "id" | "isDemo" | "version" | "deletedAt" | "createdAt"
 >
 
 export function isMeaningfulVacancyDetail(value: string): boolean {
@@ -60,7 +62,8 @@ export function isMeaningfulVacancyDetail(value: string): boolean {
 export function formatVacancyPay(
   vacancy: Pick<Vacancy, "salary" | "salaryPeriod">
 ) {
-  const salary = vacancy.salary.trim() || pendingLabel
+  const salary =
+    formatSalaryText(vacancy.salary) ?? (vacancy.salary.trim() || pendingLabel)
   const period = vacancy.salaryPeriod
     ? vacancySalaryPeriodLabels[vacancy.salaryPeriod]
     : "Período por definir"

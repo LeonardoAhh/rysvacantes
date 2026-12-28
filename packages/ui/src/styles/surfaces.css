@@ -1,0 +1,195 @@
+@layer components {
+  .page-container {
+    width: min(calc(100% - 2 * var(--page-gutter)), var(--container-max));
+    margin-inline: auto;
+  }
+
+  .page-main {
+    min-width: 0;
+    padding-block: var(--page-top-space) var(--page-bottom-space);
+  }
+
+  /* Elevation levels (tokens.css): 0 is the bare canvas, so lists and statements need no class. */
+
+  /* Level 1: a tone step, no line. The transparent border keeps the box so hover can colour it. */
+  .surface-card {
+    border: var(--border-width) solid transparent;
+    border-radius: var(--radius-card);
+    background: var(--elevation-1-bg);
+    padding: var(--card-padding);
+  }
+
+  /* Level 2: a darker tone with a hairline, for grouped notices. */
+  .surface-panel {
+    border: var(--border-width) solid var(--elevation-2-border);
+    border-radius: var(--radius-card);
+    background: var(--elevation-2-bg);
+    padding: var(--card-padding);
+  }
+
+  /* Level 3: the ink band (footer and dark sections). */
+  .surface-inverse {
+    background: var(--elevation-3-bg);
+    color: var(--elevation-3-fg);
+  }
+
+  .text-link {
+    display: inline-flex;
+    min-height: var(--size-touch);
+    width: fit-content;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-brand);
+    font-size: var(--text-base);
+    font-weight: var(--weight-semibold);
+    text-decoration: underline;
+    text-underline-offset: var(--space-1);
+    transition: color var(--duration-fast) var(--easing-standard);
+  }
+
+  .text-link:active {
+    color: var(--color-brand-active);
+  }
+
+  .text-link svg {
+    width: var(--size-icon-sm);
+    height: var(--size-icon-sm);
+    flex-shrink: 0;
+  }
+
+  .filter-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+    gap: var(--space-2);
+    transition:
+      grid-template-columns var(--duration-fast) var(--easing-emphasized),
+      gap var(--duration-fast) var(--easing-emphasized);
+  }
+
+  .filter-field {
+    display: grid;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .filter-bar > .filter-field:not(:first-child) {
+    transition: opacity var(--duration-fast) var(--easing-standard);
+  }
+
+  .filter-bar:has(.filter-field:first-child:focus-within) {
+    grid-template-columns: minmax(0, 1fr) 0fr;
+    gap: 0;
+  }
+
+  .filter-bar:has(.filter-field:first-child:focus-within)
+    > .filter-field:not(:first-child) {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .filter-label {
+    color: var(--color-ink);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    line-height: var(--line-height-label);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .skip-link {
+    display: flex;
+    position: fixed;
+    z-index: var(--z-skip);
+    top: var(--space-2);
+    left: var(--page-gutter);
+    min-height: var(--space-7);
+    align-items: center;
+    transform: translateY(calc(-100% - var(--space-4)));
+    border-radius: var(--radius-control);
+    background: var(--color-brand);
+    color: var(--color-on-brand);
+    font-weight: var(--weight-semibold);
+    padding: var(--space-3) var(--space-4);
+    text-decoration: none;
+  }
+
+  .skip-link:focus {
+    transform: none;
+  }
+
+  @media (hover: hover) {
+    .text-link:hover {
+      color: var(--color-brand-hover);
+    }
+  }
+
+  @media (min-width: 37.5rem) {
+    .filter-bar,
+    .filter-bar:has(.filter-field:first-child:focus-within) {
+      grid-template-columns: var(--grid-filters);
+      gap: var(--space-3);
+    }
+
+    .filter-bar:has(.filter-field:first-child:focus-within)
+      > .filter-field:not(:first-child) {
+      max-height: none;
+      overflow: visible;
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .text-link,
+    .filter-bar,
+    .filter-bar > .filter-field:not(:first-child) {
+      transition: none;
+    }
+  }
+
+  /*
+   * Skeleton lines: the bar is one em tall and its margins fill the rest of the line box (1lh), so a
+   * placeholder takes exactly the height of the line it stands for. Placed inside the real
+   * component's layout classes it inherits their type; the modifiers set a type explicitly.
+   */
+  .skeleton-line {
+    height: 1em;
+    margin-block: calc((1lh - 1em) / 2);
+  }
+
+  .skeleton-text-sm {
+    font-size: var(--text-sm);
+  }
+
+  .skeleton-text-base {
+    font-size: var(--text-base);
+  }
+
+  /* Matches h3 and h4. */
+  .skeleton-text-lg {
+    font-size: var(--text-lg);
+    line-height: var(--line-height-subheading);
+  }
+
+  /* Matches h1 and h2 inside pages. */
+  .skeleton-text-xl {
+    font-size: var(--text-xl);
+    line-height: var(--line-height-heading);
+  }
+
+  /* Same box as a Badge (min-h-6, 24 px). */
+  .skeleton-badge {
+    height: var(--space-5);
+    border-radius: var(--radius-badge);
+  }
+
+  .skeleton-control {
+    height: var(--size-touch);
+    border-radius: var(--radius-control);
+  }
+}

@@ -54,9 +54,9 @@ export function DashboardFilters({
   onStatusChange,
 }: DashboardFiltersProps) {
   return (
-    <div className="dashboard-filters">
-      <div className="dashboard-field">
-        <label className="dashboard-field-label" htmlFor="dashboard-search">
+    <div className="filter-bar">
+      <div className="filter-field">
+        <label className="filter-label" htmlFor="dashboard-search">
           Buscar vacante
         </label>
         <SearchInput
@@ -69,8 +69,8 @@ export function DashboardFilters({
         />
       </div>
 
-      <div className="dashboard-field dashboard-status-filter">
-        <label className="dashboard-field-label" htmlFor="dashboard-status">
+      <div className="filter-field">
+        <label className="filter-label" htmlFor="dashboard-status">
           Estado
         </label>
         <Select

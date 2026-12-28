@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react"
 import { Button } from "@workspace/ui/components/button"
-import { Skeleton } from "@workspace/ui/components/skeleton"
+import { AdminShellSkeleton } from "@/components/admin-shell-skeleton"
 import { SiteHeader } from "@/components/site-header"
 import { useNavigate } from "@/lib/navigation-context"
 import { normalizePath } from "@/lib/route-loader"
@@ -11,35 +11,42 @@ import { SignOutButton } from "./sign-out-button"
 import { useAuthUser } from "./use-auth-user"
 import "./dashboard-access.css"
 
+type EditorCheck = {
+  userId: string
+  status: "allowed" | "denied" | "error"
+}
+
+// Each admin route remounts this gate; remembering the answer avoids a full
+// skeleton on every move. RLS still enforces the permission on each request.
+let verifiedEditor: EditorCheck | null = null
+
 export function DashboardAccess({ children }: { children: ReactNode }) {
   const auth = useAuthUser()
   const navigate = useNavigate()
-  const [editor, setEditor] = useState<{
-    userId: string
-    status: "allowed" | "denied" | "error"
-  } | null>(null)
+  const [editor, setEditor] = useState<EditorCheck | null>(verifiedEditor)
 
   useEffect(() => {
     if (auth.status === "anonymous") {
+      const current = normalizePath(window.location.pathname)
       const destination =
-        normalizePath(window.location.pathname) === routes.analytics
-          ? `${routes.auth}?${authReturnQueryParam}=${encodeURIComponent(routes.analytics)}`
-          : routes.auth
+        current === routes.dashboard
+          ? routes.auth
+          : `${routes.auth}?${authReturnQueryParam}=${encodeURIComponent(current)}`
       navigate(destination, { replace: true })
     }
   }, [auth.status, navigate])
 
   useEffect(() => {
     if (auth.status !== "authenticated") return
+    if (verifiedEditor?.userId === auth.user.id) return
     let active = true
     void isVacancyEditor()
       .then((allowed) => {
-        if (active) {
-          setEditor({
-            userId: auth.user.id,
-            status: allowed ? "allowed" : "denied",
-          })
+        verifiedEditor = {
+          userId: auth.user.id,
+          status: allowed ? "allowed" : "denied",
         }
+        if (active) setEditor(verifiedEditor)
       })
       .catch(() => {
         if (active) setEditor({ userId: auth.user.id, status: "error" })
@@ -55,7 +62,7 @@ export function DashboardAccess({ children }: { children: ReactNode }) {
     editor.status === "allowed"
   ) {
     return (
-      <AdminDataCacheProvider key={auth.user.id}>
+      <AdminDataCacheProvider userId={auth.user.id}>
         {children}
       </AdminDataCacheProvider>
     )
@@ -104,7 +111,7 @@ export function DashboardAccess({ children }: { children: ReactNode }) {
                 Reintentar
               </Button>
             )}
-            <a className="dashboard-access-home-link" href={routes.home}>
+            <a className="text-link" href={routes.home}>
               Volver al inicio
             </a>
           </div>
@@ -113,34 +120,5 @@ export function DashboardAccess({ children }: { children: ReactNode }) {
     )
   }
 
-  return (
-    <div
-      aria-busy="true"
-      aria-label="Panel de administración"
-      className="dashboard-access-page"
-      role="status"
-    >
-      <div aria-hidden="true" className="dashboard-access-shell">
-        <div className="dashboard-access-mobile-bar">
-          <Skeleton className="dashboard-access-brand" />
-          <Skeleton className="dashboard-access-menu-btn" />
-        </div>
-        <aside className="dashboard-access-sidebar">
-          <Skeleton className="dashboard-access-brand" />
-          <div className="dashboard-access-nav">
-            <Skeleton className="dashboard-access-nav-item" />
-            <Skeleton className="dashboard-access-nav-item" />
-            <Skeleton className="dashboard-access-nav-item" />
-          </div>
-        </aside>
-        <div className="dashboard-access-content">
-          <div className="dashboard-access-intro">
-            <Skeleton className="dashboard-access-title" />
-            <Skeleton className="dashboard-access-line" />
-          </div>
-          <Skeleton className="dashboard-access-panel" />
-        </div>
-      </div>
-    </div>
-  )
+  return <AdminShellSkeleton />
 }

@@ -7,8 +7,7 @@ const BRAND_SPLASH_KEY = "vp:bienvenida"
 const BRAND_SPLASH_ATTR = "data-brand-splash"
 const BRAND_SPLASH_SEEN = "visto"
 
-const SPLASH_HOLD_MS = 500
-const SPLASH_REDUCED_MS = 900
+const SPLASH_HOLD_MS = 200
 const LOGO_FONT = "'Arial Black', var(--font-heading-family), sans-serif"
 
 const BLADES = Array.from({ length: 22 }, (_, index) => {
@@ -23,6 +22,9 @@ const BLADES = Array.from({ length: 22 }, (_, index) => {
 
 function hasSeenSplash() {
   if (typeof document === "undefined") return false
+  if (window.location.pathname !== "/" && window.location.pathname !== "") {
+    return true
+  }
   return (
     document.documentElement.getAttribute(BRAND_SPLASH_ATTR) ===
     BRAND_SPLASH_SEEN
@@ -165,11 +167,20 @@ export function BrandLogo({ className }: { className?: string }) {
 }
 
 export function BrandSplash() {
-  const [visible, setVisible] = useState(() => !hasSeenSplash())
   const reducedMotion = useReducedMotion()
+  const [visible, setVisible] = useState(
+    () => !hasSeenSplash() && !reducedMotion
+  )
   const rootRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    if (reducedMotion) {
+      document.documentElement.setAttribute(
+        BRAND_SPLASH_ATTR,
+        BRAND_SPLASH_SEEN
+      )
+      return
+    }
     if (!visible) return
     let cancelled = false
     let timer: number | undefined
@@ -184,15 +195,14 @@ export function BrandSplash() {
       const root = rootRef.current
       if (cancelled || !root) return
       root.setAttribute("data-armando", "")
-      const animations = root.getAnimations({ subtree: true }).map((a) => a.finished)
+      const animations = root
+        .getAnimations({ subtree: true })
+        .map((a) => a.finished)
       Promise.all(animations)
         .catch(() => undefined)
         .then(() => {
           if (!cancelled) {
-            timer = window.setTimeout(
-              hide,
-              reducedMotion ? SPLASH_REDUCED_MS : SPLASH_HOLD_MS
-            )
+            timer = window.setTimeout(hide, SPLASH_HOLD_MS)
           }
         })
     })

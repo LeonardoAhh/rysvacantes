@@ -22,51 +22,56 @@
     U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-:root {
+/* Light is the base. [data-theme="light"] keeps a subtree light in a dark system (the interview pass). */
+:root,
+[data-theme="light"] {
   color-scheme: light;
 
-  /* 5 familias de color cerradas: Neutro, Marca, Error, Éxito y Aviso. */
-  /* Tema claro de planta (cp): lienzo frío, tarjetas casi blancas, bordes con toque azul y tinta grafito azulada. */
-  --color-canvas: #f6f8f9;
-  --color-card: #fcfdfd;
-  --color-white: #ffffff;
-  --color-surface: #e5e5e6;
-  --color-field: var(--color-card);
-  --color-ink: #0f141a;
-  --color-text-muted: #444444;
-  --color-border-strong: #707070;
-  --color-hairline: #d0dae2;
-  --color-backdrop: rgba(20, 20, 20, 0.6);
-  --color-backdrop-surface: #727272;
+  /* 5 familias de color cerradas: Neutro, Marca, Error, Éxito y Aviso.
+     Neutro "papel cálido": lienzo marfil, tarjetas avena, tinta casi negra; sin blanco ni negro puros. */
+  --color-canvas: #f5f3ec;
+  --color-card: #eeece3;
+  --color-surface: #e6e4d9;
+  --color-field: var(--color-canvas);
+  --color-ink: #141413;
+  --color-text-muted: #3d3c38;
+  --color-border-strong: #6e6c64;
+  --color-hairline: #d9d6ca;
+  --color-backdrop: rgba(20, 20, 19, 0.6);
+  /* Lienzo bajo el velo: el carril de la barra de scroll iguala el fondo atenuado. */
+  --color-backdrop-surface: #6e6d6a;
   --color-inverse-bg: var(--color-ink);
-  --color-on-inverse: var(--color-white);
-  --color-on-inverse-muted: #e0e0e0;
+  --color-on-inverse: var(--color-canvas);
+  --color-on-inverse-muted: #dedcd1; /* también sobre la marca: 8.51:1 */
 
   --color-brand: #103672;
   --color-brand-hover: #0b2a5e;
   --color-brand-active: #081f47;
   --color-brand-tint: #e8eef8;
-  --color-on-brand: var(--color-white);
+  /* Blanco solo sobre la marca: 11.7:1. */
+  --color-on-brand: #ffffff;
+  --color-on-brand-muted: #dedcd1; /* 8.51:1 sobre la marca */
   --color-brand-logo-cyan: #00aeef;
   --color-brand-logo-red: #e31e24;
 
-  --color-error: #7f1d1d;
+  /* Error y aviso un paso más oscuros para pasar 8.1:1 también sobre --color-surface. */
+  --color-error: #781a1a;
   --color-error-tint: #fdecec;
   --color-success: #0f4526;
   --color-success-tint: #e8f5ec;
-  --color-warning: #5c3b00;
+  --color-warning: #573700;
   --color-warning-tint: #fff4d6;
 
   --color-focus: var(--color-brand);
-  --color-focus-on-dark: var(--color-white);
+  --color-focus-on-dark: var(--color-canvas);
 
   /* Familia tipográfica única (Sofia Sans), 5 tamaños y 3 pesos cerrados. */
   --font-family:
-    "Sofia Sans", -apple-system, "Segoe UI", "Helvetica Neue", Arial,
-    sans-serif;
+    "Sofia Sans", -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --font-body-family: var(--font-family);
   --font-heading-family: var(--font-family);
 
+  /* Escala de design.md: 14 · 16 · 20 · 26 · 32-44 px. Campos nunca bajo 16 px (zoom de iOS). */
   --text-sm: 0.875rem;
   --text-base: 1rem;
   --text-lg: 1.25rem;
@@ -97,6 +102,7 @@
   --space-6: 2rem;
   --space-7: 3rem;
   --space-8: 4rem;
+  --space-9: 6rem;
 
   /* Medidas y contenedores. */
   --size-touch: var(--space-7);
@@ -113,30 +119,51 @@
   --container-filter: 12rem;
   --container-filter-compact: 10rem;
   --container-empty-copy: 28rem;
+  --container-panel: 18rem; /* cajón móvil, popovers, columnas laterales y alto máximo de listas */
   --media-map-height: 20rem;
+  --chart-height: 15rem;
+  --chart-height-lg: 21rem;
   --grid-split: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --grid-filters: minmax(0, 1.4fr) minmax(0, 1fr);
   --admin-sidebar-width: 13rem;
   --page-gutter: var(--space-4);
   --page-top-space: var(--space-4);
-  --page-bottom-space: var(--space-6);
+  --page-bottom-space: var(--space-5);
   --page-section-space: var(--space-5);
   --page-content-gap: var(--space-4);
   --card-padding: var(--space-4);
-  /* Card en reposo, nivel 1: la tarjeta se despega del lienzo tintado; filo de luz arriba y sombra corta de contacto. */
-  --card-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.8), 0 1px 2px rgb(15 20 26 / 0.06),
-    0 2px 8px -2px rgb(15 20 26 / 0.06);
-  /* Tarjetas que se pueden pulsar, al pasar el mouse: se elevan un nivel más (como en cp). */
-  --card-shadow-hover:
-    inset 0 1px 0 rgb(255 255 255 / 0.9), 0 4px 8px rgb(15 20 26 / 0.06),
-    0 18px 34px -10px rgb(15 20 26 / 0.14);
+  --header-height: calc(
+    var(--size-touch) + var(--space-4) + env(safe-area-inset-top)
+  );
+  --header-offset: calc(var(--header-height) + var(--space-3));
+  --bottom-nav-height: calc(
+    var(--size-touch) + var(--space-4) + env(safe-area-inset-bottom)
+  );
 
-  /* Radios, bordes, capas y movimiento sin bucles. */
-  --radius-badge: 0.375rem;
-  --radius-control: 0.5rem;
-  --radius-card: 0.75rem;
-  --radius-modal: 1rem;
+  /* Radios por rol (escala xs 4 · sm 8 · md 10 · lg 12 · xl 16 · full). */
+  --radius-badge: 0.25rem; /* xs: badges, etiquetas, chips de código */
+  --radius-media: var(--radius-badge); /* xs: imágenes y mapas */
+  --radius-field: 0.5rem; /* sm: campos, selects, pestañas, chips, navegación, botones de ícono */
+  --radius-control: 0.625rem; /* md: botones */
+  --radius-card: 0.75rem; /* lg: tarjetas, menús y avisos */
+  --radius-modal: 1rem; /* xl: diálogos y hojas */
+  --radius-pill: 9999px; /* full: asas y píldoras */
+
+  /*
+   * Elevación por tono, nunca por sombra:
+   * 0 plano sobre el lienzo · 1 relleno avena · 2 contorno fino sobre avena · 3 banda tinta.
+   */
+  --elevation-0-bg: var(--color-canvas);
+  --elevation-1-bg: var(--color-card);
+  --elevation-2-bg: var(--color-surface);
+  --elevation-2-border: var(--color-hairline);
+  --elevation-3-bg: var(--color-inverse-bg);
+  --elevation-3-fg: var(--color-on-inverse);
+  /* Carbón para hover y presionado sobre la banda tinta: texto claro 11.9:1, secundario 9.6:1. */
+  --elevation-3-hover: #30302e;
+
+  /* Contenido atenuado mientras se recarga (sigue legible). */
+  --opacity-busy: 0.55;
 
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
@@ -152,6 +179,10 @@
   --duration-instant: 80ms;
   --duration-fast: 160ms;
   --duration-base: 240ms;
+  /* Page entrance and card extrusion (layout movement). */
+  --duration-layout: 280ms;
+  /* Bottom sheets rising with --easing-spring. */
+  --duration-spring: 400ms;
   --stagger: 50ms;
   --easing-standard: ease-out;
   --easing-emphasized: cubic-bezier(0.22, 1, 0.36, 1);
@@ -232,10 +263,48 @@
   --sidebar-ring: var(--color-focus);
 }
 
+/*
+ * Dark mode follows the device (prefers-color-scheme); there is no toggle. Only colour tokens change:
+ * ink band and ivory swap, so elevation 3 becomes an ivory band. Every text pair stays >= 8.1:1.
+ */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --color-canvas: #141413;
+    --color-card: #1e1e1c;
+    --color-surface: #282826;
+    --color-ink: #ece9df;
+    --color-text-muted: #cbc8bc;
+    --color-border-strong: #8e8c84;
+    --color-hairline: #3d3d3a;
+    --color-backdrop: rgba(0, 0, 0, 0.7);
+    --color-backdrop-surface: #060606;
+    --color-on-inverse-muted: #3d3c38;
+
+    --color-brand: #a9c4f5;
+    --color-brand-hover: #c3d6f8;
+    --color-brand-active: #b6cdf6;
+    --color-brand-tint: #1b2a45;
+    --color-on-brand: #0b1f45;
+    --color-on-brand-muted: var(--color-on-brand);
+
+    --color-error: #f4b4b0;
+    --color-error-tint: #3b1615;
+    --color-success: #9fd9b3;
+    --color-success-tint: #12301e;
+    --color-warning: #ecca7f;
+    --color-warning-tint: #382a0a;
+
+    --elevation-3-hover: #e4e1d6;
+  }
+}
+
 @media (min-width: 37.5rem) {
   :root {
     --page-gutter: var(--space-5);
     --page-top-space: var(--space-5);
+    --page-bottom-space: var(--space-6);
     --page-section-space: var(--space-6);
     --page-content-gap: var(--space-5);
     --card-padding: var(--space-5);
@@ -244,8 +313,10 @@
 
 @media (min-width: 52.5rem) {
   :root {
-    --page-bottom-space: var(--space-7);
-    --page-section-space: var(--space-7);
+    --header-height: calc(
+      var(--size-touch) + var(--space-5) + env(safe-area-inset-top)
+    );
+    --bottom-nav-height: 0px;
   }
 }
 

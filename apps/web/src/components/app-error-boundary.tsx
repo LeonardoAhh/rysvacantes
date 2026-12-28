@@ -38,7 +38,10 @@ export class AppErrorBoundary extends Component<
         <SiteHeader />
         <main className="not-found-page page-container" tabIndex={-1}>
           <h1>No pudimos mostrar esta página</h1>
-          <p>Ocurrió un problema inesperado. Puedes volver a intentarlo o ir al inicio.</p>
+          <p>
+            Ocurrió un problema inesperado. Puedes volver a intentarlo o ir al
+            inicio.
+          </p>
           <div className="route-status-actions">
             <Button onClick={this.handleRetry} size="lg" type="button">
               Reintentar

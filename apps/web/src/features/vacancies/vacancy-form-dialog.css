@@ -1,11 +1,28 @@
-.vacancy-dialog-content {
-  width: min(calc(100% - var(--space-6)), var(--container-form));
-  max-width: var(--container-form);
-  max-height: calc(100dvh - var(--space-6));
+[data-slot="dialog-content"].vacancy-dialog-content {
+  top: auto;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  max-width: 100%;
+  max-height: calc(100dvh - var(--space-4));
+  /* Tailwind 4 positions dialogs with `translate`, not `transform`. */
+  translate: none;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
   overflow: hidden;
+  border-inline: 0;
+  border-bottom: 0;
+  border-radius: var(--radius-modal) var(--radius-modal) 0 0;
+  padding-bottom: calc(var(--card-padding) + env(safe-area-inset-bottom));
+}
+
+[data-slot="dialog-content"].vacancy-dialog-content:is(
+    [data-starting-style],
+    [data-ending-style]
+  ) {
+  translate: 0 100%;
 }
 
 .vacancy-dialog-header {
@@ -17,31 +34,6 @@
 .vacancy-dialog-title {
   margin: 0;
   padding-inline-end: var(--space-7);
-  color: var(--color-ink);
-  font-family: var(--font-heading-family);
-  font-size: var(--text-xl);
-  font-weight: var(--weight-bold);
-  line-height: var(--line-height-heading);
-}
-
-.vacancy-step-progress {
-  display: flex;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.vacancy-step-progress li {
-  height: var(--space-1);
-  flex: 1;
-  border-radius: var(--radius-control);
-  background: var(--color-hairline);
-  transition: background-color var(--duration-fast) var(--easing-standard);
-}
-
-.vacancy-step-progress .vacancy-step-progress-active {
-  background: var(--color-brand);
 }
 
 .vacancy-form {
@@ -68,18 +60,6 @@
   min-width: 0;
   align-content: start;
   gap: var(--space-2);
-}
-
-.vacancy-form-field input,
-.vacancy-form-field textarea,
-.vacancy-select-trigger {
-  width: 100%;
-  min-height: var(--size-touch);
-  border-color: var(--color-border-strong);
-  border-radius: var(--radius-control);
-  background: var(--color-field);
-  color: var(--color-ink);
-  font-size: var(--text-base);
 }
 
 .vacancy-form-field textarea {
@@ -120,7 +100,7 @@
 .vacancy-benefits-included {
   margin: 0;
   border: var(--border-width) solid var(--color-hairline);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-field);
   background: var(--color-surface);
   padding: var(--space-3);
 }
@@ -223,6 +203,30 @@
   }
 }
 
+@media (min-width: 37.5rem) {
+  [data-slot="dialog-content"].vacancy-dialog-content {
+    top: 50%;
+    right: auto;
+    bottom: auto;
+    left: 50%;
+    width: min(calc(100% - var(--space-6)), var(--container-form));
+    max-width: var(--container-form);
+    max-height: calc(100dvh - var(--space-6));
+    translate: -50% -50%;
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-modal);
+    padding-bottom: var(--card-padding);
+  }
+
+  [data-slot="dialog-content"].vacancy-dialog-content[data-starting-style] {
+    translate: -50% calc(-50% + var(--space-2));
+  }
+
+  [data-slot="dialog-content"].vacancy-dialog-content[data-ending-style] {
+    translate: -50% -50%;
+  }
+}
+
 @media (min-width: 52.5rem) {
   .vacancy-step-fields,
   .vacancy-benefits-options {
@@ -231,11 +235,5 @@
 
   .vacancy-step-fields > .vacancy-form-field-wide {
     grid-column: 1 / -1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .vacancy-step-progress li {
-    transition: none;
   }
 }

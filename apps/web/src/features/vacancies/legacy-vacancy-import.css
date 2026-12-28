@@ -5,10 +5,6 @@
   flex-wrap: wrap;
   gap: var(--space-3);
   margin-top: var(--page-content-gap);
-  border: var(--border-width) solid var(--color-hairline);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
-  padding: var(--card-padding);
 }
 
 .legacy-import p {

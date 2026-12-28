@@ -1,42 +1,39 @@
+import { getSiteSettings } from "@/features/settings/site-settings-store"
 import { normalizeText } from "@/lib/text"
+import { vacancyCatalogFields } from "./vacancy-catalog-defaults"
 
-export const vacancyOptions = {
-  shift: ["Turno 1", "Turno 2", "Turno 3", "Turno 4", "Mixto", "Rolados"],
-  area: [
-    "Almacén",
-    "Producción",
-    "Taller de Moldes",
-    "Mantenimiento",
-    "Logística",
-    "Recursos Humanos",
-    "Sistema",
-    "Calidad",
-    "Proyectos",
-  ],
-  location: ["Parque Industrial Querétaro", "Iztapalapa"],
-  modality: ["Presencial", "Híbrida"],
-  employmentType: ["Tiempo completo"],
-  education: [
-    "Primaria",
-    "Secundaria",
-    "Preparatoria",
-    "TSU",
-    "Universidad",
-    "Licenciatura",
-    "Ingeniería",
-    "Recién egresado",
-  ],
-  workSchedule: ["6:00 - 14:00", "14:00 - 22:00", "22:00 - 6:00", "8:00 - 18:00"],
-  workDays: ["Lun - Sab", "Mie - Dom", "Vie - Mar"],
-  restDays: ["Dom", "Lun - Mar", "Mie - Jue"],
-} as const
+export const defaultEmploymentType = "Tiempo completo"
 
-export type VacancyOptionField = keyof typeof vacancyOptions
+export const vacancyOptionFields = [
+  ...vacancyCatalogFields,
+  "employmentType",
+] as const
+
+export type VacancyOptionField = (typeof vacancyOptionFields)[number]
+
+/** Live option list: employment type is fixed because it maps to schema.org codes. */
+export function getVacancyOptions(
+  field: VacancyOptionField
+): readonly string[] {
+  return field === "employmentType"
+    ? [defaultEmploymentType]
+    : getSiteSettings().catalogs[field]
+}
+
+export function restDaysForWorkDays(workDays: string): string | null {
+  const map = getSiteSettings().catalogs.restDaysByWorkDays
+  return Object.hasOwn(map, workDays) ? map[workDays] : null
+}
+
+export function suggestedScheduleForShift(shift: string): string | null {
+  const map = getSiteSettings().catalogs.shiftSchedules
+  return Object.hasOwn(map, shift) ? map[shift] : null
+}
 
 export function isVacancyOptionField(
   field: string
 ): field is VacancyOptionField {
-  return Object.hasOwn(vacancyOptions, field)
+  return (vacancyOptionFields as readonly string[]).includes(field)
 }
 
 function optionKey(value: string) {
@@ -84,7 +81,7 @@ export function normalizeVacancyOption(
       ? fieldAliases[key]
       : undefined
   return (
-    vacancyOptions[field].find((option) => optionKey(option) === key) ??
+    getVacancyOptions(field).find((option) => optionKey(option) === key) ??
     alias ??
     value.trim()
   )

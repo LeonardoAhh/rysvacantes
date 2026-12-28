@@ -100,10 +100,12 @@ export function usePublicVacancyDetail(vacancies: readonly Vacancy[]) {
     lastTriggerRef.current = trigger
   }, [])
 
-  const isCurrentFetch = Boolean(requestKey) && fetchedVacancy.key === requestKey
+  const isCurrentFetch =
+    Boolean(requestKey) && fetchedVacancy.key === requestKey
   const activeVacancy =
     listedVacancy ?? (isCurrentFetch ? fetchedVacancy.vacancy : null)
-  const loading = Boolean(selectedVacancyId) && !listedVacancy && !isCurrentFetch
+  const loading =
+    Boolean(selectedVacancyId) && !listedVacancy && !isCurrentFetch
   const error =
     selectedVacancyId && !listedVacancy && isCurrentFetch
       ? fetchedVacancy.error

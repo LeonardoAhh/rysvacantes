@@ -15,7 +15,7 @@ const publicLoadErrorMessage =
 
 let publicAreasCache: Promise<string[]> | null = null
 
-function getSupabaseRestConfig() {
+export function getSupabaseRestConfig() {
   const rawUrl = import.meta.env.VITE_SUPABASE_URL?.trim()
   const key = (
     import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ??
@@ -38,7 +38,7 @@ function getSupabaseRestConfig() {
   return { origin, key }
 }
 
-function baseHeaders(key: string, extra?: Record<string, string>) {
+export function baseHeaders(key: string, extra?: Record<string, string>) {
   return {
     apikey: key,
     Authorization: `Bearer ${key}`,

@@ -1,15 +1,10 @@
 .contact-profile-card {
   width: 100%;
-  border: var(--border-width) solid var(--color-hairline);
-  border-radius: var(--radius-card);
-  background: var(--color-card);
-  padding: var(--card-padding);
 }
 
 .contact-profile-name {
   color: var(--color-ink);
   font-size: var(--text-lg);
-  font-weight: var(--weight-bold);
   line-height: var(--line-height-subheading);
 }
 
@@ -55,37 +50,10 @@
   white-space: pre-line;
 }
 
-.contact-profile-link {
-  display: inline-flex;
-  min-height: var(--size-touch);
-  align-items: center;
-  color: var(--color-brand);
-  font-weight: var(--weight-semibold);
-  text-decoration: underline;
-  text-underline-offset: var(--space-1);
-  transition: color var(--duration-fast) var(--easing-standard);
-}
-
-@media (hover: hover) {
-  .contact-profile-link:hover {
-    color: var(--color-brand-hover);
-  }
-}
-
-.contact-profile-link:active {
-  color: var(--color-brand-active);
-}
-
 .contact-profile-phones {
   display: grid;
   gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .contact-profile-link {
-    transition: none;
-  }
 }

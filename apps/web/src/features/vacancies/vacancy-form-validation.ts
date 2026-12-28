@@ -1,21 +1,103 @@
+import { isPending } from "@/lib/text"
 import {
   isMeaningfulVacancyDetail,
   isVacancySalaryPeriod,
   isVacancyStatus,
+  type Vacancy,
   type VacancyFormValues,
 } from "./vacancy-types"
 import {
   getVacancyBenefits,
   isValidSavingsRate,
+  legalBenefitsLabel,
   parseBenefitSelection,
   serializeBenefitSelection,
 } from "./vacancy-benefits"
+import { vacancyFieldOrder } from "./vacancy-form-steps"
 import { splitVacancyShiftFromTitle } from "./vacancy-shift"
 import {
+  defaultEmploymentType,
   formatVacancySalary,
   isVacancyOptionField,
   normalizeVacancyOption,
+  restDaysForWorkDays,
+  suggestedScheduleForShift,
+  vacancyOptionFields,
 } from "./vacancy-options"
+import {
+  fixShoutedTitle,
+  formatSalaryText,
+  formattedSalaryPattern,
+  salaryExample,
+} from "./vacancy-text-format"
+
+export { vacancyFieldOrder }
+
+function normalizeSalary(value: string) {
+  return formatSalaryText(value) ?? formatVacancySalary(value)
+}
+
+// shortcut: DB schema and RLS still require a non-null future deadline; remove once deadline is dropped in SQL.
+const openEndedVacancyDeadline = "9999-12-31"
+
+export const emptyVacancyForm: VacancyFormValues = {
+  title: "",
+  shift: "",
+  area: "",
+  location: "",
+  modality: "",
+  employmentType: defaultEmploymentType,
+  description: "",
+  education: "",
+  experience: "",
+  requirements: "",
+  workSchedule: "",
+  workDays: "",
+  restDays: "",
+  salary: "",
+  salaryPeriod: null,
+  benefits: legalBenefitsLabel,
+  status: "draft",
+  deadline: openEndedVacancyDeadline,
+}
+
+export function getInitialVacancyForm(
+  vacancy: Vacancy | null
+): VacancyFormValues {
+  if (!vacancy) return emptyVacancyForm
+
+  const editableDetail = (value: string) =>
+    vacancy.isDemo && isPending(value) ? "" : value
+  const position = splitVacancyShiftFromTitle(vacancy.title, vacancy.shift)
+
+  const values = {
+    title: position.title,
+    shift: position.shift,
+    area: vacancy.area,
+    location: vacancy.location,
+    modality: vacancy.modality,
+    employmentType: vacancy.employmentType || defaultEmploymentType,
+    description: vacancy.isDemo ? "" : vacancy.description,
+    education: vacancy.education,
+    experience: vacancy.experience,
+    requirements: vacancy.requirements,
+    workSchedule: editableDetail(vacancy.workSchedule),
+    workDays: editableDetail(vacancy.workDays),
+    restDays: editableDetail(vacancy.restDays),
+    salary: editableDetail(vacancy.salary),
+    salaryPeriod: vacancy.salaryPeriod,
+    benefits: serializeBenefitSelection(
+      parseBenefitSelection(editableDetail(vacancy.benefits))
+    ),
+    status: vacancy.status,
+    deadline: openEndedVacancyDeadline,
+  } satisfies VacancyFormValues
+  for (const field of vacancyOptionFields) {
+    values[field] = normalizeVacancyOption(field, values[field])
+  }
+  values.salary = normalizeSalary(values.salary)
+  return values
+}
 
 export const vacancyTextFields = {
   title: { label: "Puesto", maxLength: 100, capitalize: true },
@@ -42,27 +124,6 @@ export const vacancyTextFields = {
 export type VacancyTextField = keyof typeof vacancyTextFields
 export type VacancyFormErrors = Partial<Record<keyof VacancyFormValues, string>>
 
-export const vacancyFieldOrder: (keyof VacancyFormValues)[] = [
-  "title",
-  "shift",
-  "area",
-  "location",
-  "modality",
-  "employmentType",
-  "status",
-  "deadline",
-  "education",
-  "experience",
-  "requirements",
-  "description",
-  "workSchedule",
-  "workDays",
-  "restDays",
-  "salary",
-  "salaryPeriod",
-  "benefits",
-]
-
 const detailFields = new Set<VacancyTextField>([
   "description",
   "workSchedule",
@@ -83,9 +144,14 @@ const multilineFields = new Set<VacancyTextField>([
 const unsupportedCharacters = /[\p{Cc}\p{Cf}\p{Extended_Pictographic}]/u
 const meaningfulContent = /[\p{L}\p{N}]/u
 
+export function isVacancyTextField(field: string): field is VacancyTextField {
+  return Object.hasOwn(vacancyTextFields, field)
+}
+
 export function normalizeVacancyField(field: VacancyTextField, value: string) {
   if (isVacancyOptionField(field)) return normalizeVacancyOption(field, value)
-  if (field === "salary") return formatVacancySalary(value)
+  if (field === "salary") return normalizeSalary(value)
+  if (field === "title") value = fixShoutedTitle(value)
   if (field === "benefits") {
     const selection = parseBenefitSelection(value)
     return serializeBenefitSelection({
@@ -120,31 +186,64 @@ function capitalizeInitial(normalized: string) {
   )
 }
 
-export function normalizeVacancyForm(
-  values: VacancyFormValues
+export function normalizeVacancyFields(
+  values: VacancyFormValues,
+  fields: readonly (keyof VacancyFormValues)[] = vacancyFieldOrder
 ): VacancyFormValues {
   const normalized = { ...values }
-  for (const field of Object.keys(vacancyTextFields) as VacancyTextField[]) {
-    normalized[field] = normalizeVacancyField(field, values[field])
+  const fieldSet = new Set(fields)
+
+  for (const field of fields) {
+    if (isVacancyTextField(field)) {
+      normalized[field] = normalizeVacancyField(field, values[field])
+    }
   }
 
-  const position = splitVacancyShiftFromTitle(
-    normalized.title,
-    normalized.shift
-  )
-  normalized.title = position.title
-  normalized.shift = position.shift
+  if (fieldSet.has("title") || fieldSet.has("shift")) {
+    const position = splitVacancyShiftFromTitle(
+      normalized.title,
+      normalized.shift
+    )
+    normalized.title = position.title
+    normalized.shift = position.shift
+    if (normalized.shift && !normalized.workSchedule.trim()) {
+      const suggested = suggestedScheduleForShift(normalized.shift)
+      if (suggested) normalized.workSchedule = suggested
+    }
+  }
+
+  if (fieldSet.has("employmentType") && !normalized.employmentType.trim()) {
+    normalized.employmentType = defaultEmploymentType
+  }
+
+  if (fieldSet.has("workDays") || fieldSet.has("restDays")) {
+    const derivedRest = restDaysForWorkDays(normalized.workDays)
+    if (derivedRest && !normalized.restDays.trim()) {
+      normalized.restDays = derivedRest
+    }
+  }
 
   return normalized
 }
 
+export function normalizeVacancyForm(
+  values: VacancyFormValues
+): VacancyFormValues {
+  return {
+    ...normalizeVacancyFields(values, vacancyFieldOrder),
+    deadline: openEndedVacancyDeadline,
+  }
+}
+
 export function validateVacancyForm(
   values: VacancyFormValues,
-  minimumDeadline: string
+  fields: readonly (keyof VacancyFormValues)[] = vacancyFieldOrder
 ): VacancyFormErrors {
   const errors: VacancyFormErrors = {}
+  const fieldSet = new Set(fields)
 
-  for (const field of Object.keys(vacancyTextFields) as VacancyTextField[]) {
+  for (const field of fields) {
+    if (!isVacancyTextField(field)) continue
     const value = values[field]
     const { label, maxLength } = vacancyTextFields[field]
     if (profileFields.has(field) && !value.trim()) continue
@@ -171,51 +270,38 @@ export function validateVacancyForm(
     }
   }
 
-  if (
-    !errors.benefits &&
-    getVacancyBenefits(values.benefits).some(
-      (benefit) => !isMeaningfulVacancyDetail(benefit)
-    )
-  ) {
-    errors.benefits = "Cada prestación debe contener información concreta."
+  if (fieldSet.has("benefits") && !errors.benefits) {
+    if (
+      getVacancyBenefits(values.benefits).some(
+        (benefit) => !isMeaningfulVacancyDetail(benefit)
+      )
+    ) {
+      errors.benefits = "Cada prestación debe contener información concreta."
+    } else if (
+      !isValidSavingsRate(parseBenefitSelection(values.benefits).savingsRate)
+    ) {
+      errors.benefits =
+        "El porcentaje del fondo de ahorro debe ser mayor que 0 y máximo 100."
+    }
   }
 
   if (
-    !errors.benefits &&
-    !isValidSavingsRate(parseBenefitSelection(values.benefits).savingsRate)
+    fieldSet.has("salaryPeriod") &&
+    !isVacancySalaryPeriod(values.salaryPeriod)
   ) {
-    errors.benefits =
-      "El porcentaje del fondo de ahorro debe ser mayor que 0 y máximo 100."
-  }
-
-  if (!isVacancySalaryPeriod(values.salaryPeriod)) {
     errors.salaryPeriod = "Selecciona si el sueldo bruto es semanal o mensual."
   }
 
-  if (!errors.salary && !/^\$[^$]*[0-9][^$]*$/.test(values.salary)) {
-    errors.salary =
-      "Escribe un sueldo bruto con importe y un solo signo $ al inicio."
-  }
-
-  if (!isVacancyStatus(values.status)) {
-    errors.status = "Selecciona un estado válido."
-  }
-
-  const deadline = values.deadline
-  const parsedDate = /^\d{4}-\d{2}-\d{2}$/.test(deadline)
-    ? new Date(`${deadline}T00:00:00Z`)
-    : null
-  if (!deadline) {
-    errors.deadline = "Selecciona una fecha límite."
-  } else if (
-    !parsedDate ||
-    Number.isNaN(parsedDate.getTime()) ||
-    parsedDate.toISOString().slice(0, 10) !== deadline
+  if (
+    fieldSet.has("salary") &&
+    !errors.salary &&
+    !formattedSalaryPattern.test(values.salary)
   ) {
-    errors.deadline = "Selecciona una fecha válida."
-  } else if (deadline < minimumDeadline) {
-    errors.deadline =
-      "La fecha límite no puede ser anterior a la fecha permitida."
+    errors.salary = `Escribe solo el importe, por ejemplo ${salaryExample}.`
+  }
+
+  if (fieldSet.has("status") && !isVacancyStatus(values.status)) {
+    errors.status = "Selecciona un estado válido."
   }
 
   return errors

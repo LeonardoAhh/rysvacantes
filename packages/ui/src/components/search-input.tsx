@@ -43,7 +43,11 @@ function SearchInput({
       <Input
         autoComplete="off"
         autoCorrect="off"
-        className={cn("ps-12", hasValue && onClear ? "pe-12" : "pe-4", className)}
+        className={cn(
+          "ps-12",
+          hasValue && onClear ? "pe-12" : "pe-4",
+          className
+        )}
         disabled={disabled}
         enterKeyHint="search"
         ref={setRefs}
@@ -55,7 +59,7 @@ function SearchInput({
       {hasValue && onClear && !disabled && (
         <button
           aria-label={clearLabel}
-          className="absolute end-0 inline-flex size-12 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground"
+          className="absolute end-0 inline-flex size-12 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:text-foreground"
           onClick={() => {
             onClear()
             innerRef.current?.focus({ preventScroll: true })

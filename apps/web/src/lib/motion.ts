@@ -19,3 +19,17 @@ export const motionDistance = {
 export const instantTransition = { duration: 0 } as const
 
 export const searchDebounceMs = 350
+
+/** Skeleton and content swap in place with a cross-fade; cards bring their own extrusion (motion.css). */
+export function crossFade(reducedMotion: boolean | null) {
+  return reducedMotion
+    ? { initial: false as const, transition: instantTransition }
+    : {
+        initial: { opacity: 0 },
+        exit: { opacity: 0 },
+        transition: {
+          duration: motionDuration.fast,
+          ease: motionEase.standard,
+        },
+      }
+}

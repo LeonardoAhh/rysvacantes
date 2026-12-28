@@ -12,18 +12,19 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="ViñoPlastic" />
     <script>
       try {
-        if (sessionStorage.getItem("vp:bienvenida") === "visto") {
+        const isHome = location.pathname === "/" || location.pathname === ""
+        if (!isHome || sessionStorage.getItem("vp:bienvenida") === "visto") {
           document.documentElement.setAttribute("data-brand-splash", "visto")
         }
       } catch {}
-      const adminPage = /^\/(?:auth|dashboard|analytics)\/?$/.test(location.pathname)
+      const adminPage = /^\/(?:auth|dashboard|analytics|citas|configuracion)\/?$/.test(location.pathname)
       const manifest = document.createElement("link")
       manifest.rel = "manifest"
       manifest.href = adminPage ? "/admin.webmanifest" : "/app.webmanifest"
@@ -38,7 +39,8 @@
     </script>
     <!-- seo:start -->
     <!-- seo:end -->
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f3ec" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141413" />
   </head>
   <body>
     <div id="root"></div>

@@ -2,6 +2,8 @@
 @import "tw-animate-css";
 @import "./vendor/shadcn-tailwind.css";
 @import "./tokens.css";
+@import "./surfaces.css";
+@import "./motion.css";
 
 @source "../../../apps/**/*.{ts,tsx}";
 @source "../../../components/**/*.{ts,tsx}";
@@ -35,14 +37,19 @@
   --color-warning: var(--status-warning);
   --color-error: var(--status-error);
   --radius-xs: var(--radius-badge);
-  --radius-sm: var(--radius-control);
+  --radius-sm: var(--radius-field);
   --radius-md: var(--radius-control);
   --radius-lg: var(--radius-card);
-  --radius-xl: var(--radius-card);
-  --radius-2xl: var(--radius-card);
-  --radius-3xl: var(--radius-card);
-  --radius-4xl: var(--radius-card);
+  --radius-xl: var(--radius-modal);
+  --radius-2xl: var(--radius-modal);
+  --radius-3xl: var(--radius-modal);
+  --radius-4xl: var(--radius-modal);
   --radius-modal: var(--radius-modal);
+  --radius-field: var(--radius-field);
+  --radius-control: var(--radius-control);
+  --radius-card: var(--radius-card);
+  --radius-media: var(--radius-media);
+  --radius-pill: var(--radius-pill);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -69,6 +76,7 @@
   --font-weight-bold: var(--weight-bold);
   --spacing: var(--space-1);
   --leading-tight: var(--line-height-heading);
+  --leading-snug: var(--line-height-label);
   --leading-normal: var(--line-height-body);
   --leading-relaxed: var(--line-height-body);
   --tracking-tight: var(--letter-spacing-heading);
@@ -93,6 +101,7 @@
     @apply font-sans;
     background: var(--background);
     caret-color: var(--color-brand);
+    scroll-padding-bottom: var(--bottom-nav-height);
     /* Desktop-only: evita saltos de ancho al abrir diálogos o cambiar de ruta. */
     scrollbar-gutter: stable;
     transition: background-color var(--duration-fast) var(--easing-standard);
@@ -199,19 +208,22 @@
     display: none;
   }
 
+  /* 4 px pill in a 12 px lane; it grows to 8 px under the pointer so it is easy to grab. */
   ::-webkit-scrollbar-thumb {
-    border: calc(var(--space-1) - var(--border-width)) solid transparent;
-    border-radius: var(--radius-control);
+    border: var(--space-1) solid transparent;
+    border-radius: var(--radius-pill);
     background-color: var(--color-border-strong);
-    background-clip: content-box;
+    background-clip: padding-box;
   }
 
   ::-webkit-scrollbar-thumb:hover {
+    border-width: calc(var(--space-1) / 2);
     background-color: var(--color-text-muted);
   }
 
   ::-webkit-scrollbar-thumb:active {
-    background-color: var(--color-brand);
+    border-width: calc(var(--space-1) / 2);
+    background-color: var(--color-ink);
   }
 }
 
@@ -228,73 +240,41 @@ html:has(
 }
 
 html:has(
-  :is(
-    [data-slot="dialog-overlay"],
-    [data-slot="alert-dialog-overlay"],
-    [data-slot="sheet-overlay"]
-  )[data-open]
-)::-webkit-scrollbar,
+    :is(
+      [data-slot="dialog-overlay"],
+      [data-slot="alert-dialog-overlay"],
+      [data-slot="sheet-overlay"]
+    )[data-open]
+  )::-webkit-scrollbar,
 html:has(
-  :is(
-    [data-slot="dialog-overlay"],
-    [data-slot="alert-dialog-overlay"],
-    [data-slot="sheet-overlay"]
-  )[data-open]
-)::-webkit-scrollbar-track,
+    :is(
+      [data-slot="dialog-overlay"],
+      [data-slot="alert-dialog-overlay"],
+      [data-slot="sheet-overlay"]
+    )[data-open]
+  )::-webkit-scrollbar-track,
 html:has(
-  :is(
-    [data-slot="dialog-overlay"],
-    [data-slot="alert-dialog-overlay"],
-    [data-slot="sheet-overlay"]
-  )[data-open]
-)::-webkit-scrollbar-thumb,
+    :is(
+      [data-slot="dialog-overlay"],
+      [data-slot="alert-dialog-overlay"],
+      [data-slot="sheet-overlay"]
+    )[data-open]
+  )::-webkit-scrollbar-thumb,
 html:has(
-  :is(
-    [data-slot="dialog-overlay"],
-    [data-slot="alert-dialog-overlay"],
-    [data-slot="sheet-overlay"]
-  )[data-open]
-)::-webkit-scrollbar-thumb:hover,
+    :is(
+      [data-slot="dialog-overlay"],
+      [data-slot="alert-dialog-overlay"],
+      [data-slot="sheet-overlay"]
+    )[data-open]
+  )::-webkit-scrollbar-thumb:hover,
 html:has(
-  :is(
-    [data-slot="dialog-overlay"],
-    [data-slot="alert-dialog-overlay"],
-    [data-slot="sheet-overlay"]
-  )[data-open]
-)::-webkit-scrollbar-thumb:active {
+    :is(
+      [data-slot="dialog-overlay"],
+      [data-slot="alert-dialog-overlay"],
+      [data-slot="sheet-overlay"]
+    )[data-open]
+  )::-webkit-scrollbar-thumb:active {
   background-color: transparent;
-}
-
-@layer components {
-  .page-container {
-    width: min(calc(100% - 2 * var(--page-gutter)), var(--container-max));
-    margin-inline: auto;
-  }
-
-  .tabular-nums {
-    font-variant-numeric: tabular-nums;
-  }
-
-  .skip-link {
-    display: flex;
-    position: fixed;
-    z-index: var(--z-skip);
-    top: var(--space-2);
-    left: var(--page-gutter);
-    min-height: var(--space-7);
-    align-items: center;
-    transform: translateY(calc(-100% - var(--space-4)));
-    border-radius: var(--radius-control);
-    background: var(--color-brand);
-    color: var(--color-on-brand);
-    font-weight: var(--weight-semibold);
-    padding: var(--space-3) var(--space-4);
-    text-decoration: none;
-  }
-
-  .skip-link:focus {
-    transform: none;
-  }
 }
 
 /* Indicador de foco único y de alto contraste para todos los controles. */

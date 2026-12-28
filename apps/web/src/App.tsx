@@ -11,15 +11,11 @@ import {
 import type { ComponentType, ReactNode } from "react"
 import { Button, buttonVariants } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
+import { AdminShellSkeleton } from "@/components/admin-shell-skeleton"
 import { BrandSplash } from "@/components/brand-splash"
 import { PublicFooter } from "@/components/public-footer"
 import { PublicHeader } from "@/components/public-header"
-import {
-  instantTransition,
-  motionDistance,
-  motionDuration,
-  motionEase,
-} from "@/lib/motion"
+import { motionDistance, motionDuration, motionEase } from "@/lib/motion"
 import {
   NavigationContext,
   type NavigateOptions,
@@ -27,7 +23,7 @@ import {
 import { loadRoute, normalizePath } from "@/lib/route-loader"
 import { syncPageSeo } from "@/lib/page-seo"
 import { syncPwaMetadata } from "@/lib/pwa-metadata"
-import { publicSiteRoutes, routes } from "@/lib/routes"
+import { adminRoutes, publicSiteRoutes, routes } from "@/lib/routes"
 import { getPublicInteraction } from "@/features/site-analytics/site-events"
 import "./App.css"
 
@@ -105,10 +101,7 @@ function RouteErrorPage() {
         >
           Ver vacantes
         </a>
-        <a
-          className={buttonVariants({ variant: "link" })}
-          href={routes.home}
-        >
+        <a className={buttonVariants({ variant: "link" })} href={routes.home}>
           Ir al inicio
         </a>
       </div>
@@ -116,22 +109,25 @@ function RouteErrorPage() {
   )
 }
 
+// The real header and bottom bar stay put while the page loads; only the content is a placeholder.
 function InitialRouteSkeleton() {
+  if (adminRoutes.includes(normalizePath(window.location.pathname)))
+    return <AdminShellSkeleton />
   return (
-    <div
-      aria-label="Preparando la página"
-      className="route-skeleton"
-      role="status"
-    >
-      <div className="route-skeleton-header page-container">
-        <Skeleton className="route-skeleton-brand" />
-        <Skeleton className="route-skeleton-action" />
-      </div>
-      <div aria-hidden="true" className="route-skeleton-content page-container">
-        <Skeleton className="route-skeleton-title" />
-        <Skeleton className="route-skeleton-copy" />
-        <Skeleton className="route-skeleton-panel" />
-      </div>
+    <div className="route-skeleton">
+      <PublicHeader />
+      <main className="page-main page-container">
+        <div
+          aria-label="Preparando la página"
+          className="route-skeleton-content"
+          role="status"
+        >
+          <Skeleton className="skeleton-line skeleton-text-xl w-2/3" />
+          <Skeleton className="skeleton-line skeleton-text-base w-full" />
+          <Skeleton className="skeleton-line skeleton-text-base w-3/4" />
+          <Skeleton className="route-skeleton-panel" />
+        </div>
+      </main>
     </div>
   )
 }
@@ -346,14 +342,12 @@ export function App() {
       <BrandSplash />
       <AnimatePresence initial={false} mode="wait">
         {activeRoute ? (
+          // Entry is the CSS page-enter (motion.css); motion only fades the old page out.
           <motion.div
-            animate={{
-              opacity: 1,
-              y: 0,
-              transition: shouldReduceMotion
-                ? instantTransition
-                : { duration: motionDuration.base, ease: motionEase.emphasized },
-            }}
+            className={shouldReduceMotion ? undefined : "page-enter"}
+            data-return={
+              typeof activeRoute.scrollTo === "number" ? true : undefined
+            }
             exit={
               shouldReduceMotion
                 ? undefined
@@ -366,14 +360,11 @@ export function App() {
                     },
                   }
             }
-            initial={
-              shouldReduceMotion ? false : { opacity: 0, y: motionDistance.md }
-            }
+            initial={false}
             key={activeRoute.path}
           >
-            {activeRoute.path === routes.dashboard ||
-            activeRoute.path === routes.analytics ? (
-              <Suspense fallback={<InitialRouteSkeleton />}>
+            {adminRoutes.includes(activeRoute.path) ? (
+              <Suspense fallback={<AdminShellSkeleton />}>
                 <DashboardAccess>
                   <RouteView route={activeRoute} />
                 </DashboardAccess>

@@ -13,14 +13,23 @@ const initialState: AuthState =
     ? { status: "checking", user: null }
     : { status: "unavailable", user: null }
 
+// Last verified state, so remounting an admin route does not show a loading gate again.
+let lastKnownState: AuthState | null = null
+
 export function useAuthUser() {
-  const [state, setState] = useState<AuthState>(initialState)
+  const [state, setLocalState] = useState<AuthState>(
+    () => lastKnownState ?? initialState
+  )
 
   useEffect(() => {
     if (!supabase || !isAuthDomainConfigured()) return
 
     let active = true
     let authVersion = 0
+    function setState(next: AuthState) {
+      lastKnownState = next
+      setLocalState(next)
+    }
     function verifyUser() {
       if (!supabase) return
       const version = ++authVersion

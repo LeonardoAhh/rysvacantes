@@ -34,7 +34,7 @@ function PopoverContent({
         <PopoverPrimitive.Popup
           data-slot="popover-content"
           className={cn(
-            "z-50 flex w-72 max-w-[calc(100vw-2rem)] origin-(--transform-origin) flex-col gap-4 rounded-lg border border-border bg-card p-4 text-base text-card-foreground outline-hidden transition-[opacity,scale] duration-(--duration-fast) ease-(--easing-emphasized) data-starting-style:opacity-0 data-starting-style:scale-95 data-ending-style:opacity-0 data-ending-style:scale-95 motion-reduce:transition-none",
+            "z-50 flex w-(--container-panel) max-w-[calc(100vw-2*var(--page-gutter))] origin-(--transform-origin) flex-col gap-4 rounded-lg border border-border bg-card p-(--card-padding) text-base text-card-foreground transition-[opacity,scale] duration-(--duration-fast) ease-(--easing-emphasized) data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none",
             className
           )}
           {...props}
@@ -59,7 +59,7 @@ function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
     <PopoverPrimitive.Title
       data-slot="popover-title"
       className={cn(
-        "font-heading text-lg font-bold leading-tight text-foreground",
+        "font-heading text-lg leading-tight font-bold text-foreground",
         className
       )}
       {...props}

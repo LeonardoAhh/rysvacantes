@@ -7,6 +7,10 @@ export const routes = {
   vacancies: "/vacancies",
   dashboard: "/dashboard",
   analytics: "/analytics",
+  appointments: "/citas",
+  settings: "/configuracion",
+  interview: "/agendar-entrevista",
+  privacy: "/privacidad",
 } as const
 
 export const publicSiteRoutes: readonly string[] = [
@@ -15,6 +19,15 @@ export const publicSiteRoutes: readonly string[] = [
   routes.contact,
   routes.transport,
   routes.vacancies,
+  routes.interview,
+  routes.privacy,
+]
+
+export const adminRoutes: readonly string[] = [
+  routes.dashboard,
+  routes.appointments,
+  routes.analytics,
+  routes.settings,
 ]
 
 export const vacanciesListAnchorId = "vacancies-list-title"

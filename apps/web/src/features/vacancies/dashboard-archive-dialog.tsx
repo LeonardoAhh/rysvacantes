@@ -35,7 +35,9 @@ export function DashboardArchiveDialog({
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            {isArchived ? "¿Restaurar esta vacante?" : "¿Archivar esta vacante?"}
+            {isArchived
+              ? "¿Restaurar esta vacante?"
+              : "¿Archivar esta vacante?"}
           </AlertDialogTitle>
           <AlertDialogDescription>
             {vacancy

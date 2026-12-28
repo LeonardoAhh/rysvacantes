@@ -2,6 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "trailingSlash": false,
+  "rewrites": [
+    { "source": "/sitemap.xml", "destination": "/api/discovery?file=sitemap" },
+    { "source": "/llms.txt", "destination": "/api/discovery?file=llms" }
+  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -23,7 +27,7 @@
       ]
     },
     {
-      "source": "/(auth|dashboard|analytics|offline)(.*)",
+      "source": "/(auth|dashboard|analytics|citas|configuracion|offline)(.*)",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     }
   ]

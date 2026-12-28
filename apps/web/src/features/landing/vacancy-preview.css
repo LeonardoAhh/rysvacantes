@@ -1,7 +1,7 @@
 .home-vacancies {
   min-width: 0;
   border-top: var(--border-width) solid var(--color-hairline);
-  padding-top: var(--page-section-space);
+  padding-top: var(--page-content-gap);
 }
 
 .home-vacancies-heading {
@@ -10,7 +10,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-2) var(--space-4);
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--space-4);
 }
 
 .home-vacancy-grid {
@@ -31,78 +31,44 @@
   height: 100%;
   flex-direction: column;
   gap: var(--space-3);
-  border: var(--border-width) solid var(--color-hairline);
-  border-radius: var(--radius-card);
-  padding: var(--card-padding);
-  background: var(--color-card);
-  box-shadow: var(--card-shadow);
+  padding: var(--space-4);
   color: var(--color-ink);
   text-decoration: none;
-  transition:
-    border-color var(--duration-fast) var(--easing-standard),
-    box-shadow var(--duration-fast) var(--easing-standard),
-    transform var(--duration-instant) var(--easing-standard);
+  transition: border-color var(--duration-fast) var(--easing-standard);
 }
 
 @media (hover: hover) {
   .home-vacancy-card:hover {
     border-color: var(--color-brand);
-    box-shadow: var(--card-shadow-hover);
-    transform: translateY(-1px);
   }
-}
 
-@media (hover: hover) and (prefers-reduced-motion: reduce) {
-  .home-vacancy-card:hover {
-    transform: none;
+  .home-vacancy-card:hover .home-vacancy-open svg {
+    transform: translate(
+      calc(var(--motion-distance-sm) * 0.5),
+      calc(var(--motion-distance-sm) * -0.5)
+    );
   }
 }
 
 .home-vacancy-card:active {
   border-color: var(--color-brand);
-  transform: scale(0.99);
+}
+
+.home-vacancy-card:focus-visible .home-vacancy-open svg {
+  transform: translate(
+    calc(var(--motion-distance-sm) * 0.5),
+    calc(var(--motion-distance-sm) * -0.5)
+  );
 }
 
 .home-vacancy-skeleton-card {
   pointer-events: none;
 }
 
-.home-vacancy-sk-meta {
-  width: 48%;
-  height: var(--space-4);
-}
-
-.home-vacancy-sk-title {
-  width: 78%;
-  height: var(--space-5);
-}
-
-.home-vacancy-sk-location {
-  width: 62%;
-  height: var(--space-4);
-}
-
-.home-vacancy-sk-pay {
+.home-vacancy-head {
   display: grid;
   gap: var(--space-1);
-  margin-top: auto;
-  padding-top: var(--space-2);
-}
-
-.home-vacancy-sk-label {
-  width: 36%;
-  height: var(--space-4);
-}
-
-.home-vacancy-sk-amount {
-  width: 66%;
-  height: var(--space-4);
-}
-
-.home-vacancy-sk-link {
-  width: 5.5rem;
-  height: var(--space-5);
-  margin-block: var(--space-2);
+  min-width: 0;
 }
 
 .home-vacancy-meta,
@@ -125,22 +91,32 @@
 .home-vacancy-location {
   display: inline-flex;
   min-width: 0;
-  align-items: flex-start;
-  gap: var(--space-2);
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
 }
 
-.home-vacancy-location svg {
+.home-vacancy-location svg,
+.home-vacancy-sk-icon {
   width: var(--size-icon-sm);
   height: var(--size-icon-sm);
   flex-shrink: 0;
-  margin-top: var(--space-1);
+}
+
+.home-vacancy-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  margin-top: auto;
+  border-top: var(--border-width) solid var(--color-hairline);
+  padding-top: var(--space-3);
 }
 
 .home-vacancy-pay {
   display: grid;
-  gap: var(--space-1);
-  margin-top: auto;
-  padding-top: var(--space-2);
+  min-width: 0;
 }
 
 .home-vacancy-pay strong {
@@ -151,14 +127,26 @@
 
 .home-vacancy-open {
   display: inline-flex;
-  min-height: var(--space-7);
-  width: fit-content;
   align-items: center;
+  gap: var(--space-1);
   color: var(--color-brand);
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
+  line-height: var(--line-height-label);
   text-decoration: underline;
   text-underline-offset: var(--space-1);
+}
+
+.home-vacancy-open svg {
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+  flex-shrink: 0;
+  transition: transform var(--duration-fast) var(--easing-standard);
+}
+
+.home-vacancy-status {
+  display: grid;
+  gap: var(--space-3);
 }
 
 .home-vacancy-status p {
@@ -180,11 +168,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-vacancy-card {
+  .home-vacancy-card,
+  .home-vacancy-open svg {
     transition: none;
   }
 
-  .home-vacancy-card:active {
+  .home-vacancy-card:hover .home-vacancy-open svg,
+  .home-vacancy-card:focus-visible .home-vacancy-open svg {
     transform: none;
   }
 }

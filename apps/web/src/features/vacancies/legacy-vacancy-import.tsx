@@ -56,7 +56,7 @@ export function LegacyVacancyImport({
   return (
     <section
       aria-label="Vacantes guardadas en este navegador"
-      className="legacy-import"
+      className="surface-panel legacy-import"
     >
       {legacy.vacancies.length > 0 && (
         <>

@@ -1,4 +1,5 @@
-import { MapPin } from "lucide-react"
+import type { CSSProperties } from "react"
+import { ArrowUpRight, MapPin } from "lucide-react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { ErrorState } from "@/components/error-state"
@@ -7,13 +8,7 @@ import {
   formatVacancyPay,
   isMeaningfulVacancyDetail,
 } from "@/features/vacancies/vacancy-types"
-import {
-  instantTransition,
-  motionDistance,
-  motionDuration,
-  motionEase,
-  motionStagger,
-} from "@/lib/motion"
+import { instantTransition, motionDuration, motionEase } from "@/lib/motion"
 import { routes, vacancyQueryParam } from "@/lib/routes"
 import "./vacancy-preview.css"
 
@@ -47,18 +42,16 @@ export function VacancyPreview() {
     >
       <div className="home-vacancies-heading">
         <h2 id="home-vacancies-title">Vacantes disponibles</h2>
-        <a className="public-text-link" href={routes.vacancies}>
+        <a className="text-link" href={routes.vacancies}>
           Ver todas las vacantes
         </a>
       </div>
 
       <AnimatePresence initial={false} mode="wait">
         <motion.div
-          animate={{ opacity: 1, y: 0 }}
-          exit={
-            reducedMotion ? undefined : { opacity: 0, y: -motionDistance.sm }
-          }
-          initial={reducedMotion ? false : { opacity: 0, y: motionDistance.sm }}
+          animate={{ opacity: 1 }}
+          exit={reducedMotion ? undefined : { opacity: 0 }}
+          initial={reducedMotion ? false : { opacity: 0 }}
           key={previewState}
           transition={
             reducedMotion
@@ -72,15 +65,27 @@ export function VacancyPreview() {
               <ul aria-hidden="true" className="home-vacancy-grid">
                 {homeVacancySkeletonItems.map((index) => (
                   <li key={index}>
-                    <div className="home-vacancy-card home-vacancy-skeleton-card">
-                      <Skeleton className="home-vacancy-sk-meta" />
-                      <Skeleton className="home-vacancy-sk-title" />
-                      <Skeleton className="home-vacancy-sk-location" />
-                      <div className="home-vacancy-sk-pay">
-                        <Skeleton className="home-vacancy-sk-label" />
-                        <Skeleton className="home-vacancy-sk-amount" />
+                    {/* Same layout classes as the card below, so it keeps its size. */}
+                    <div className="surface-card home-vacancy-card home-vacancy-skeleton-card">
+                      <div className="home-vacancy-head">
+                        <span className="home-vacancy-meta">
+                          <Skeleton className="skeleton-line w-1/2" />
+                        </span>
+                        <Skeleton className="skeleton-line skeleton-text-lg w-3/4" />
+                        <span className="home-vacancy-location">
+                          <Skeleton className="home-vacancy-sk-icon" />
+                          <Skeleton className="skeleton-line w-2/3" />
+                        </span>
                       </div>
-                      <Skeleton className="home-vacancy-sk-link" />
+                      <div className="home-vacancy-footer">
+                        <span className="home-vacancy-pay">
+                          <Skeleton className="skeleton-line w-20" />
+                          <Skeleton className="skeleton-line skeleton-text-base w-28" />
+                        </span>
+                        <span className="home-vacancy-open">
+                          <Skeleton className="skeleton-line w-20" />
+                        </span>
+                      </div>
                     </div>
                   </li>
                 ))}
@@ -96,52 +101,48 @@ export function VacancyPreview() {
           ) : previewState === "list" ? (
             <ul className="home-vacancy-grid">
               {vacancies.map((vacancy, index) => (
-                <motion.li
-                  animate={{ opacity: 1, y: 0 }}
-                  initial={
-                    reducedMotion ? false : { opacity: 0, y: motionDistance.sm }
-                  }
+                <li
                   key={vacancy.id}
-                  transition={
-                    reducedMotion
-                      ? instantTransition
-                      : {
-                          duration: motionDuration.base,
-                          delay: index * motionStagger,
-                          ease: motionEase.emphasized,
-                        }
-                  }
+                  style={{ "--card-order": index } as CSSProperties}
                 >
                   <a
-                    className="home-vacancy-card"
+                    className="surface-card home-vacancy-card"
                     href={`${routes.vacancies}?${vacancyQueryParam}=${encodeURIComponent(vacancy.id)}`}
                   >
-                    <span className="home-vacancy-meta">
-                      {vacancy.area}
-                      {vacancy.shift && ` · ${vacancy.shift}`}
-                    </span>
-                    <h3>{vacancy.title}</h3>
-                    {isMeaningfulVacancyDetail(vacancy.location) && (
-                      <span className="home-vacancy-location">
-                        <MapPin aria-hidden="true" />
-                        <span>{vacancy.location}</span>
+                    <div className="home-vacancy-head">
+                      <span className="home-vacancy-meta">
+                        {vacancy.area}
+                        {vacancy.shift && ` · ${vacancy.shift}`}
                       </span>
-                    )}
-                    <span className="home-vacancy-pay tabular-nums">
-                      Sueldo bruto <strong>{formatVacancyPay(vacancy)}</strong>
-                    </span>
-                    <span className="home-vacancy-open">Ver detalles</span>
+                      <h3>{vacancy.title}</h3>
+                      {isMeaningfulVacancyDetail(vacancy.location) && (
+                        <span className="home-vacancy-location">
+                          <MapPin aria-hidden="true" />
+                          <span>{vacancy.location}</span>
+                        </span>
+                      )}
+                    </div>
+                    <div className="home-vacancy-footer">
+                      <span className="home-vacancy-pay tabular-nums">
+                        Sueldo bruto{" "}
+                        <strong>{formatVacancyPay(vacancy)}</strong>
+                      </span>
+                      <span className="home-vacancy-open">
+                        Ver detalles
+                        <ArrowUpRight aria-hidden="true" />
+                      </span>
+                    </div>
                   </a>
-                </motion.li>
+                </li>
               ))}
             </ul>
           ) : (
-            <div className="public-callout home-vacancy-status" role="status">
+            <div className="surface-panel home-vacancy-status" role="status">
               <p>
                 Por ahora no hay vacantes publicadas. Puedes consultar con
                 Reclutamiento para conocer próximas aperturas.
               </p>
-              <a className="public-text-link" href={routes.contact}>
+              <a className="text-link" href={routes.contact}>
                 Hablar con Reclutamiento
               </a>
             </div>

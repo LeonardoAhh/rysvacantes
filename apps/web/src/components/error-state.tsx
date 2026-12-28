@@ -1,4 +1,5 @@
 import { AlertCircle } from "lucide-react"
+import { Alert, AlertDescription } from "@workspace/ui/components/alert"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@/lib/utils"
 import "./error-state.css"
@@ -19,11 +20,14 @@ export function ErrorState({
   className,
 }: ErrorStateProps) {
   return (
-    <div className={cn("error-state", className)} role="alert">
-      <div className="error-state-header">
-        <AlertCircle aria-hidden="true" />
-        <p>{message}</p>
-      </div>
+    <Alert
+      className={cn("error-state motion-surface", className)}
+      variant="destructive"
+    >
+      <AlertCircle aria-hidden="true" />
+      <AlertDescription className="error-state-message">
+        {message}
+      </AlertDescription>
       {(onRetry || (secondaryHref && secondaryLabel)) && (
         <div className="error-state-actions">
           {onRetry && (
@@ -32,12 +36,12 @@ export function ErrorState({
             </Button>
           )}
           {secondaryHref && secondaryLabel && (
-            <a className="public-text-link" href={secondaryHref}>
+            <a className="text-link" href={secondaryHref}>
               {secondaryLabel}
             </a>
           )}
         </div>
       )}
-    </div>
+    </Alert>
   )
 }

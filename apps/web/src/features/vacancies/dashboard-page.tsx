@@ -1,26 +1,20 @@
 import { useRef, useState } from "react"
-import { AlertCircle, BriefcaseBusiness, Plus } from "lucide-react"
+import { AlertCircle } from "lucide-react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { AdminSidebar } from "@/components/admin-sidebar"
 import { ErrorState } from "@/components/error-state"
 import { useAdminDataCache } from "@/features/auth/admin-data-cache"
-import { Button } from "@workspace/ui/components/button"
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@workspace/ui/components/empty"
-import { Skeleton } from "@workspace/ui/components/skeleton"
-import {
-  instantTransition,
-  motionDistance,
-  motionDuration,
-  motionEase,
-} from "@/lib/motion"
+import { Alert, AlertDescription } from "@workspace/ui/components/alert"
+import { crossFade } from "@/lib/motion"
 import { routes } from "@/lib/routes"
-import type { Vacancy, VacancyFormValues } from "./vacancy-types"
+import type { Vacancy, VacancyFormValues, VacancyStatus } from "./vacancy-types"
+import {
+  getInitialVacancyForm,
+  normalizeVacancyForm,
+  validateVacancyForm,
+} from "./vacancy-form-validation"
+import { DashboardEmptyState } from "./dashboard-empty-state"
+import { DashboardListingCount } from "./dashboard-listing-count"
 import {
   createVacancy,
   setVacancyArchived,
@@ -43,7 +37,12 @@ import { DashboardIntro } from "./dashboard-intro"
 import { DashboardArchiveDialog } from "./dashboard-archive-dialog"
 import "./dashboard.css"
 
-type FormSession = { open: boolean; key: number; vacancy: Vacancy | null }
+type FormSession = {
+  open: boolean
+  key: number
+  vacancy: Vacancy | null
+  duplicateOf: Vacancy | null
+}
 
 export function DashboardPage() {
   const reducedMotion = useReducedMotion()
@@ -57,6 +56,7 @@ export function DashboardPage() {
     open: false,
     key: 0,
     vacancy: null,
+    duplicateOf: null,
   })
   const [vacancyToDelete, setVacancyToDelete] = useState<Vacancy | null>(null)
   const listHeadingRef = useRef<HTMLHeadingElement | null>(null)
@@ -78,16 +78,7 @@ export function DashboardPage() {
   const showListSkeleton = loading && listing.vacancies.length === 0
   const editingEnabled = !busy && !listing.error
   const hasFilters = Boolean(search.trim()) || statusFilter !== "all"
-  const swapMotion = reducedMotion
-    ? { initial: false as const, transition: instantTransition }
-    : {
-        initial: { opacity: 0, y: motionDistance.sm },
-        exit: { opacity: 0, y: -motionDistance.sm },
-        transition: {
-          duration: motionDuration.fast,
-          ease: motionEase.standard,
-        },
-      }
+  const swapMotion = crossFade(reducedMotion)
   const listingStateKey = listing.error
     ? "error"
     : showListSkeleton
@@ -101,11 +92,15 @@ export function DashboardPage() {
     listing.reload()
   }
 
-  function openVacancyForm(vacancy: Vacancy | null) {
+  function openVacancyForm(
+    vacancy: Vacancy | null,
+    duplicateOf: Vacancy | null = null
+  ) {
     setFormSession((current) => ({
       open: true,
       key: current.key + 1,
       vacancy,
+      duplicateOf,
     }))
   }
 
@@ -151,42 +146,73 @@ export function DashboardPage() {
         : await createVacancy(values, requestId)
 
       setFormSession((current) => ({ ...current, open: false }))
-      const matches = matchesDashboardFilter(
-        saved,
-        debouncedSearch,
-        statusFilter
-      )
-
-      if (editing) {
-        if (matches) {
-          listing.mutatePage((current) => ({
-            ...current,
-            vacancies: current.vacancies.map((item) =>
-              item.id === saved.id ? saved : item
-            ),
-          }))
-        } else {
-          removeFromCurrentPage(saved.id)
-        }
-      } else if (!matches) {
-        listing.mutatePage((current) => current)
-      } else if (page === 0) {
-        listing.mutatePage((current) => ({
-          vacancies: [
-            saved,
-            ...current.vacancies.filter((item) => item.id !== saved.id),
-          ].slice(0, vacancyPageSize),
-          total: current.total + 1,
-        }))
-      } else {
-        cache?.invalidate("vacancies:")
-        setPage(0)
-      }
+      showSavedVacancy(saved, Boolean(editing))
     } catch (error) {
       if (error instanceof VacancyConflictError) refreshData()
       throw error
     } finally {
       setBusy(false)
+    }
+  }
+
+  async function handleStatusChange(target: Vacancy, status: VacancyStatus) {
+    if (busy) return
+    const values = normalizeVacancyForm({
+      ...getInitialVacancyForm(target),
+      status,
+    })
+    // A vacancy with missing details opens the form instead of going live.
+    if (
+      status === "published" &&
+      Object.keys(validateVacancyForm(values)).length > 0
+    ) {
+      openVacancyForm(target)
+      return
+    }
+    setBusy(true)
+    setMutationError(null)
+    try {
+      const saved = await updateVacancy(target.id, target.version, values)
+      showSavedVacancy(saved, true)
+    } catch (cause) {
+      if (cause instanceof VacancyConflictError) refreshData()
+      setMutationError(
+        cause instanceof Error
+          ? cause.message
+          : "No se pudo cambiar el estado de la vacante."
+      )
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function showSavedVacancy(saved: Vacancy, editing: boolean) {
+    const matches = matchesDashboardFilter(saved, debouncedSearch, statusFilter)
+
+    if (editing) {
+      if (matches) {
+        listing.mutatePage((current) => ({
+          ...current,
+          vacancies: current.vacancies.map((item) =>
+            item.id === saved.id ? saved : item
+          ),
+        }))
+      } else {
+        removeFromCurrentPage(saved.id)
+      }
+    } else if (!matches) {
+      listing.mutatePage((current) => current)
+    } else if (page === 0) {
+      listing.mutatePage((current) => ({
+        vacancies: [
+          saved,
+          ...current.vacancies.filter((item) => item.id !== saved.id),
+        ].slice(0, vacancyPageSize),
+        total: current.total + 1,
+      }))
+    } else {
+      cache?.invalidate("vacancies:")
+      setPage(0)
     }
   }
 
@@ -246,26 +272,10 @@ export function DashboardPage() {
                   Vacantes
                 </h2>
                 {!listing.error && (
-                  <div
-                    aria-live="polite"
-                    className="dashboard-listing-count tabular-nums"
-                  >
-                    {showListSkeleton ? (
-                      <Skeleton className="dashboard-count-skeleton" />
-                    ) : (
-                      <AnimatePresence initial={false} mode="wait">
-                        <motion.span
-                          animate={{ opacity: 1, y: 0 }}
-                          key={listing.total}
-                          style={{ display: "inline-block" }}
-                          {...swapMotion}
-                        >
-                          {listing.total}{" "}
-                          {listing.total === 1 ? "resultado" : "resultados"}
-                        </motion.span>
-                      </AnimatePresence>
-                    )}
-                  </div>
+                  <DashboardListingCount
+                    loading={showListSkeleton}
+                    total={listing.total}
+                  />
                 )}
               </div>
 
@@ -286,20 +296,21 @@ export function DashboardPage() {
             <AnimatePresence initial={false}>
               {mutationError && !listing.error && (
                 <motion.div
-                  animate={{ opacity: 1, y: 0 }}
+                  animate={{ opacity: 1 }}
                   className="dashboard-storage-error"
-                  role="alert"
                   {...swapMotion}
                 >
-                  <AlertCircle aria-hidden="true" />
-                  <span>{mutationError}</span>
+                  <Alert variant="destructive">
+                    <AlertCircle aria-hidden="true" />
+                    <AlertDescription>{mutationError}</AlertDescription>
+                  </Alert>
                 </motion.div>
               )}
             </AnimatePresence>
 
             <AnimatePresence initial={false} mode="wait">
               <motion.div
-                animate={{ opacity: 1, y: 0 }}
+                animate={{ opacity: 1 }}
                 key={listingStateKey}
                 {...swapMotion}
               >
@@ -325,45 +336,22 @@ export function DashboardPage() {
                         index={index}
                         key={vacancy.id}
                         onDelete={setVacancyToDelete}
+                        onDuplicate={(source) => openVacancyForm(null, source)}
                         onEdit={openVacancyForm}
+                        onStatusChange={(target, status) =>
+                          void handleStatusChange(target, status)
+                        }
                         vacancy={vacancy}
                       />
                     ))}
                   </ul>
                 ) : (
-                  <Empty className="dashboard-empty-state">
-                    <EmptyHeader>
-                      <EmptyMedia variant="icon">
-                        <BriefcaseBusiness aria-hidden="true" />
-                      </EmptyMedia>
-                      <EmptyTitle>
-                        {hasFilters
-                          ? "No encontramos vacantes con esos filtros"
-                          : "Aún no hay vacantes"}
-                      </EmptyTitle>
-                      <EmptyDescription>
-                        {hasFilters
-                          ? "Prueba con otra búsqueda, cambia el estado o limpia los filtros."
-                          : "Crea una vacante para empezar a organizar tus oportunidades."}
-                      </EmptyDescription>
-                    </EmptyHeader>
-                    {hasFilters ? (
-                      <Button onClick={clearFilters} size="lg" type="button" variant="outline">
-                        Limpiar filtros
-                      </Button>
-                    ) : (
-                      <Button
-                        disabled={!editingEnabled}
-                        onClick={() => openVacancyForm(null)}
-                        size="lg"
-                        type="button"
-                        variant="outline"
-                      >
-                        <Plus aria-hidden="true" />
-                        Crear vacante
-                      </Button>
-                    )}
-                  </Empty>
+                  <DashboardEmptyState
+                    editingEnabled={editingEnabled}
+                    hasFilters={hasFilters}
+                    onClearFilters={clearFilters}
+                    onCreate={() => openVacancyForm(null)}
+                  />
                 )}
               </motion.div>
             </AnimatePresence>
@@ -381,8 +369,11 @@ export function DashboardPage() {
       </div>
 
       <VacancyFormDialog
+        duplicateOf={formSession.duplicateOf}
         key={formSession.key}
-        onClose={() => setFormSession((current) => ({ ...current, open: false }))}
+        onClose={() =>
+          setFormSession((current) => ({ ...current, open: false }))
+        }
         onSave={handleSave}
         open={formSession.open}
         vacancy={formSession.vacancy}

@@ -1,8 +1,19 @@
 import { publicSiteRoutes, routes } from "./routes.ts"
 import { companyLocation } from "./company-location.ts"
+import { recruitmentEmail, recruitmentPhones } from "./recruitment-contact.ts"
+import { isPending } from "./text.ts"
 
 export const siteOrigin = "https://www.vinoplasticrys.lat"
 export const socialImage = `${siteOrigin}/social-preview.png`
+
+const companyPostalAddress = {
+  "@type": "PostalAddress",
+  streetAddress: `${companyLocation.street}, ${companyLocation.industrialPark}`,
+  addressLocality: companyLocation.locality,
+  addressRegion: companyLocation.state,
+  postalCode: companyLocation.postalCode,
+  addressCountry: "MX",
+}
 
 export type SeoPage = {
   title: string
@@ -14,15 +25,15 @@ export type SeoPage = {
 
 export const seoPages: Record<string, SeoPage> = {
   [routes.home]: {
-    title: "ViñoPlastic",
+    title: "Empleo en Querétaro · ViñoPlastic",
     description:
-      "Conoce las vacantes de ViñoPlastic en Querétaro. Consulta sueldos, turnos, prestaciones y rutas de transporte, y contacta a Reclutamiento.",
+      "Conoce las vacantes de ViñoPlastic en Querétaro. Consulta sueldos, turnos y prestaciones, agenda tu entrevista y contacta a Reclutamiento.",
     heading: "Trabaja en ViñoPlastic",
     label: "Inicio",
     indexable: true,
   },
   [routes.vacancies]: {
-    title: "Vacantes · ViñoPlastic",
+    title: "Vacantes en Querétaro · ViñoPlastic",
     description:
       "Consulta las vacantes publicadas de ViñoPlastic: puestos, sueldo bruto, turnos, horarios y prestaciones. Pide información a nuestro equipo de Reclutamiento.",
     heading: "Vacantes disponibles",
@@ -48,10 +59,41 @@ export const seoPages: Record<string, SeoPage> = {
   [routes.transport]: {
     title: "Transporte · ViñoPlastic",
     description:
-      "Consulta las rutas de transporte de ViñoPlastic, sus paradas y horarios por turno en Querétaro y San José Iturbide. Confirma disponibilidad con Reclutamiento.",
+      "Rutas de transporte para personal contratado de ViñoPlastic: paradas y horarios por turno en Querétaro y San José Iturbide.",
     heading: "Rutas de transporte",
     label: "Transporte",
     indexable: true,
+  },
+  [routes.interview]: {
+    title: "Agendar entrevista · ViñoPlastic",
+    description:
+      "Agenda tu entrevista en ViñoPlastic, Parque Industrial Querétaro. Elige día y hora, recibe tu pase de entrada y consulta los documentos para tu contratación.",
+    heading: "Agendar entrevista",
+    label: "Agendar entrevista",
+    indexable: true,
+  },
+  [routes.privacy]: {
+    title: "Aviso de privacidad · ViñoPlastic",
+    description:
+      "Aviso de privacidad de ViñoPlastic para los datos personales de candidatos que agendan una entrevista.",
+    heading: "Aviso de privacidad",
+    label: "Aviso de privacidad",
+    indexable: true,
+  },
+  [routes.appointments]: {
+    title: "Citas · ViñoPlastic",
+    description: "Citas de entrevista de ViñoPlastic para cuentas autorizadas.",
+    heading: "Citas de entrevista",
+    label: "Administración",
+    indexable: false,
+  },
+  [routes.settings]: {
+    title: "Configuración · ViñoPlastic",
+    description:
+      "Configuración del sitio de ViñoPlastic para cuentas autorizadas.",
+    heading: "Configuración del sitio",
+    label: "Administración",
+    indexable: false,
   },
   [routes.auth]: {
     title: "Iniciar sesión · ViñoPlastic",
@@ -176,16 +218,19 @@ export function getStructuredData(path: string, hasError = false) {
         "@type": "Organization",
         "@id": organization,
         name: "ViñoPlastic",
+        description:
+          "Empresa de inyección de plástico en el Parque Industrial Querétaro.",
         url: `${siteOrigin}/`,
         logo: `${siteOrigin}/icon-512.png`,
-        address: {
-          "@type": "PostalAddress",
-          streetAddress: `${companyLocation.street}, ${companyLocation.industrialPark}`,
-          addressLocality: companyLocation.locality,
-          addressRegion: companyLocation.state,
-          postalCode: companyLocation.postalCode,
-          addressCountry: "MX",
-        },
+        email: recruitmentEmail,
+        contactPoint: recruitmentPhones.map(({ whatsapp }) => ({
+          "@type": "ContactPoint",
+          contactType: "Reclutamiento",
+          telephone: `+${whatsapp.slice(0, 2)}${whatsapp.slice(3)}`,
+          email: recruitmentEmail,
+          availableLanguage: "es",
+        })),
+        address: companyPostalAddress,
       },
       {
         "@type": "WebSite",
@@ -220,29 +265,83 @@ export const seoPublicPaths = publicSiteRoutes.filter(
   (path) => seoPages[path]?.indexable
 )
 
+// Google for Jobs only accepts its own employment type codes.
+const employmentTypeCodes: Record<string, string> = {
+  "Tiempo completo": "FULL_TIME",
+}
+
+export function getVacancyUrl(id: string) {
+  return new URL(
+    `${routes.vacancies}?vacancy=${encodeURIComponent(id)}`,
+    siteOrigin
+  ).href
+}
+
+export function parseSalaryRange(salary: string) {
+  const values = (salary.match(/\d[\d,]*(?:\.\d+)?/g) ?? [])
+    .map((value) => Number(value.replace(/,/g, "")))
+    .filter((value) => value > 0)
+  if (values.length === 0) return null
+  return { min: Math.min(...values), max: Math.max(...values) }
+}
+
 export function getVacancyJobPostingData(vacancy: {
   id: string
   title: string
   description: string
-  deadline: string
   employmentType: string
   location: string
   area: string
+  shift: string
+  education: string
+  experience: string
+  requirements: string
+  workSchedule: string
+  workDays: string
+  restDays: string
+  salary: string
+  salaryPeriod: "weekly" | "monthly" | null
+  benefits: string
+  deadline: string
+  createdAt: string
 }) {
-  const vacancyUrl = new URL(
-    `${routes.vacancies}?vacancy=${encodeURIComponent(vacancy.id)}`,
-    siteOrigin
-  ).href
+  const details = [
+    vacancy.description,
+    ...(
+      [
+        ["Turno", vacancy.shift],
+        ["Horario", vacancy.workSchedule],
+        ["Días laborales", vacancy.workDays],
+        ["Descanso", vacancy.restDays],
+        ["Escolaridad", vacancy.education],
+        ["Experiencia", vacancy.experience],
+        ["Requisitos", vacancy.requirements],
+        ["Prestaciones", vacancy.benefits],
+      ] as const
+    ).map(([label, value]) => (isPending(value) ? "" : `${label}: ${value}`)),
+  ]
+    .map((line) => line.trim())
+    .filter(Boolean)
+  const salary = vacancy.salaryPeriod ? parseSalaryRange(vacancy.salary) : null
+  const employmentType = employmentTypeCodes[vacancy.employmentType]
 
   return {
     "@context": "https://schema.org",
     "@type": "JobPosting",
     title: vacancy.title,
-    description: vacancy.description.trim() || vacancy.title,
-    validThrough: vacancy.deadline,
-    employmentType: vacancy.employmentType,
+    description: details.join("\n") || vacancy.title,
+    identifier: {
+      "@type": "PropertyValue",
+      name: "ViñoPlastic",
+      value: vacancy.id,
+    },
+    datePosted: vacancy.createdAt,
+    // Mexico has no daylight saving time since 2022.
+    validThrough: `${vacancy.deadline}T23:59:59-06:00`,
+    ...(employmentType ? { employmentType } : {}),
     occupationalCategory: vacancy.area,
-    url: vacancyUrl,
+    url: getVacancyUrl(vacancy.id),
+    directApply: false,
     hiringOrganization: {
       "@type": "Organization",
       name: "ViñoPlastic",
@@ -251,14 +350,29 @@ export function getVacancyJobPostingData(vacancy: {
     },
     jobLocation: {
       "@type": "Place",
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: `${companyLocation.street}, ${companyLocation.industrialPark}`,
-        addressLocality: companyLocation.locality,
-        addressRegion: companyLocation.state,
-        postalCode: companyLocation.postalCode,
-        addressCountry: "MX",
-      },
+      address:
+        vacancy.location === companyLocation.industrialPark
+          ? companyPostalAddress
+          : {
+              "@type": "PostalAddress",
+              addressLocality: vacancy.location,
+              addressCountry: "MX",
+            },
     },
+    ...(salary
+      ? {
+          baseSalary: {
+            "@type": "MonetaryAmount",
+            currency: "MXN",
+            value: {
+              "@type": "QuantitativeValue",
+              ...(salary.min === salary.max
+                ? { value: salary.min }
+                : { minValue: salary.min, maxValue: salary.max }),
+              unitText: vacancy.salaryPeriod === "weekly" ? "WEEK" : "MONTH",
+            },
+          },
+        }
+      : {}),
   }
 }

@@ -27,12 +27,11 @@
 
 @media (min-width: 52.5rem) {
   .contact-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(var(--media-map-height), var(--container-narrow));
+    grid-template-columns: minmax(0, 1fr) minmax(
+        var(--media-map-height),
+        var(--container-narrow)
+      );
     align-items: start;
     gap: var(--space-6);
-  }
-
-  .contact-description {
-    font-size: var(--text-lg);
   }
 }
