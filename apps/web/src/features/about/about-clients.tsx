@@ -10,6 +10,9 @@ export function AboutClients() {
           <li className="about-client-item" key={client.name}>
             <img
               alt={client.name}
+              data-invert-on-dark={
+                "invertOnDark" in client ? client.invertOnDark : undefined
+              }
               decoding="async"
               height={client.height}
               loading="lazy"

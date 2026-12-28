@@ -36,6 +36,13 @@
   object-fit: contain;
 }
 
+/* Transparent logos sit on the tile; dark-ink ones are reversed to white on dark. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .about-client-item img[data-invert-on-dark] {
+    filter: brightness(0) invert(1);
+  }
+}
+
 @media (min-width: 37.5rem) {
   .about-clients-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));

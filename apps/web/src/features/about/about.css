@@ -89,8 +89,13 @@
   aspect-ratio: 500 / 588;
 }
 
+/* The source is a tall portrait; 4:5 keeps the worker and the mold without dwarfing the text. */
 .about-service-image {
-  aspect-ratio: 500 / 834;
+  aspect-ratio: 4 / 5;
+}
+
+.about-service-image img {
+  object-position: center 35%;
 }
 
 .about-hero-image img,
@@ -219,6 +224,11 @@
   .about-purpose-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-5);
+  }
+
+  /* Beside the text, square keeps the photo near the height of the list. */
+  .about-service-image {
+    aspect-ratio: 1;
   }
 
   .about-section-heading {

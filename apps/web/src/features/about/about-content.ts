@@ -85,31 +85,37 @@ export const qualityBenefits = [
 export const clientLogos = [
   {
     name: "Bos Automotive",
-    image: "/images/about/bos-automotive.jpg",
+    image: "/images/about/bos-automotive.png",
+    // Dark ink: shown reversed (white) on the dark theme.
+    invertOnDark: true,
     width: 100,
     height: 100,
   },
   {
     name: "Kasai Mexicana",
-    image: "/images/about/kasai-mexicana.jpg",
+    image: "/images/about/kasai-mexicana.png",
     width: 200,
     height: 126,
   },
   {
     name: "Hella",
-    image: "/images/about/hella.jpg",
+    image: "/images/about/hella.png",
     width: 200,
     height: 148,
   },
   {
     name: "Kostal Mexicana",
     image: "/images/about/kostal-mexicana.png",
+    // Dark ink: shown reversed (white) on the dark theme.
+    invertOnDark: true,
     width: 200,
     height: 59,
   },
   {
     name: "TI Group Automotive",
-    image: "/images/about/ti-group-automotive.jpg",
+    image: "/images/about/ti-group-automotive.png",
+    // Dark ink: shown reversed (white) on the dark theme.
+    invertOnDark: true,
     width: 200,
     height: 84,
   },
