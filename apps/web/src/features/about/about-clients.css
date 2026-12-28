@@ -9,26 +9,33 @@
   color: var(--color-ink);
 }
 
+/* Always three tiles; each one rotates between two logos. */
 .about-clients-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .about-client-item {
   display: grid;
   min-height: var(--space-8);
   place-items: center;
+  overflow: hidden;
   border: var(--border-width) solid var(--color-hairline);
   border-radius: var(--radius-field);
   background: var(--color-card);
   padding: var(--space-3);
 }
 
-.about-client-item img {
+/* Entering and leaving logos share one cell so they cross over in place. */
+.about-client-logo {
+  display: grid;
+  grid-area: 1 / 1;
+  max-width: 100%;
+  place-items: center;
+}
+
+.about-client-logo img {
   display: block;
   max-width: 100%;
   width: auto;
@@ -38,19 +45,7 @@
 
 /* Transparent logos sit on the tile; dark-ink ones are reversed to white on dark. */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .about-client-item img[data-invert-on-dark] {
+  :root:not([data-theme="light"]) .about-client-logo img[data-invert-on-dark] {
     filter: brightness(0) invert(1);
-  }
-}
-
-@media (min-width: 37.5rem) {
-  .about-clients-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 64rem) {
-  .about-clients-grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
